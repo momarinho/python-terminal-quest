@@ -10,6 +10,7 @@ Returning inconsistent error JSON shapes (`{"msg": ...}` vs `{"detail": [...]}`)
 
 ```python
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 @app.exception_handler(ItemMissingError)
@@ -25,7 +26,26 @@ async def handle_missing(request: Request, exc: ItemMissingError) -> JSONRespons
             "instance": request.url.path,
         },
     )
+
+@app.exception_handler(RequestValidationError)
+async def handle_validation(request: Request, exc: RequestValidationError) -> JSONResponse:
+    safe_errors = [
+        {"loc": list(e.get("loc", ())), "msg": str(e.get("msg", "")), "type": str(e.get("type", ""))}
+        for e in exc.errors()
+    ]
+    return JSONResponse(
+        status_code=422,
+        media_type="application/problem+json",
+        content={
+            "type": "urn:problem:validation-error",
+            "title": "Validation Failed",
+            "status": 422,
+            "detail": "Request validation failed",
+            "instance": request.url.path,
+            "errors": safe_errors,
+        },
+    )
 ```
 
 ### Challenge
-Implement `DomainProblemError`, `NotFoundError`, `ConflictError`, `ForbiddenError`, and `register_problem_handlers(app)` in `errors.py` (covering domain exceptions AND `RequestValidationError` -> `422` with `errors` list), and wire the `/orders` routes in `app.py`.
+Using the pre-defined domain problem classes in `errors.py` (`DomainProblemError`, `NotFoundError`, `ConflictError`, `ForbiddenError`), implement `register_problem_handlers(app)` in `errors.py` (returning `application/problem+json` for `DomainProblemError` AND `RequestValidationError` -> `422` with `"type": "urn:problem:validation-error"` and `errors` list) and wire the `/orders` routes in `app.py`.

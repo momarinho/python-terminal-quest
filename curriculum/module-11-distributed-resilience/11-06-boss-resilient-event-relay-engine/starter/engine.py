@@ -44,7 +44,8 @@ class ResilientRelayEngine:
         event_type: str,
         payload: dict[str, object],
     ) -> SubmitResult:
-        # TODO: Deduplicate via idempotency_keys + insert PENDING outbox_events row atomically
+        """Deduplicate via idempotency_keys and enqueue a PENDING outbox row using event_id = f'evt-{idempotency_key.strip()}'."""
+        # TODO: Deduplicate via idempotency_keys (event_id = f"evt-{idempotency_key.strip()}") + insert PENDING outbox_events row atomically
         raise NotImplementedError("TODO: submit_command")
 
     def dispatch_pending(self, limit: int = 50) -> DispatchReport:

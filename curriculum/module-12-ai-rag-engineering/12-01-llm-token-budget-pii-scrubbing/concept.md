@@ -12,9 +12,9 @@ Scrub sensitive patterns **before** building the outgoing prompt payload or writ
 
 ## 2. Deterministic Token-Budget Trimming
 
-Always reserve tokens for:
-1. The **system prompt** (anchor behavior & guardrails).
-2. The **current user query** (what needs an answer right now).
+Always scrub **all three** text sources (`system_prompt`, `history` turn contents, and `current_query`) through `scrub_pii` before computing token counts or returning `ChatMessage` entries, and reserve tokens for:
+1. The **scrubbed system prompt** (anchor behavior & guardrails).
+2. The **scrubbed current user query** (what needs an answer right now).
 
 Only fill the remaining token budget with **most-recent** conversation turns in chronological order, dropping the oldest turns first:
 

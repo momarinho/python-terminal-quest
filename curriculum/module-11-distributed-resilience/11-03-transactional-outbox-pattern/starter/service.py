@@ -8,7 +8,9 @@ class InvoiceService:
         self._conn = conn
 
     def issue_invoice(self, invoice_id: str, customer_id: str, amount_cents: int) -> str:
-        """Persist invoice + PENDING outbox event atomically and return event_id."""
-        # TODO: Validate amount_cents > 0, then insert into invoices AND outbox_events
-        # inside one atomic `with self._conn:` transaction.
+        """Persist invoice (status='ISSUED') + outbox_events (id=f'evt-{invoice_id}') atomically and return event_id."""
+        # TODO: Validate amount_cents > 0, then inside one `with self._conn:` transaction insert:
+        # - invoices(..., status='ISSUED')
+        # - outbox_events(id=f"evt-{invoice_id}", aggregate_type='invoice', aggregate_id=invoice_id,
+        #                 event_type='InvoiceIssued', payload_json=..., status='PENDING')
         raise NotImplementedError("TODO: issue_invoice with atomic outbox write")

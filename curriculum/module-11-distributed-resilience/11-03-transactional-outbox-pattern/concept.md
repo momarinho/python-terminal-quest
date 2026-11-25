@@ -6,7 +6,7 @@ Publishing directly to Kafka/RabbitMQ inside an API handler creates the **Dual-W
 
 ## The Fix: Outbox Table in the Same DB Transaction
 
-1. **Write Phase (`service.py`):** Insert both the domain row (e.g., `shipments`) and an `outbox_events` row (`status = 'PENDING'`) inside the **same database transaction**. If either write fails, both roll back cleanly.
+1. **Write Phase (`service.py`):** Insert both the domain row (`invoices`: `status = 'ISSUED'`) and an `outbox_events` row (`id = f"evt-{invoice_id}"`, `aggregate_type = 'invoice'`, `aggregate_id = invoice_id`, `event_type = 'InvoiceIssued'`, `status = 'PENDING'`) inside the **same database transaction**. If either write fails, both roll back cleanly.
 2. **Relay Phase (`relay.py`):** A background worker polls `PENDING` rows, publishes them to the message broker, and marks each delivered row `PUBLISHED`. If the broker fails temporarily, the row stays `PENDING` with an incremented `attempts` count so no event is ever lost.
 
 ```python

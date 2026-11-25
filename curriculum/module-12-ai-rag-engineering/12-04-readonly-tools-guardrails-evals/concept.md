@@ -18,8 +18,8 @@ Never pass raw JSON dicts straight into `getattr()` or shell helpers:
 ## 3. Latency, Cost & Retrieval Evals (`evaluator.py`)
 
 Production AI and RAG systems track automated eval suites computing:
-- **Execution metrics (`summarize_eval_run`):** pass rate, `p50`/`p95` latency (`nearest-rank`), and estimated token USD cost.
-- **IR Retrieval metrics (`compute_retrieval_metrics`):** `recall_at_k` (fraction of queries where the expected doc appears in `top[:k]`) and `mrr_at_k` (mean reciprocal rank `1 / rank` within `top[:k]`, or `0.0` if absent).
+- **Execution metrics (`summarize_eval_run`):** reject empty `results` with `ValueError`; return `pass_rate = round(passed / total, 4)`, `p50`/`p95` latency (`nearest-rank`), and `total_cost_usd = round(cost, 6)`.
+- **IR Retrieval metrics (`compute_retrieval_metrics`):** reject empty `rankings` or `k < 1` with `ValueError`; compute `recall_at_k = round(hits / total, 4)` (fraction of queries where `expected_doc_id` is in `retrieved[:k]`) and `mrr_at_k = round(sum(1 / rank) / total, 4)` (where `rank` is 1-based position inside `retrieved[:k]`, or `0.0` if absent).
 
 ```python
 import math

@@ -22,6 +22,7 @@ def create_app(audit_sink: list[dict[str, object]] | None = None) -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    # TODO: mount POST /admin/policies (role 'admin', status 201, 409 on dup)
+    # TODO: mount POST /admin/policies (role 'admin', status 201 returning
+    #   {'policy_id', 'rate_limit', 'created_by', 'request_id'}, 409 on dup)
     # and GET /admin/policies/{policy_id} (roles 'admin', 'auditor', 404 if missing)
     return app

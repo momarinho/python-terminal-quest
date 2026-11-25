@@ -4,11 +4,13 @@ Naive fixed-character splitting cuts sentences in half and breaks semantic conte
 
 ## Three Pillars of Reliable RAG
 
-1. **Overlapping Sentence Chunking (`chunker.py`):** Group complete sentences up to `max_chars` and retain `overlap_sentences` trailing sentences in the next chunk so boundary facts are never orphaned.
-2. **Hybrid Scoring (`retriever.py`):** Combine vector cosine similarity with normalized lexical keyword overlap (`alpha * cosine + (1 - alpha) * lexical`).
+1. **Overlapping Sentence Chunking (`chunker.py`):**
+   - Split normalized text cleanly via `re.split(r"(?<=[.!?])\s+", text.strip())` (dropping empties).
+   - Pack complete sentences into a chunk up to `max_chars`; when rolling over, step back via `overlap_sentences` (advancing index by `max(1, len(current) - overlap_sentences)` so forward progress is always guaranteed), and assign 0-indexed `chunk_id = f"{doc_id}:{idx}"`.
+2. **Hybrid Scoring (`retriever.py`):** Combine vector cosine similarity (using the pre-provided `cosine_similarity` math helper in `retriever.py`) with normalized lexical keyword overlap (`alpha * cosine + (1 - alpha) * lexical`).
 3. **Post-Generation Citation Verification (`grounding.py`):** Parse inline citations like `[doc-1:0]`:
    - Reject answers with zero valid citations or unknown `[fake-id]` tags.
-   - Verify non-trivial content word overlap between the answer and the cited chunks.
+   - Strip `[chunk_id]` tags from the prose first (`re.sub(r"\[[a-zA-Z0-9_.:-]+\]", " ", answer)`), then verify that `>= 4`-character non-stopword content tokens in the remaining answer appear in the cited chunks!
 
 ```python
 import math

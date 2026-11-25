@@ -10,7 +10,9 @@ When a message fails (`PoisonMessageError` or downstream outage):
 - Retry with capped exponential backoff: `min(cap_seconds, base_seconds * (2 ** attempt_index))`.
 - Once `attempts >= max_attempts`, **quarantine** the message into a Dead-Letter Queue (`dlq`) storing `{event_id, attempts, reason}` so one malformed event never blocks the entire partition.
 
-## 12-Factor Container Hardening Checklist
+## 12-Factor Container Hardening Checklist *(Architectural Context)*
+
+*(Note: The graded coding challenge in `consumer.py` focuses exclusively on idempotent `event_id` deduplication, capped exponential backoff, and DLQ quarantine below; the container checklist provides production runtime context.)*
 
 Production Python containers should enforce:
 1. **Multi-stage builds** (`uv sync --no-dev` in builder/runtime, zero build compilers in final slim image).

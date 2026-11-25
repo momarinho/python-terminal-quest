@@ -32,6 +32,10 @@ class ForbiddenError(DomainProblemError):
 
 
 def register_problem_handlers(app: FastAPI) -> None:
-    """Register RFC 7807 problem+json handlers for DomainProblemError and RequestValidationError."""
+    """Register RFC 7807 problem+json handlers for DomainProblemError and RequestValidationError.
+
+    Validation errors return 422 with `"type": "urn:problem:validation-error"` and JSON-safe
+    `{"loc", "msg", "type"}` entries in `"errors"`.
+    """
     # TODO: add @app.exception_handler(DomainProblemError) and @app.exception_handler(RequestValidationError)
     _ = (app, Request, RequestValidationError, JSONResponse)

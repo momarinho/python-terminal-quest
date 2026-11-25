@@ -8,18 +8,25 @@ Keeping SQL, business rules, and HTTP route handlers mixed inside one function m
 
 ```python
 from typing import Annotated
-from fastapi import Depends, FastAPI, status
+from fastapi import APIRouter, Depends, FastAPI, status
+
+router = APIRouter(prefix="/books", tags=["books"])
 
 def get_catalog_service() -> CatalogService:
     return CatalogService(InMemoryBookRepo())
 
-@app.post("/books", status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=status.HTTP_201_CREATED)
 def create_book(
     body: CreateBookRequest,
     svc: Annotated[CatalogService, Depends(get_catalog_service)],
 ) -> BookResponse:
     return svc.register(body.isbn, body.title)
+
+def create_app() -> FastAPI:
+    app = FastAPI()
+    app.include_router(router)
+    return app
 ```
 
 ### Challenge
-Implement `TicketCreate`, `TicketOut`, `TicketRepoPort`, `InMemoryTicketRepo` in `domain.py`, `TicketService` in `service.py`, and `create_app` + `APIRouter` (`POST /tickets` `201`, `GET /tickets/{ticket_id}` `200`/`404`) using `Depends` in `app.py`.
+Using the pre-scaffolded models and repository port in `domain.py` (`TicketCreate`, `TicketOut`, `TicketRepoPort`, `InMemoryTicketRepo`), implement `TicketService` in `service.py` and `create_app` + `APIRouter` (`POST /tickets` `201`, `GET /tickets/{ticket_id}` `200`/`404`) using `Depends` in `app.py`.

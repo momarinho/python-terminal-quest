@@ -17,3 +17,10 @@ now = 100.0
 gate = RateWindow(clock=lambda: now)
 now += 31.0  # Instant simulated cooldown!
 ```
+
+## Thread-Safe 3-Step `threading.Lock()` Execution Lifecycle
+
+Do **not** hold `self._lock` while calling `fn()` (blocking I/O under a lock serializes every worker thread!):
+1. **Acquire lock (pre-call check):** Check state (`OPEN -> HALF_OPEN` if `clock() - opened_at >= recovery_timeout`), raise `CircuitOpenError` if still `OPEN` or `_half_open_in_flight >= half_open_max_calls`, and if `HALF_OPEN`, increment `_half_open_in_flight += 1` before releasing the lock.
+2. **Execute outside lock:** Invoke `result = fn()`.
+3. **Re-acquire lock (post-call transition):** In `HALF_OPEN`, decrement `_half_open_in_flight` and transition either to `CLOSED` (resetting failures on success) or immediately back to `OPEN` (`opened_at = clock()` on failure); in `CLOSED`, reset `failure_count = 0` on success or increment `failure_count` and trip to `OPEN` when `failure_count >= failure_threshold`.

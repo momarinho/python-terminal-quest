@@ -49,7 +49,9 @@ class TaskQueueWorker:
         """Consume one queued task honoring acks_late, exponential backoff retries, and result states."""
         # TODO:
         # 1. Inspect / pop next task_id from broker_queue (keep queued until acked if acks_late=True)
-        # 2. Run handler(record.payload); on success -> state='SUCCESS', record.result=res, ack
-        # 3. On exception -> increment attempts; if attempts <= max_retries mark 'RETRY', append backoff
+        # 2. Increment record.attempts += 1 on EVERY execution run (success or failure), so
+        #    max_retries=2 executes up to 3 total attempts (1 initial run + 2 retries).
+        # 3. On handler success -> state='SUCCESS', record.result=res, clear last_error, ack
+        # 4. On exception -> if attempts <= max_retries mark 'RETRY', append backoff
         #    min(max_delay, base_delay * (2 ** (attempts - 1))) and requeue; else mark 'FAILURE'
         raise NotImplementedError("TODO: TaskQueueWorker.run_next")

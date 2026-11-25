@@ -36,9 +36,10 @@ def trim_conversation_history(
     current_query: str,
     max_tokens: int,
 ) -> list[ChatMessage]:
-    """Scrub PII and trim oldest history turns to stay within max_tokens."""
+    """Scrub PII across system_prompt, history, and current_query, trimming oldest turns within max_tokens."""
     # TODO:
-    # 1. Always preserve system_prompt first and scrubbed current_query last
-    # 2. Raise ValueError if system_prompt + scrubbed current_query exceed max_tokens
-    # 3. Walk history newest -> oldest adding scrubbed turns that fit in remaining budget
+    # 1. Scrub system_prompt, every history message, and current_query via scrub_pii
+    # 2. Always preserve scrubbed system_prompt first and scrubbed current_query last
+    # 3. Raise ValueError if scrubbed system_prompt + scrubbed current_query exceed max_tokens
+    # 4. Walk history newest -> oldest adding scrubbed turns that fit in remaining budget
     raise NotImplementedError("TODO: implement trim_conversation_history")

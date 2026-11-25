@@ -35,6 +35,10 @@ def generate_structured_triage(
     event_summary: str,
     max_retries: int = 2,
 ) -> tuple[IncidentTriage, int]:
-    """Call client and retry with Pydantic ValidationError feedback up to max_retries."""
+    """Call client and retry with Pydantic ValidationError (`str(exc)`) feedback interpolated into repair prompt.
+
+    Runs up to `1 + max_retries` calls; returns `(model, attempts_used)` or raises
+    `StructuredOutputExhaustedError`.
+    """
     # TODO: Loop up to 1 + max_retries calls; return (model, attempts_used) or raise StructuredOutputExhaustedError
     raise NotImplementedError("TODO: generate_structured_triage")

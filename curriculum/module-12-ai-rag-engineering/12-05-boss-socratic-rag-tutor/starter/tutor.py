@@ -28,5 +28,10 @@ class SocraticRagTutor:
         self._llm = llm_client
 
     def ask(self, lesson_id: str, question: str) -> SocraticTutorResponse:
+        """Scrub question, enforce guardrails, retrieve grounded chunks, and generate Socratic response.
+
+        `citations` holds unbracketed lesson_ids (e.g. '09-02') while offline/grounded answers cite
+        bracketed '[09-02]' tags; catch exceptions from llm_client.generate() and fall back offline (blocked=False).
+        """
         # TODO: Scrub secrets -> run check_guardrail -> retrieve top chunks -> return grounded SocraticTutorResponse
         raise NotImplementedError("TODO: SocraticRagTutor.ask")

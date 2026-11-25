@@ -15,6 +15,13 @@ def get_flag(
     if enabled is None:
         raise HTTPException(status_code=404, detail="Flag not found")
     return {"flag": flag_name, "enabled": enabled}
+
+# In tests, override dependencies cleanly without touching route code:
+app.dependency_overrides[get_flag_store] = lambda: {"dark_mode": True}
+try:
+    ...  # run TestClient(app) assertions against fake store
+finally:
+    app.dependency_overrides.clear()
 ```
 
 ### Challenge

@@ -42,5 +42,6 @@ class ConflictError(GatewayProblemError):
 
 
 def register_problem_handlers(app: FastAPI) -> None:
-    # TODO: register RFC 7807 handlers for GatewayProblemError and RequestValidationError
+    """Register RFC 7807 handlers for GatewayProblemError and RequestValidationError ('urn:gateway:validation-error')."""
+    # TODO: include `'request_id': REQUEST_ID_CTX.get()` in problem+json responses
     _ = (app, RequestValidationError, JSONResponse, REQUEST_ID_CTX)

@@ -1,4 +1,4 @@
 hints:
-  - "In `chunker.py`, split text into sentences via `re.split(r'(?<=[.!?])\\s+', text.strip())` (filtering empties), accumulate sentences while `len(joined) <= max_chars`, and carry `current[-overlap_sentences:]` into the next chunk when `overlap_sentences > 0`."
-  - "In `retriever.py`, implement normalized `cosine_similarity` + token Jaccard/recall overlap, then rank `(chunk, alpha * cos + (1 - alpha) * lex)` descending."
-  - "In `grounding.py`, extract `[chunk_id]` citations via `re.findall(r'\\[([a-zA-Z0-9_.:-]+)\\]', answer)`, fail if `invalid_citations` is non-empty, fail if zero valid citations exist, and fail if significant prose tokens (`len >= 4`, not stopwords) lack support in cited chunk text."
+  - "In `chunker.py`, loop over the sentences from `re.split(r'(?<=[.!?])\\s+', text.strip())`, grow `current` while `' '.join(...)` fits `max_chars` (assigning `chunk_id = f'{doc_id}:{idx}'`), and advance `start += max(1, len(current) - overlap_sentences)`."
+  - "In `retriever.py`, `cosine_similarity` is pre-provided: compute token recall overlap (`len(q_tokens & text_tokens) / len(q_tokens)`), combine `alpha * cos + (1 - alpha) * lex`, and sort descending."
+  - "In `grounding.py`, extract `[chunk_id]` tags (`re.findall(r'\\[([a-zA-Z0-9_.:-]+)\\]', answer)`), reject invalid/empty citations, then strip `[chunk_id]` tags with `re.sub` before verifying `len >= 4` non-stopword prose tokens overlap cited chunks."

@@ -1,4 +1,4 @@
 hints:
   - "In `indexer.py`, raise `SolutionLeakError` if `is_solution` is True or `'solution/'` / `'\\\\solution\\\\'` appears in `source_path.lower()` inside `add_document(...)`."
-  - "In `guardrails.py`, scrub secrets BEFORE checking or forwarding text, and return a triggered reason string for injection phrases OR direct-solution requests like `'full solution'` / `'complete answer'` / `'give me the solution'`."
-  - "In `tutor.py`, retrieve top chunks with `current_lesson_id` relevance boost, ensure citations use `[chunk.lesson_id]` format, and if `llm_client` is provided, pass ONLY the scrubbed question + retrieved chunks (falling back gracefully if `llm_client` raises)."
+  - "In `guardrails.py`, scrub secrets BEFORE checking or forwarding text (`Bearer [TOKEN_REDACTED]`, `[API_KEY_REDACTED]`, `[EMAIL_REDACTED]`), and return a triggered reason string for injection phrases OR direct-solution requests like `'full solution'` / `'complete answer'` / `'give me the solution'`."
+  - "In `tutor.py`, retrieve top chunks with `active_lesson_id` relevance boost, store unbracketed lesson IDs in `citations` while citing `[lesson_id]` tags in the offline fallback `answer`, and wrap `llm_client.generate(...)` in `try ... except Exception:` to fall back gracefully (`blocked=False`)."

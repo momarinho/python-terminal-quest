@@ -2,7 +2,8 @@ from __future__ import annotations
 
 
 def scrub_secrets(text: str) -> str:
-    # TODO: Redact emails, Bearer tokens, and sk-/AIza/ghp_ API keys
+    """Redact emails -> [EMAIL_REDACTED], Bearer tokens -> Bearer [TOKEN_REDACTED], keys -> [API_KEY_REDACTED]."""
+    # TODO: Redact Bearer tokens -> Bearer [TOKEN_REDACTED], sk-/AIza/ghp_ -> [API_KEY_REDACTED], emails -> [EMAIL_REDACTED]
     raise NotImplementedError("TODO: scrub_secrets")
 
 

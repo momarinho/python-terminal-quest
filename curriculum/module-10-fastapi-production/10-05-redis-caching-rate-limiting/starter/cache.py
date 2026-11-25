@@ -19,13 +19,17 @@ class InMemoryRedisCache:
         self._data: dict[str, tuple[str, float]] = {}
 
     def get(self, key: str) -> str | None:
-        # TODO: Return value if present and not expired (clock() >= expires_at evicts & returns None)
-        raise NotImplementedError("TODO: InMemoryRedisCache.get")
+        entry = self._data.get(key)
+        if entry is None:
+            return None
+        value, expires_at = entry
+        if self._clock() >= expires_at:
+            self._data.pop(key, None)
+            return None
+        return value
 
     def set(self, key: str, value: str, ttl_seconds: int) -> None:
-        # TODO: Store (value, self._clock() + ttl_seconds)
-        raise NotImplementedError("TODO: InMemoryRedisCache.set")
+        self._data[key] = (value, self._clock() + max(0, ttl_seconds))
 
     def delete(self, key: str) -> None:
-        # TODO: Evict key if present
-        raise NotImplementedError("TODO: InMemoryRedisCache.delete")
+        self._data.pop(key, None)

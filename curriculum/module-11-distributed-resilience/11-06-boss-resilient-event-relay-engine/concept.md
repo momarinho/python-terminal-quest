@@ -6,7 +6,7 @@ Assemble all four distributed resilience primitives into one cohesive multi-file
 - **`outbox.py`**: SQLite `outbox_events` persistence (`PENDING` -> `PUBLISHED` or `DEAD_LETTER`) with `attempts` and `last_error`.
 - **`breaker.py`**: Injectable-clock `CircuitBreaker` (`CLOSED` -> `OPEN` -> `HALF_OPEN`) protecting webhook/broker dispatch.
 - **`engine.py`**: `ResilientRelayEngine` exposing:
-  1. `submit_command(idempotency_key: str, event_type: str, payload: dict[str, object]) -> SubmitResult` — enforces idempotency and queues a `PENDING` outbox event atomically.
+  1. `submit_command(idempotency_key: str, event_type: str, payload: dict[str, object]) -> SubmitResult` — enforces idempotency with deterministic `event_id = f"evt-{idempotency_key.strip()}"` and queues a `PENDING` outbox event atomically.
   2. `dispatch_pending(limit: int = 50) -> DispatchReport` — relays `PENDING` events through the `CircuitBreaker`:
      - On success -> mark `PUBLISHED`.
      - If `CircuitOpenError` -> leave `PENDING` without consuming retry budget (broker wasn't even called!).
