@@ -1,15 +1,21 @@
 ## Beginner Warm-Up 1: Classes, `self` & Methods
 
-A Python `class` bundles state (`self.balance`) and behavior (`deposit`, `withdraw`) together cleanly:
+A Python `class` bundles state (attributes on `self`) with behavior (methods receiving `self` as their first argument):
 
 ```python
-class SimpleWallet:
-    def __init__(self, balance: int = 0) -> None:
-        self.balance = balance
+class ScoreCounter:
+    def __init__(self, points: int = 0) -> None:
+        self.points = points
 
-    def deposit(self, amount: int) -> None:
-        self.balance += amount
+    def add_points(self, delta: int) -> None:
+        self.points += delta
+
+    def spend_points(self, cost: int) -> bool:
+        if cost > self.points:
+            return False
+        self.points -= cost
+        return True
 ```
 
 ### Challenge
-Open `warmup.py` and complete `deposit()` (add `amount`) and `withdraw()` (subtract `amount` and return `True` when sufficient balance, or return `False` without changing `self.balance` when `amount > self.balance`).
+Open `warmup.py` and complete `SimpleWallet.deposit(amount)` (add `amount` to `self.balance`) and `SimpleWallet.withdraw(amount)` (subtract `amount` and return `True` if affordable, or return `False` without modifying `self.balance` when `amount > self.balance`).

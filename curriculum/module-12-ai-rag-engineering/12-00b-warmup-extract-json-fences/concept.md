@@ -1,15 +1,17 @@
 ## Beginner Warm-Up 2: Cleaning LLM JSON Replies
 
-LLMs love wrapping JSON inside ```` ```json ... ``` ```` markdown fences! Unwrap the `{...}` span cleanly before calling `json.loads`:
+LLMs frequently wrap JSON inside markdown fences (```` ```json ... ``` ````) or surrounding prose. Locate the outermost object/array delimiters before calling `json.loads`:
 
 ```python
 import json
 
-def parse_llm_json(raw: str) -> dict[str, object]:
-    start = raw.find("{")
-    end = raw.rfind("}")
-    return dict(json.loads(raw[start : end + 1]))
+def parse_json_array(raw: str) -> list[object]:
+    left = raw.find("[")
+    right = raw.rfind("]")
+    if left == -1 or right <= left:
+        raise ValueError("No JSON array found")
+    return list(json.loads(raw[left : right + 1]))
 ```
 
 ### Challenge
-Implement `parse_llm_json` in `warmup.py` (raising `ValueError` if no `{` / `}` object span exists).
+Open `warmup.py` and implement `parse_llm_json(raw)` to locate the first `{` and last `}`, raise `ValueError` if no `{...}` span exists, and return the parsed `dict[str, object]`.

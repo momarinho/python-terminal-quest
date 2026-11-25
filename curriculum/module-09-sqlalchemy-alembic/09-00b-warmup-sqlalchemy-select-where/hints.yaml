@@ -1,4 +1,5 @@
 hints:
-- Build `stmt = select(Account.email).where(Account.balance >= min_balance).order_by(Account.email)`.
-- Run `session.scalars(stmt).all()` to unwrap the single column values automatically.
-- Convert to `list(...)` so the return type matches `list[str]`.
+- In SQLAlchemy 2.0, `select(ColumnAttr).where(...).order_by(...)` pairs with `session.scalars(stmt).all()`
+  to unwrap scalar column results directly.
+- Filter `Account.balance >= min_balance` in `.where(...)` and sort ascending with `.order_by(Account.email)`.
+- Wrap `.scalars(stmt).all()` in `list(...)` so the return value is a concrete `list[str]`.

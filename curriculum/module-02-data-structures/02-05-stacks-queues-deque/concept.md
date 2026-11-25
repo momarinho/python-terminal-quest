@@ -20,5 +20,10 @@ for job in ["doc-1", "doc-2", "doc-3", "doc-4"]:
 * Push opening delimiters (`(`, `[`, `{`) onto a stack; when encountering a closing delimiter, verify the stack is non-empty and matches its pair.
 * When draining matching items from a `deque`, pop from the left into either a `matched` list or a temporary `kept` deque preserving FIFO order for remaining events.
 
+### Stateful Helper Classes (`class`, `__init__`, `self`)
+In the second half of this lesson (and upcoming lessons in Module 2 before Module 3 covers full OOP patterns), you implement methods on a pre-defined `class`:
+* `__init__(self, ...)` runs when an instance is created; validate constructor inputs early (e.g., `if maxlen < 1: raise ValueError(...)`).
+* `self._queue` and `self._evicted` store per-instance state across method calls (`self` always refers to the current object).
+
 ### Challenge
 Implement `is_balanced_expression` and `BoundedEventQueue` (`push`, `pop_oldest`, `evicted_count`, `drain_matching`, `snapshot`) in `queue_buffers.py`.

@@ -1,19 +1,22 @@
 ## Beginner Warm-Up 3: Comprehensions, `Counter` & `deque`
 
-Three tools from Python's standard library that replace verbose manual boilerplate:
+Three standard-library idioms that replace verbose manual loops:
 
 ```python
 from collections import Counter, deque
 
-def double_positives(nums: list[int]) -> list[int]:
-    return [n * 2 for n in nums if n > 0]
+def square_evens(values: list[int]) -> list[int]:
+    return [v * v for v in values if v % 2 == 0]
 
-def most_common_word(words: list[str]) -> str:
-    return Counter(words).most_common(1)[0][0]
+def top_status_code(codes: list[str]) -> str:
+    # most_common(1) returns [(item, count)]; [0][0] unpacks the top item
+    return Counter(codes).most_common(1)[0][0]
 
-def keep_recent(events: list[str], limit: int) -> list[str]:
-    return list(deque(events, maxlen=limit))
+def recent_logs(lines: list[str], cap: int) -> list[str]:
+    return list(deque(lines, maxlen=cap))
 ```
 
+* `deque(iterable, maxlen=N)` keeps only the final `N` items in `O(1)` eviction time.
+
 ### Challenge
-Implement `double_positives`, `most_common_word`, and `keep_recent` in `warmup.py`.
+Open `warmup.py` and implement `double_positives(nums)`, `most_common_word(words)`, and `keep_recent(events, limit)`.

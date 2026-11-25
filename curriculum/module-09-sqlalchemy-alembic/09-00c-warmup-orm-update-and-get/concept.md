@@ -1,16 +1,16 @@
 ## Beginner Warm-Up 3: Primary-Key Lookup & Dirty Tracking
 
-SQLAlchemy tracks changes to attached ORM objects automatically—just assign the new attribute value and call `session.commit()`:
+Look up a row by primary key with `session.get(Model, pk)`. SQLAlchemy's Session tracks attribute mutations automatically and persists them on `session.commit()`:
 
 ```python
-def credit_account(session: Session, account_id: int, delta: int) -> Account | None:
-    account = session.get(Account, account_id)
-    if account is None:
+def restock_product(session: Session, product_id: int, qty: int) -> Product | None:
+    item = session.get(Product, product_id)
+    if item is None:
         return None
-    account.balance += delta
+    item.stock += qty
     session.commit()
-    return account
+    return item
 ```
 
 ### Challenge
-Implement `credit_account` in `warmup.py`.
+Open `warmup.py` and implement `credit_account(session, account_id, delta)` to add `delta` to the matching `Account`'s `balance` and commit, or return `None` if no row exists.

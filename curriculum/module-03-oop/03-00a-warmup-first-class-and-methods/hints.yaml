@@ -1,4 +1,5 @@
 hints:
-- In `deposit`, mutate `self.balance += amount`.
-- 'In `withdraw`, check `if amount > self.balance: return False` first.'
-- Otherwise subtract `self.balance -= amount` and `return True`.
+- Instance methods read and mutate object state through `self.<attr>`.
+- In `deposit`, increment `self.balance`; in `withdraw`, guard against insufficient funds before subtracting.
+- When `amount > self.balance`, return `False` immediately without changing `self.balance`; otherwise
+  subtract and return `True`.

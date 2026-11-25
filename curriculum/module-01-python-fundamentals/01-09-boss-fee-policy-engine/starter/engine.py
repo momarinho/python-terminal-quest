@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from models import PolicyEvaluationError, resolve_fee_rate
 
@@ -14,7 +14,7 @@ def evaluate_payout(
     """Evaluate merchant payout fee and net settlement using exact Decimal math."""
     # TODO: validate merchant, parse Decimal amount_str (chaining InvalidOperation),
     # enforce non-empty all(checks), resolve rate (or override_rate), and compute fee/net.
-    _ = (PolicyEvaluationError, resolve_fee_rate, override_rate)
+    _ = (InvalidOperation, PolicyEvaluationError, ROUND_HALF_UP, resolve_fee_rate, override_rate)
     return {}
 
 

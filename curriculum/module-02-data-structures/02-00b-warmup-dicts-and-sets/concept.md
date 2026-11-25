@@ -1,14 +1,18 @@
 ## Beginner Warm-Up 2: Dictionaries & Sets
 
-`dict` gives you O(1) key-value lookups, and `set` removes duplicates and computes overlaps cleanly:
+`dict` provides `O(1)` key-value lookups without `KeyError` when using `.get()`, while `set` automatically deduplicates elements:
 
 ```python
-def safe_lookup(scores: dict[str, int], player: str) -> int:
-    return scores.get(player, 0)
+def get_stock_count(inventory: dict[str, int], sku: str) -> int:
+    return inventory.get(sku, 0)
 
-def unique_sorted_tags(tags: list[str]) -> list[str]:
-    return sorted(set(tags))
+def unique_hosts(hosts: list[str]) -> list[str]:
+    return sorted(set(hosts))
 ```
 
+* Calling `sorted(...)` on a `set` returns a sorted `list` in ascending alphabetical order.
+
 ### Challenge
-Complete `safe_lookup` and `unique_sorted_tags` in `warmup.py`.
+Open `warmup.py` and complete:
+* `safe_lookup(scores, player)` -> player's score, or `0` if `player` is absent
+* `unique_sorted_tags(tags)` -> sorted list of unique tag strings

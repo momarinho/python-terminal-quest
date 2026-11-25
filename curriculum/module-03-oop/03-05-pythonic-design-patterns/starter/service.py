@@ -14,6 +14,7 @@ class BillingService:
         strategy_kind: str = "none",
         strategy_value: str = "0",
     ) -> dict[str, object]:
+        """Validate non-blank invoice_id and subtotal >= 0, save and return {'id', 'subtotal', 'total'}."""
         # TODO: validate invoice_id & subtotal >= 0, apply factory strategy, save via repo
         _ = (create_pricing_strategy, subtotal, strategy_kind, strategy_value)
         return {}

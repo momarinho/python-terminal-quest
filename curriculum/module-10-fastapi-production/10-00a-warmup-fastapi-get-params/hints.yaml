@@ -1,5 +1,6 @@
 hints:
-- '`health()` returns `{"status": "ok"}`.'
-- '`read_item(item_id: int, tag: str = "default")` returns `{"item_id": item_id, "tag":
-  tag}`.'
-- FastAPI converts `item_id` in the URL path to an `int` automatically.
+- Route handler return dicts serialize directly to JSON, and function parameter defaults become optional
+  query parameters.
+- Fix `health()` to return `'ok'` and return a dict containing both `item_id` and `tag` in `read_item`.
+- 'Keep the parameter annotations (`item_id: int`, `tag: str = ''default''`) intact so FastAPI parses
+  path integers and query strings automatically.'

@@ -1,17 +1,27 @@
 ## Beginner Warm-Up 2: `@property` & Inheritance
 
-`@property` lets a method read like a simple attribute (`rect.area`), and subclasses override parent methods cleanly:
+`@property` exposes a computed method as a read-only attribute (`circle.diameter`), while subclasses inherit parent attributes and override methods cleanly:
 
 ```python
-class Rectangle:
-    def __init__(self, width: int, height: int) -> None:
-        self.width = width
-        self.height = height
+class Circle:
+    def __init__(self, radius: int) -> None:
+        self.radius = radius
 
     @property
-    def area(self) -> int:
-        return self.width * self.height
+    def diameter(self) -> int:
+        return self.radius * 2
+
+class Account:
+    def __init__(self, handle: str) -> None:
+        self.handle = handle
+
+    def tag(self) -> str:
+        return self.handle
+
+class StaffAccount(Account):
+    def tag(self) -> str:
+        return f"[STAFF] {self.handle}"
 ```
 
 ### Challenge
-Complete `Rectangle.area` and `AdminBadge.label()` (returning `f"[ADMIN] {self.name}"`) in `warmup.py`.
+Open `warmup.py` and complete `Rectangle.area` (computing `width * height` as a `@property`) and `AdminBadge.label()` (returning `"[ADMIN] <name>"`).

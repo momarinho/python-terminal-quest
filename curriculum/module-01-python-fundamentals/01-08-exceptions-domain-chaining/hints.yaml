@@ -1,4 +1,4 @@
 hints:
-  - "Create a base `SettlementError(Exception)` with subclasses `PayloadDecodeError(SettlementError)` and `InvalidAmountError(SettlementError)`."
-  - "Wrap `json.loads(raw_json)` in `try` and convert `json.JSONDecodeError` (or non-dict JSON) into `PayloadDecodeError` using `raise PayloadDecodeError(...) from exc`."
-  - "In `else:` validate `'tx_id'` (non-empty str) and `'amount_cents'` (positive `int`, not `bool`, raising `InvalidAmountError`), append `'OK'` to `audit_log`, and in `finally:` always append `'RELEASED'` to `audit_log`."
+  - "`SettlementError`, `PayloadDecodeError`, and `InvalidAmountError` are already defined in `settlement_decoder.py`—focus on `decode_settlement`."
+  - "Wrap `json.loads(raw_json)` in `try:` and convert `json.JSONDecodeError` into `PayloadDecodeError` via `raise PayloadDecodeError(...) from exc`."
+  - "In `else:`, validate dict shape and `'tx_id'` (non-blank `str` -> `PayloadDecodeError`), validate `'amount_cents'` (positive `int`, not `bool` -> `InvalidAmountError`), append `'OK'` to `audit_log`, and return `{'tx_id': tx_id.strip(), 'amount_cents': amount}`. In `finally:`, always append `'RELEASED'` to `audit_log`."

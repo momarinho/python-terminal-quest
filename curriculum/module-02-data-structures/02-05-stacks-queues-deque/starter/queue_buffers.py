@@ -7,7 +7,10 @@ def is_balanced_expression(text: str) -> bool:
 
 
 class BoundedEventQueue:
-    """Fixed-capacity FIFO buffer backed by collections.deque."""
+    """Fixed-capacity FIFO buffer backed by collections.deque.
+
+    Raise ``ValueError`` if ``maxlen < 1``.
+    """
 
     def __init__(self, maxlen: int) -> None:
         self._queue: deque[str] = deque()

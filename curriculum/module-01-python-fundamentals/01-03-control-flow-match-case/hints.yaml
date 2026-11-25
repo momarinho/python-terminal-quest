@@ -1,4 +1,4 @@
 hints:
-  - "Match a specific status code directly with `case {'type': 'http', 'status': 429}: return 'RATE_LIMIT'`."
-  - "For billing events, capture `int(amount)` and add a guard: `case {'type': 'billing', 'amount_cents': int(amount)} if amount > 0: return 'LEDGER_POST'`."
-  - "Dict patterns in `match`/`case` ignore extra keys automatically, so `case {'type': 'heartbeat'}: return 'OK'` matches even when `'extra'` keys are present."
+  - "The first two HTTP `5xx` cases and `case _:` fallback are already in `webhook_router.py`—insert your 3 new `case` branches right above `case _:`."
+  - "Match literal status codes directly (`case {'type': 'http', 'status': 429}:`) and capture typed billing amounts with a guard (`case {'type': 'billing', 'amount_cents': int(amount)} if amount > 0:`)."
+  - "Dict patterns ignore extra keys automatically, so `case {'type': 'heartbeat'}: return 'OK'` matches even when `'extra'` keys are present."

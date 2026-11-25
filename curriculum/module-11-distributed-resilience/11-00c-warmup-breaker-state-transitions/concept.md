@@ -1,23 +1,23 @@
 ## Beginner Warm-Up 3: Circuit Breaker State Basics
 
-A circuit breaker stops hammering a failing dependency once consecutive failures reach a threshold:
+A circuit breaker stops hammering a failing dependency once consecutive failures reach `threshold`, and resets cleanly when a call succeeds:
 
 ```python
-class SimpleBreaker:
-    def __init__(self, threshold: int = 3) -> None:
-        self.threshold = threshold
-        self.failures = 0
-        self.state = "CLOSED"
+class ErrorGate:
+    def __init__(self, limit: int = 3) -> None:
+        self.limit = limit
+        self.errors = 0
+        self.status = "CLOSED"
 
-    def record_failure(self) -> None:
-        self.failures += 1
-        if self.failures >= self.threshold:
-            self.state = "OPEN"
+    def on_error(self) -> None:
+        self.errors += 1
+        if self.errors >= self.limit:
+            self.status = "OPEN"
 
-    def record_success(self) -> None:
-        self.failures = 0
-        self.state = "CLOSED"
+    def on_ok(self) -> None:
+        self.errors = 0
+        self.status = "CLOSED"
 ```
 
 ### Challenge
-Complete `record_failure()` and `record_success()` in `warmup.py`.
+Open `warmup.py` and complete `SimpleBreaker.record_failure()` (increment `self.failures` and trip `self.state` to `"OPEN"` at `self.threshold`) and `SimpleBreaker.record_success()` (reset `self.failures` to `0` and `self.state` to `"CLOSED"`).

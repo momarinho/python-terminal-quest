@@ -54,9 +54,9 @@ class AlertDispatcher:
         self.channels.append(channel)
 
     def dispatch(self, severity: str, message: str) -> list[str]:
-        """Validate severity and return formatted payloads for all supporting channels."""
+        """Validate severity (raise ValueError if unknown) and return uppercased-severity payloads for supporting channels."""
         return []
 
     def dispatch_by_channel(self, severity: str, message: str) -> dict[str, str]:
-        """Validate severity and return {channel.name: formatted_payload} for supporting channels."""
+        """Validate severity (raise ValueError if unknown) and return {channel.name: formatted_payload} for supporting channels."""
         return {}

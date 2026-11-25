@@ -1,5 +1,5 @@
 hints:
-- Pass `coro` and `timeout=timeout_sec` to `await asyncio.wait_for(...)`.
-- Catch `TimeoutError` (in Python 3.11+, `asyncio.TimeoutError` is an alias for built-in
-  `TimeoutError`).
-- Return `'TIMEOUT'` inside the `except TimeoutError:` block.
+- Wrap `await asyncio.wait_for(...)` in `try ... except TimeoutError:` so expired coroutines are cancelled
+  and handled cleanly.
+- Pass `coro` and `timeout=timeout_sec` to `asyncio.wait_for(...)` inside the `try:` block.
+- Return the exact uppercase string `'TIMEOUT'` inside `except TimeoutError:`.

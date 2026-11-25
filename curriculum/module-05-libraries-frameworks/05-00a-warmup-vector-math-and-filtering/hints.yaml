@@ -1,4 +1,6 @@
 hints:
-- '`scale_values`: return `[v * factor for v in values]`.'
-- '`average_or_zero`: guard empty lists with `if values else 0.0`.'
-- You can call `statistics.mean(values)` when non-empty.
+- Use a list comprehension to transform each numeric item without mutating the input list, and guard empty
+  sequences before calling `statistics.mean`.
+- In `scale_values`, multiply each `v` by `factor`; in `average_or_zero`, check `if not values:` before
+  computing the mean.
+- Calling `statistics.mean([])` raises `StatisticsError`, so returning `0.0` on an empty list is essential.

@@ -1,5 +1,6 @@
 hints:
-- 'Check `if event_id in self._results: return (self._results[event_id], True)`.'
-- For new keys, compute `result = f"ok:{value}"`, store `self._results[event_id] =
-  result`, and return `(result, False)`.
-- The boolean indicates whether this call was a duplicate replay.
+- Check the instance dictionary `self._results` before computing a new output so duplicate `event_id`
+  calls return early.
+- If `event_id in self._results`, return `(self._results[event_id], True)`; otherwise store `f'ok:{value}'`
+  under `self._results[event_id]` and return `(result, False)`.
+- 'Verify the boolean flag: `False` means fresh execution (`not replayed`), and `True` means cached replay.'

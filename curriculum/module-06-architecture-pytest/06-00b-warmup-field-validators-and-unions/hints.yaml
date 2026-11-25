@@ -1,5 +1,7 @@
 hints:
-- Strip and lowercase `v`, raising `ValueError` if empty.
-- 'In `format_action`, check `if event.kind == ''ping'': return ''pong''` else return
-  `f''mail:{event.to}''`.'
-- Do not forget `@classmethod` right under `@field_validator('tag')`.
+- In Pydantic v2, `@field_validator('field_name')` wraps a `@classmethod` that receives `(cls, v)` and
+  returns the normalized value or raises `ValueError`.
+- 'In `TagInput`, strip and lowercase `v`, check `if not cleaned: raise ValueError(...)`, and return `cleaned`;
+  in `format_action`, branch on `event.kind`.'
+- Make sure `@classmethod` sits directly underneath `@field_validator('tag')`, and check `PingAction`
+  (`'pong'`) vs `EmailAction` (`f'mail:{event.to}'`).

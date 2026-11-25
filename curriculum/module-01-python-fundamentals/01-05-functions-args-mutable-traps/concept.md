@@ -10,7 +10,7 @@ def tag_artifact(name: str, labels: list[str] = []) -> list[str]:
     return labels
 ```
 
-**Fix:** Default to `None` and create a fresh list inside the body:
+**Fix:** Default to `None` and create a fresh list inside the body (copying caller lists with `list(labels)` so caller inputs are never mutated either):
 ```python
 def tag_artifact(name: str, labels: list[str] | None = None) -> list[str]:
     result = list(labels) if labels is not None else []
@@ -18,10 +18,17 @@ def tag_artifact(name: str, labels: list[str] | None = None) -> list[str]:
     return result
 ```
 
-### `*args`, Keyword-Only (`*`), and `**kwargs`
-* `*args` collects extra positional arguments into a `tuple`.
-* A bare `*` forces all parameters after it to be passed **by keyword only** (preventing accidental positional swaps).
-* `**kwargs` collects extra keyword arguments into a `dict`.
+### `*args`, Keyword-Only Parameters, and `**kwargs`
+* `*args` collects extra positional arguments into a `tuple` (convert to `list(args)` if callers expect a JSON-style `list`).
+* Any parameter placed after `*args` (or after a bare `*`) is **keyword-only** (`severity="info"`), preventing accidental positional swaps.
+* `**kwargs` collects extra keyword arguments into a `dict` (`dict(kwargs)` returns a standard `dict`).
+
+```python
+def make_log_record(source: str, *tags: str, level: str = "info", **meta: str) -> dict[str, object]:
+    return {"source": source, "tags": list(tags), "level": level, "meta": dict(meta)}
+```
 
 ### Challenge
-Fix the mutable default bug in `append_audit_tag` and implement `build_metric_event` with `*labels`, keyword-only `severity: str = "info"`, and `**attrs: str` in `audit_tags.py`.
+In `audit_tags.py` (where the `build_metric_event` signature is already defined):
+1. Fix the mutable default bug in `append_audit_tag` (`tags: list[str] | None = None`) without mutating any caller-supplied list.
+2. Implement `build_metric_event` returning `{"metric": metric, "labels": list(labels), "severity": severity, "attrs": dict(attrs)}`.

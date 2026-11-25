@@ -1,4 +1,4 @@
 hints:
-  - "Change `tags: list[str] = []` to `tags: list[str] | None = None` and copy/create a new list so callers' lists aren't leaked across calls."
-  - "Put `*labels: str` before `*, severity: str = 'info'` (or since `*labels` already absorbs positional args, `severity` after `*labels` is automatically keyword-only!)."
-  - "Return a dict containing `'metric'`, `'labels': list(labels)`, `'severity'`, and `'attrs': dict(attrs)`."
+  - "In `append_audit_tag`, change `tags: list[str] = []` to `tags: list[str] | None = None` and copy with `list(tags)` when `tags is not None` so callers' lists aren't shared or mutated."
+  - "Notice `build_metric_event`'s signature is already set up: `*labels` absorbs extra positional arguments into a `tuple`, making `severity` keyword-only automatically, and `**attrs` collects keyword pairs into a `dict`."
+  - "Convert the `labels` tuple to `list(labels)` and `attrs` to `dict(attrs)` inside the returned `{'metric': ..., 'labels': ..., 'severity': ..., 'attrs': ...}` dictionary."

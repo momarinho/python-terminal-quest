@@ -14,6 +14,6 @@ class InvalidAmountError(SettlementError):
 
 
 def decode_settlement(raw_json: str, audit_log: list[str]) -> dict[str, object]:
-    """Decode settlement payload, preserving exception cause and always recording cleanup."""
-    # TODO: use try/except (raise ... from exc)/else/finally
+    """Decode settlement JSON: validate tx_id (stripped non-blank str) & amount_cents (positive non-bool int), append 'OK' on success, always append 'RELEASED'."""
+    # TODO: use try/except (raise PayloadDecodeError from exc)/else/finally
     return json.loads(raw_json)

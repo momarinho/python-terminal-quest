@@ -1,19 +1,19 @@
 ## Beginner Warm-Up 2: Simple Idempotent Execution
 
-When a network retry sends the same `event_id` twice, an idempotent consumer processes it only once and replays the stored result:
+When a client retries a request with the same `idempotency_key`, an idempotent handler executes the work **only once** and replays the cached outcome marked `replayed=True`:
 
 ```python
-class SimpleDeduplicator:
+class OnceCache:
     def __init__(self) -> None:
-        self._results: dict[str, str] = {}
+        self._done: dict[str, str] = {}
 
-    def process_once(self, event_id: str, value: str) -> tuple[str, bool]:
-        if event_id in self._results:
-            return (self._results[event_id], True)  # True = replayed
-        result = f"ok:{value}"
-        self._results[event_id] = result
-        return (result, False)
+    def run_once(self, key: str, item: str) -> tuple[str, bool]:
+        if key in self._done:
+            return (self._done[key], True)
+        output = f"done:{item}"
+        self._done[key] = output
+        return (output, False)
 ```
 
 ### Challenge
-Implement `SimpleDeduplicator.process_once` in `warmup.py`.
+Open `warmup.py` and implement `SimpleDeduplicator.process_once(event_id, value)` returning `("ok:<value>", False)` on first execution and replaying `(stored_result, True)` on duplicates.

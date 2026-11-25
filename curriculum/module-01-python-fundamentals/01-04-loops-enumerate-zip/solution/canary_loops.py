@@ -1,6 +1,9 @@
 def pair_node_latencies(nodes: list[str], latencies_ms: list[int]) -> list[str]:
-    """Pair each node with its latency as 'node:latency_ms'; raise ValueError on length mismatch."""
-    return [f"{node}:{ms}ms" for node, ms in zip(nodes, latencies_ms, strict=True)]
+    """Pair each node with its latency as '<node>:<latency>ms' (e.g. 'n1:12ms'); raise ValueError on length mismatch."""
+    paired: list[str] = []
+    for node, ms in zip(nodes, latencies_ms, strict=True):
+        paired.append(f"{node}:{ms}ms")
+    return paired
 
 
 def first_degraded_stage(error_rates: list[float], threshold: float) -> int | None:

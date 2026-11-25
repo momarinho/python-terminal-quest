@@ -19,6 +19,12 @@ class PriceTimeStrategy:
         incoming: Order,
         resting: list[Order],
     ) -> tuple[list[TradeFill], list[Order], Order | None]:
+        """Match incoming against crossing opposite-side orders by best price then earliest seq.
+
+        Execution price equals each resting counter-order's price; partial counter fills
+        keep ``counter.with_qty(...)`` in ``updated_resting``; unfilled incoming remainder
+        is returned as ``incoming.with_qty(remaining_qty)`` (or ``None`` if fully filled).
+        """
         # TODO: implement price-time matching and return (fills, updated_resting, remainder_or_none)
         _ = TradeFill
         return [], list(resting), incoming

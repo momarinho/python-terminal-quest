@@ -10,7 +10,11 @@ def enabled_flags_for_env(
     flags: dict[str, dict[str, object]],
     env: str,
 ) -> dict[str, bool]:
-    """Return {flag_name: True} for flags enabled and targeting `env`."""
+    """Return {flag_name: True} for flags enabled and targeting `env`.
+
+    Each flag config uses ``{"enabled": bool, "envs": list[str]}``; treat missing
+    keys safely via ``.get()``.
+    """
     return {}
 
 

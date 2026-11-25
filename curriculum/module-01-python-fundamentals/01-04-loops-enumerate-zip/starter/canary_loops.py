@@ -1,6 +1,6 @@
 def pair_node_latencies(nodes: list[str], latencies_ms: list[int]) -> list[str]:
-    """Pair each node with its latency as 'node:latency_ms'; raise ValueError on length mismatch."""
-    # TODO: use zip(..., strict=True)
+    """Pair each node with its latency as '<node>:<latency>ms' (e.g. 'n1:12ms'); raise ValueError on length mismatch."""
+    # TODO: use zip(..., strict=True) and a for loop
     return []
 
 
@@ -15,6 +15,6 @@ def simulate_backoff_attempts(
     max_attempts: int,
     budget_ms: int,
 ) -> list[int]:
-    """Return exponential backoff delays (doubling each attempt) fitting within remaining budget_ms."""
-    # TODO: bounded while loop respecting both max_attempts and budget_ms
+    """Return exponential backoff delays (doubling each attempt) whose cumulative sum fits within budget_ms."""
+    # TODO: return [] if any input <= 0; loop while len(delays) < max_attempts and delay <= remaining
     return []

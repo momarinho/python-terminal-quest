@@ -15,8 +15,21 @@ def sum_directory_bytes(node: dict[str, object]) -> int:
     return total
 ```
 
-### Multi-Key Custom Sorting
-Sort complex objects cleanly by returning a tuple from `key=`, e.g., `key=lambda item: (-item["priority"], item["name"])`.
+### Multi-Key Custom Sorting & Pre-Scaffolded `@dataclass` Nodes
+* Sort complex objects cleanly by returning a tuple from `key=`, e.g., `key=lambda item: (-item["priority"], item["name"])`.
+* The starter provides `BSTNode` using `@dataclass(slots=True)` and `"BSTNode | None"` string annotations (forward references allow a class to type-hint references to itself before Python finishes defining the class; Module 3 dives deeper into dataclasses).
+* When walking dependency graphs that may contain cycles, maintain a `visited: set[str]` so each node is visited at most once:
+```python
+def collect_reachable(graph: dict[str, list[str]], start: str) -> set[str]:
+    visited: set[str] = set()
+    def visit(node: str) -> None:
+        for nxt in graph.get(node, ()):
+            if nxt not in visited:
+                visited.add(nxt)
+                visit(nxt)
+    visit(start)
+    return visited
+```
 
 ### Challenge
 Implement `collect_transitive_deps`, `MetricBST` (`insert`, `contains`, `inorder`), and `sort_services` in `tree_and_sort.py`.

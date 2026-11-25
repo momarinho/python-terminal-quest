@@ -1,15 +1,21 @@
 ## Beginner Warm-Up 3: `@dataclass(frozen=True)`
 
-`@dataclass` generates `__init__`, `__repr__`, and `==` for free. Adding `frozen=True` makes instances safely immutable:
+`@dataclass` auto-generates `__init__`, `__repr__`, and `==` from annotated class fields. Adding `frozen=True` makes instances immutable (raising `FrozenInstanceError` on attribute reassignment):
 
 ```python
 from dataclasses import dataclass
 
 @dataclass(frozen=True)
-class Badge:
-    name: str
-    points: int = 10
+class QuestItem:
+    title: str
+    reward_xp: int = 50
+
+def describe_item(item: QuestItem) -> str:
+    return f"{item.title} [{item.reward_xp} XP]"
 ```
 
 ### Challenge
-Open `warmup.py`, fix `Badge.points` default to `10`, and complete `format_badge` + `add_tag`.
+Open `warmup.py`:
+1. Fix `Badge.points` default value to `10`.
+2. Implement `format_badge(badge)` returning `'<name> (+<points> XP)'`.
+3. Implement `add_tag(tags=None)` returning a **new** list containing existing `tags` (if given) plus `'verified'` without a mutable default trap.

@@ -1,4 +1,5 @@
 hints:
-- Pass `status_code=201` to `@app.post("/notes", status_code=201)`.
-- 'Return `{"title": payload.title.strip()}`.'
-- FastAPI handles invalid JSON with automatic `422` validation errors.
+- FastAPI decorators accept `status_code=201` to override the default `200 OK` status for resource creation
+  endpoints.
+- Change `status_code=200` on `@app.post('/notes', ...)` to `201` and read `payload.title` inside `create_note`.
+- 'Remember to `.strip()` outer whitespace from `payload.title` before returning `{''title'': ...}`.'

@@ -1,4 +1,7 @@
 hints:
-- '`apply_twice`: return `fn(fn(value))`.'
-- '`make_multiplier`: return `partial(multiply, factor)`.'
-- Notice how `partial(multiply, 3)(5)` evaluates `multiply(3, 5) == 15`.
+- Functions can be invoked via another parameter (`fn(...)`) and partially pre-bound with `functools.partial(target_fn,
+  fixed_arg)`.
+- In `apply_twice`, pass the result of calling `fn(value)` straight back into `fn(...)`; in `make_multiplier`,
+  bind `factor` as the first argument to `multiply`.
+- Returning `partial(multiply, factor)` produces a callable expecting the remaining `b` argument—no `lambda`
+  wrapper needed.

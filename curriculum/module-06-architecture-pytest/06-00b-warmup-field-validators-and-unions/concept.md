@@ -1,21 +1,32 @@
-## Beginner Warm-Up 2: Field Validators & Tagged Models
+## Beginner Warm-Up 2: `@field_validator` & Tagged Unions
 
-Normalize fields automatically on validation using `@field_validator`:
+Normalize string fields on ingestion using `@field_validator` (`@classmethod`) and dispatch discriminated models cleanly via `Literal` tags:
 
 ```python
+from typing import Literal
 from pydantic import BaseModel, field_validator
 
-class TagInput(BaseModel):
-    tag: str
+class CurrencyCode(BaseModel):
+    code: str
 
-    @field_validator("tag")
+    @field_validator("code")
     @classmethod
-    def clean_tag(cls, v: str) -> str:
-        cleaned = v.strip().lower()
+    def normalize_code(cls, value: str) -> str:
+        cleaned = value.strip().upper()
         if not cleaned:
-            raise ValueError("tag cannot be blank")
+            raise ValueError("code must not be blank")
         return cleaned
+
+class StartJob(BaseModel):
+    kind: Literal["start"]
+
+class StopJob(BaseModel):
+    kind: Literal["stop"]
+    reason: str
+
+def describe_job(job: StartJob | StopJob) -> str:
+    return "starting" if job.kind == "start" else f"stopping:{job.reason}"
 ```
 
 ### Challenge
-Complete `TagInput.clean_tag` and `format_action` in `warmup.py`.
+Open `warmup.py` and add `@field_validator("tag")` to `TagInput` (stripping, lowercasing, and rejecting blank strings with `ValueError`), then implement `format_action(event)` (`'pong'` or `'mail:<to>'`).

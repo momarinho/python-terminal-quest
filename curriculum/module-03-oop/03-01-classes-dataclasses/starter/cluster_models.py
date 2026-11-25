@@ -9,7 +9,8 @@ class ServiceEndpoint:
     latency_ms: int = 0
 
     def __post_init__(self) -> None:
-        # TODO: validate non-blank name, port in 1..65535, latency_ms >= 0
+        # TODO: strip whitespace from `name` (via object.__setattr__) and reject blank names,
+        #       then validate port in 1..65535 and latency_ms >= 0 (raising ValueError)
         pass
 
 

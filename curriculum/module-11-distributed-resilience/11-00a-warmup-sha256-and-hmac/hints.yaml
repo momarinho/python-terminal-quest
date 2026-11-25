@@ -1,4 +1,6 @@
 hints:
-- '`sha256_hex`: `hashlib.sha256(payload.encode("utf-8")).hexdigest()`.'
-- '`sign_hmac`: `hmac.new(secret.encode("utf-8"), message.encode("utf-8"), hashlib.sha256).hexdigest()`.'
-- '`verify_hmac`: `return hmac.compare_digest(sign_hmac(secret, message), signature)`.'
+- Both `hashlib.sha256(...)` and `hmac.new(...)` require `bytes` (use `.encode('utf-8')`) and expose `.hexdigest()`
+  for lowercase hex strings.
+- Implement `sha256_hex` and `sign_hmac` first, then reuse `sign_hmac(secret, message)` inside `verify_hmac`.
+- Always verify signatures with `hmac.compare_digest(expected, signature)` instead of `==` to prevent
+  timing side-channel leaks.

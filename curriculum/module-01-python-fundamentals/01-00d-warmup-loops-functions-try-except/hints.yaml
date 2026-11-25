@@ -1,6 +1,7 @@
 hints:
-- '`sum_positives`: initialize `total = 0`, loop `for n in numbers:`, add when `n
-  > 0`.'
-- '`parse_int_or_default`: wrap `return int(raw.strip())` in `try:` and `except ValueError:
-  return default`.'
-- 'Remember the default parameter `default: int = 0` is already in the signature.'
+- 'Initialize an accumulator variable (`total = 0`) before the `for` loop, and use `try: ... except ValueError:`
+  to catch non-numeric text safely.'
+- In `sum_positives`, loop `for n in numbers:` and add `n` to `total` only when `n > 0`. In `parse_int_or_default`,
+  call `int(raw.strip())` inside `try:`.
+- Make sure `sum_positives` returns `0` when all values are `<= 0` (or list is empty), and `parse_int_or_default`
+  returns the `default` parameter (not hardcoded `0`) on `ValueError`.

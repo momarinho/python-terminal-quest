@@ -1,4 +1,7 @@
 hints:
-- '`items[0]` gets the first element and `items[-1]` gets the last element.'
-- '`items[-3:]` safely returns up to the last 3 elements without raising IndexError.'
-- Do not call `.pop()`—slicing leaves the caller's list untouched.
+- Use positive index `0` for the first item, negative index `-1` for the final item, and negative slice
+  syntax `[-n:]` for trailing items.
+- In `first_and_last`, return a 2-tuple `(items[0], items[-1])`. In `last_three`, slice from `-3` to the
+  end.
+- Do not use `.pop()`—slicing creates a shallow copy and safely handles lists with fewer than 3 elements
+  without raising `IndexError`.

@@ -1,16 +1,18 @@
 ## Beginner Warm-Up 1: FastAPI `GET` Routes & Params
 
-FastAPI automatically validates path parameters (`/items/{item_id}`) and query parameters (`?verbose=true`) from function type annotations:
+FastAPI converts path segments (`/books/{book_id}`) and query parameters (`?fmt=pdf`) automatically based on your Python type annotations:
 
 ```python
-@app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+@app.get("/ping")
+def ping() -> dict[str, str]:
+    return {"pong": "true"}
 
-@app.get("/items/{item_id}")
-def read_item(item_id: int, tag: str = "default") -> dict[str, object]:
-    return {"item_id": item_id, "tag": tag}
+@app.get("/books/{book_id}")
+def read_book(book_id: int, fmt: str = "json") -> dict[str, object]:
+    return {"book_id": book_id, "fmt": fmt}
 ```
 
 ### Challenge
-Open `warmup.py` and implement `/health` and `/items/{item_id}`.
+Open `warmup.py` and complete:
+* `GET /health` -> `{"status": "ok"}`
+* `GET /items/{item_id}` (with `tag: str = "default"`) -> `{"item_id": item_id, "tag": tag}`

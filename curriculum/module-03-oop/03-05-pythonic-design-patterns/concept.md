@@ -19,4 +19,5 @@ class BookArchive(Protocol):
 ```
 
 ### Challenge
-Complete `patterns.py` (`PricingStrategy`, `FlatDiscount`, `PercentDiscount`, `create_pricing_strategy`, `InvoiceRepository`, `InMemoryInvoiceRepository`) and `service.py` (`BillingService`) so discounts and persistence remain cleanly decoupled.
+Complete `patterns.py` (`PricingStrategy`, `FlatDiscount`, `PercentDiscount`, `create_pricing_strategy`, `InvoiceRepository`, `InMemoryInvoiceRepository`) and `service.py` (`BillingService`) so discounts and persistence remain cleanly decoupled:
+* `BillingService.create_invoice` must reject blank `invoice_id` or `subtotal < 0` with `ValueError`, compute `total` via `create_pricing_strategy(strategy_kind, strategy_value)`, persist the invoice record `{"id": cleaned_id, "subtotal": subtotal, "total": total}` via `self._repo.save(...)`, and return that dict.

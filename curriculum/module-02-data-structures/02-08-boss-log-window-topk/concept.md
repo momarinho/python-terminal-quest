@@ -10,5 +10,7 @@ Centralized log pipelines ingest thousands of structured HTTP events per second.
    * Initialized with `window_seconds: int` (`>= 1`).
    * `ingest(line: str) -> None`: parse the log line, append to a `collections.deque`, advance `max_ts = max(max_ts, ts)`, and evict all entries with `entry_ts < max_ts - window_seconds` from the left in `O(1)` per eviction—updating active service request counts and 5xx (`500 <= status < 600`) error counts!
    * `active_count() -> int`: number of events currently inside the active window.
-   * `top_failing_services(k: int) -> list[tuple[str, int]]`: use `heapq` (or `heapq.nsmallest`) to return the top `k` services with `error_count > 0`, ordered by `error_count` descending, then `service` name ascending!
+   * `top_failing_services(k: int) -> list[tuple[str, int]]`: return `[]` if `k <= 0`; otherwise use `heapq.nsmallest(k, items, key=lambda pair: (-pair[1], pair[0]))` over active services with `error_count > 0` so results are ordered by `error_count` descending, then `service` name ascending!
    * `service_summary(service: str) -> dict[str, int]`: return `{"requests": ..., "errors": ...}` for the active window (zeros if absent).
+
+*(Note: `SlidingWindowTopK` builds on the same stateful helper class pattern from `02-05`/`02-06` and the `heapq.nsmallest` tie-breaking key `(-count, name)` from `02-06`/`02-07`.)*

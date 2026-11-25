@@ -23,6 +23,7 @@ class Thermostat:
 ### `ABC` (Nominal) vs. `typing.Protocol` (Structural Duck Typing)
 * Inherit from `abc.ABC` with `@abstractmethod` when subclasses share base machinery and must explicitly opt in.
 * Use `typing.Protocol` (`@runtime_checkable` if needed) for pure **structural interfaces**: any class implementing the required method signature satisfies the contract *without* inheriting from a base class!
+* In `rate_limiter.py`, `MetricsSink(Protocol)` and the read-only/setter property skeleton (`available_tokens`, `refill_rate` getter) are already pre-written—complete constructor validation, `@refill_rate.setter`, `consume`, `refill`, `MemoryMetricsSink`, and `record_bucket_metrics`.
 
 ### Challenge
-Implement `TokenBucket` (encapsulated `_tokens` and validated `refill_rate` `@property`), `MetricsSink(Protocol)`, `MemoryMetricsSink`, and `record_bucket_metrics` in `rate_limiter.py`.
+Complete `TokenBucket` (`__init__` validation, `@refill_rate.setter`, `consume(count)` rejecting `<= 0`, `refill(elapsed_seconds)` rejecting `< 0`), `MemoryMetricsSink`, and `record_bucket_metrics` in `rate_limiter.py`.

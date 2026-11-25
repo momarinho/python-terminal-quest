@@ -1,25 +1,31 @@
 ## Beginner Warm-Up 1: Variables, Math & `f-strings`
 
-Welcome to Day 1! Every exercise starts with an exact syntax pattern shown right here in **Concept** so you can learn by typing real Python without guesswork.
+Welcome to Day 1! Every exercise starts with a worked example in a different domain so you can see the syntax and apply the pattern yourself.
 
-### 1. Basic Addition (`+`)
+### Reading a Python Function Signature
 ```python
-def add_numbers(a: int, b: int) -> int:
-    return a + b
+def add_scores(x: int, y: int) -> int:
+    return x + y
+```
+* `def` defines a reusable function, `(x: int, y: int)` are its input **parameters**, `-> int` documents the output type, and `return` sends the result back.
+
+### Floor Division (`//`), Remainder (`%`), and `tuple[int, int]`
+Use `//` for whole groups, `%` for the leftover, and `(a, b)` to pack two integers into a `tuple[int, int]`:
+```python
+def pack_boxes(total_items: int, box_size: int) -> tuple[int, int]:
+    full_boxes = total_items // box_size
+    leftover = total_items % box_size
+    return (full_boxes, leftover)
 ```
 
-### 2. Floor Division (`//`) & Remainder (`%`)
-Use `//` to get whole groups and `%` to get the leftover items:
+### Formatting Text with `f"..."`
 ```python
-def split_bill_cents(total_cents: int, people: int) -> tuple[int, int]:
-    return (total_cents // people, total_cents % people)
-```
-
-### 3. Formatting Strings with `f"..."`
-```python
-def greet_player(name: str, level: int) -> str:
-    return f"Welcome, {name}! Level {level}"
+def format_badge(hero: str, rank: int) -> str:
+    return f"Hero {hero} reached Rank {rank}"
 ```
 
 ### Challenge
-Open `warmup.py` and replace the 3 placeholder return statements using the patterns above.
+Open `warmup.py` and implement:
+* `add_numbers(a, b)` -> integer sum `a + b`
+* `split_bill_cents(total_cents, people)` -> `(each_share, leftover_cents)` using `//` and `%`
+* `greet_player(name, level)` -> `"Welcome, <name>! Level <level>"`

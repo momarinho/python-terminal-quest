@@ -1,4 +1,7 @@
 hints:
-- '`add_numbers`: `return a + b`.'
-- '`split_bill_cents`: `return (total_cents // people, total_cents % people)`.'
-- '`greet_player`: `return f"Welcome, {name}! Level {level}"`.'
+- Python uses `+` for addition, `//` for integer floor division, `%` for modulo remainder, and `f"..."`
+  strings to interpolate `{variables}` inside text.
+- In `split_bill_cents`, compute the per-person share with `//` and the remaining cents with `%`, then
+  return both inside parentheses `(share, leftover)` to match `tuple[int, int]`.
+- 'Check exact punctuation in `greet_player`: `''Welcome, ''` followed by `{name}`, `''! Level ''`, and
+  `{level}` (no trailing period).'

@@ -1,19 +1,19 @@
 ## Beginner Warm-Up 2: Lazy `yield` Generators
 
-Instead of creating and returning a big `list`, `yield` produces items one at a time on demand:
+Instead of materializing a full `list` in memory, `yield` produces items one at a time on demand (`yield from` delegates an entire iterable):
 
 ```python
 from collections.abc import Iterator
 
-def iter_evens(limit: int) -> Iterator[int]:
-    yield from range(0, limit + 1, 2)
+def iter_multiples_of_five(stop: int) -> Iterator[int]:
+    yield from range(0, stop + 1, 5)
 
-def iter_non_empty(lines: list[str]) -> Iterator[str]:
-    for line in lines:
-        cleaned = line.strip()
+def iter_uppercase_words(words: list[str]) -> Iterator[str]:
+    for word in words:
+        cleaned = word.strip()
         if cleaned:
-            yield cleaned
+            yield cleaned.upper()
 ```
 
 ### Challenge
-Implement `iter_evens` and `iter_non_empty` in `warmup.py`.
+Open `warmup.py` (replacing the `if False: yield ...` placeholder stubs) and implement `iter_evens(limit)` (even ints `0..limit` inclusive) and `iter_non_empty(lines)` (stripped non-blank lines).

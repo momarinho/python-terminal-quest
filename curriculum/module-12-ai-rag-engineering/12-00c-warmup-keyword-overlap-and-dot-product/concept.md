@@ -1,16 +1,18 @@
 ## Beginner Warm-Up 3: Keyword Overlap & Vector Dot Product
 
-Hybrid RAG simply mixes **word overlap** + **vector similarity**:
+Hybrid RAG combines **lexical keyword recall** (using `set` intersection `&`) with **vector similarity** (dot product over aligned float lists via `zip(..., strict=True)`):
 
 ```python
-def keyword_overlap(query: str, doc: str) -> float:
-    q_words = set(re.findall(r"[a-z0-9]+", query.lower()))
-    d_words = set(re.findall(r"[a-z0-9]+", doc.lower()))
-    return len(q_words & d_words) / len(q_words) if q_words else 0.0
+import re
 
-def dot_product(a: list[float], b: list[float]) -> float:
-    return sum(x * y for x, y in zip(a, b, strict=True))
+def tag_recall(wanted: str, candidate: str) -> float:
+    w_set = set(re.findall(r"[a-z0-9]+", wanted.lower()))
+    c_set = set(re.findall(r"[a-z0-9]+", candidate.lower()))
+    return len(w_set & c_set) / len(w_set) if w_set else 0.0
+
+def weighted_sum(weights: list[float], scores: list[float]) -> float:
+    return sum(w * s for w, s in zip(weights, scores, strict=True))
 ```
 
 ### Challenge
-Implement `keyword_overlap` and `dot_product` in `warmup.py`.
+Open `warmup.py` and implement `keyword_overlap(query, doc)` (fraction of unique alphanumeric lowercase query words present in `doc`, `0.0` if empty) and `dot_product(a, b)` (`sum(x * y)`).

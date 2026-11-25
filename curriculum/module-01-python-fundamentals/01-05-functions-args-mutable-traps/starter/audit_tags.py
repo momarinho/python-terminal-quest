@@ -10,6 +10,6 @@ def build_metric_event(
     severity: str = "info",
     **attrs: str,
 ) -> dict[str, object]:
-    """Build a structured metric dict with variadic labels, keyword-only severity, and attrs."""
-    # TODO: return {"metric": metric, "labels": ..., "severity": ..., "attrs": ...}
+    """Build a structured metric dict with variadic labels (as list), keyword-only severity, and attrs (as dict)."""
+    # TODO: return {"metric": metric, "labels": list(labels), "severity": severity, "attrs": dict(attrs)}
     return {}

@@ -1,20 +1,21 @@
 ## Beginner Warm-Up 3: `Depends()` & `HTTPException(404)`
 
-`Annotated[..., Depends(...)]` lets FastAPI inject services/config cleanly into routes—and tests swap them via `app.dependency_overrides`:
+`Annotated[Type, Depends(provider_fn)]` tells FastAPI to call `provider_fn()` and inject its result—and tests can swap providers cleanly with `app.dependency_overrides[provider_fn] = lambda: fake_store`:
 
 ```python
 from typing import Annotated
+from fastapi import Depends, HTTPException
 
-@app.get("/users/{username}")
-def get_user(
-    username: str,
-    users: Annotated[dict[str, str], Depends(get_user_store)],
-) -> dict[str, str]:
-    role = users.get(username)
-    if role is None:
-        raise HTTPException(status_code=404, detail="User not found")
-    return {"username": username, "role": role}
+@app.get("/flags/{flag_name}")
+def get_flag(
+    flag_name: str,
+    flags: Annotated[dict[str, bool], Depends(get_flag_store)],
+) -> dict[str, object]:
+    enabled = flags.get(flag_name)
+    if enabled is None:
+        raise HTTPException(status_code=404, detail="Flag not found")
+    return {"flag": flag_name, "enabled": enabled}
 ```
 
 ### Challenge
-Implement `get_user` in `warmup.py` using `Depends(get_user_store)` and raising `HTTPException(status_code=404, ...)`.
+Open `warmup.py` and implement `get_user(username, users)` using the injected `users` dict, raising `HTTPException(status_code=404, ...)` when missing or returning `{"username": username, "role": role}`.

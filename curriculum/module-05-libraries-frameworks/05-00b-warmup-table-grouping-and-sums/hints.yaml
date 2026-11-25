@@ -1,5 +1,6 @@
 hints:
-- '`sum_by_category`: accumulate `totals[cat] += amt` with `defaultdict(int)` and
-  return `dict(totals)`.'
-- '`filter_min_amount`: `[row for row in rows if int(row[''amount'']) >= min_amount]`.'
-- Keep row dicts unmodified.
+- '`collections.defaultdict(int)` defaults unseen keys to `0`, eliminating manual `if key not in dict:`
+  initialization.'
+- In `sum_by_category`, iterate `rows` and accumulate `int(row['amount'])` under `str(row['category'])`;
+  in `filter_min_amount`, filter with a list comprehension.
+- Convert `defaultdict(int)` back with `dict(...)` before returning, and keep the original row dicts unmodified.

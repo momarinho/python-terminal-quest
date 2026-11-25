@@ -1,14 +1,16 @@
 ## Beginner Warm-Up 3: `GROUP BY` & `SUM()`
 
-Let the SQL database summarize rows instead of pulling every row into Python:
+Let SQL aggregate rows directly in the database engine instead of scanning every row into Python:
 
 ```python
-def sum_qty_by_warehouse(conn: sqlite3.Connection) -> dict[str, int]:
+import sqlite3
+
+def sum_sales_by_region(conn: sqlite3.Connection) -> dict[str, int]:
     rows = conn.execute(
-        "SELECT warehouse, SUM(qty) FROM stock GROUP BY warehouse ORDER BY warehouse"
+        "SELECT region, SUM(amount) FROM sales GROUP BY region ORDER BY region"
     ).fetchall()
     return {str(row[0]): int(row[1]) for row in rows}
 ```
 
 ### Challenge
-Implement `sum_qty_by_warehouse` in `warmup.py`.
+The test harness creates `stock (warehouse TEXT NOT NULL, qty INTEGER NOT NULL)`. Open `warmup.py` and implement `sum_qty_by_warehouse(conn)` returning `{warehouse: total_qty}` (and `{}` if the table is empty).

@@ -1,5 +1,6 @@
 hints:
-- '`insert_item`: `conn.execute("INSERT INTO items (sku, qty) VALUES (?, ?)", (sku,
-  qty))`.'
-- '`count_items`: call `.fetchone()` and extract `int(row[0])`.'
-- The table `items(sku TEXT, qty INTEGER)` is already created by the tests.
+- Use `?` parameter placeholders in `conn.execute(sql, params_tuple)` so quotes inside strings like `SKU-'SAFE'`
+  are bound safely.
+- For `insert_item`, execute an `INSERT INTO items (sku, qty) VALUES (?, ?)` statement with `(sku, qty)`;
+  for `count_items`, query `SELECT COUNT(*) FROM items` and call `.fetchone()`.
+- Extract the integer count from `row[0]` (defaulting to `0` if `row is None`).

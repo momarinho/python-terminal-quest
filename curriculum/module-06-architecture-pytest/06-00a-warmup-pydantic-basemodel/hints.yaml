@@ -1,4 +1,7 @@
 hints:
-- 'Add `port: int = Field(ge=1, le=65535)` on `ServiceItem`.'
-- '`validate_service`: `return ServiceItem.model_validate(raw)`.'
-- '`dump_service_dict`: `return item.model_dump()`.'
+- Pydantic v2 uses `Field(ge=..., le=...)` for inclusive numeric bounds, `Model.model_validate(data)`
+  to parse dicts, and `instance.model_dump()` to serialize.
+- Update the `port` field definition on `ServiceItem` directly so out-of-range ports automatically trigger
+  `ValidationError`.
+- 'Avoid calling `ServiceItem(**raw)` manually when `model_validate(raw)` handles validation uniformly;
+  remember `port: int = Field(default=8000, ge=1, le=65535)` or `Field(ge=1, le=65535)`.'

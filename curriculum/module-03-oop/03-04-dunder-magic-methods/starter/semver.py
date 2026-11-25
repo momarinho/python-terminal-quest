@@ -17,13 +17,15 @@ class SemVer:
         raise NotImplementedError
 
     def bump(self, part: str) -> "SemVer":
-        """Return a new SemVer bumping 'major', 'minor', or 'patch'; raise ValueError otherwise."""
+        """Return a new SemVer bumping 'major', 'minor', or 'patch' (resetting lower parts to 0); raise ValueError otherwise."""
         raise NotImplementedError
 
     def __repr__(self) -> str:
+        """Return unambiguous developer form like 'SemVer(1, 2, 0)'."""
         return ""
 
     def __str__(self) -> str:
+        """Return dotted version string like '1.10.0'."""
         return ""
 
     def __eq__(self, other: object) -> bool:

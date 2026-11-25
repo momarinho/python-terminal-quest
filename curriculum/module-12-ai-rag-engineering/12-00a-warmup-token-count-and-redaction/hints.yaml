@@ -1,4 +1,6 @@
 hints:
-- '`estimate_tokens`: `return math.ceil(len(text) / 4) if text else 0`.'
-- '`redact_api_key`: `return re.sub(r"sk-[A-Za-z0-9]{6,}", "[REDACTED]", text)`.'
-- Remember empty text returns `0` tokens.
+- Use `math.ceil(len(text) / 4)` for character-to-token estimation (guarding empty strings) and `re.sub(pattern,
+  replacement, text)` for secret scrubbing.
+- For `redact_api_key`, match literal `'sk-'` followed by `[A-Za-z0-9]{6,}` and substitute `'[REDACTED]'`.
+- Ensure `estimate_tokens('')` returns `0` cleanly and the regex preserves surrounding punctuation like
+  `'!'`.

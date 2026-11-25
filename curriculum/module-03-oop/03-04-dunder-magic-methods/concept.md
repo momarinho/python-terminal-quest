@@ -30,8 +30,13 @@ class PriorityTicket:
         return hash((self.priority, self.code))
 ```
 
-### Container Protocol (`__len__`, `__iter__`, `__contains__`)
-Implementing `__len__`, `__iter__(self) -> Iterator[T]`, and `__contains__(self, item: object) -> bool` lets callers use `len(container)`, `for item in container:`, and `item in container` cleanly.
+### Container Protocol (`__len__`, `__iter__`, `__contains__`) & `@classmethod`
+* Implementing `__len__`, `__iter__(self) -> Iterator[T]`, and `__contains__(self, item: object) -> bool` lets callers use `len(container)`, `for item in container:`, and `item in container` cleanly (`return iter(sorted(self._versions))` or `yield from sorted(self._versions)`).
+* `@classmethod` receives the class `cls` as its first parameter (used for alternate constructors like `parse(cls, raw: str)` returning `cls(major, minor, patch)`).
+* Expected `SemVer` formatting & bump contracts:
+  * `__repr__` -> `f"SemVer({self.major}, {self.minor}, {self.patch})"` (e.g. `"SemVer(1, 2, 0)"`).
+  * `__str__` -> `f"{self.major}.{self.minor}.{self.patch}"` (e.g. `"1.10.0"`).
+  * `bump(part)` resets lower version components to `0`: `"major"` -> `(major + 1, 0, 0)`, `"minor"` -> `(major, minor + 1, 0)`, `"patch"` -> `(major, minor, patch + 1)`.
 
 ### Challenge
 Implement `SemVer` (`__repr__`, `__str__`, `__eq__`, `__hash__`, `__lt__`, `parse`, `bump`) and `ReleaseQueue` (`add`, `__len__`, `__iter__`, `__contains__`) in `semver.py`.

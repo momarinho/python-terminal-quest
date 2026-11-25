@@ -1,4 +1,5 @@
 hints:
-- Find `start = raw.find("{")` and `end = raw.rfind("}")`.
-- 'If `start == -1 or end <= start: raise ValueError("No JSON object found")`.'
-- 'Slice `raw[start : end + 1]` and parse with `json.loads(...)`.'
+- '`str.find(''{'')` locates the first opening brace and `str.rfind(''}'')` locates the last closing brace
+  (`-1` when absent).'
+- 'Guard `if start == -1 or end <= start:` by raising `ValueError`, then slice `raw[start : end + 1]`.'
+- Pass the sliced JSON substring to `json.loads(...)` and return `dict(...)`.

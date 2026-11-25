@@ -1,14 +1,18 @@
 ## Beginner Warm-Up 1: List Indexing & Slicing
 
-Python lists are zero-indexed, support negative indexes from the end (`items[-1]`), and slice cleanly with `[start:stop]`:
+Python lists are zero-indexed, support negative indexes from the end (`seq[-1]`), and slice cleanly with `[start:stop]` without mutating the original list:
 
 ```python
-def first_and_last(items: list[str]) -> tuple[str, str]:
-    return (items[0], items[-1])
+def head_and_tail(entries: list[str]) -> tuple[str, str]:
+    return (entries[0], entries[-1])
 
-def last_three(items: list[int]) -> list[int]:
-    return items[-3:]
+def first_two(scores: list[int]) -> list[int]:
+    return scores[:2]
 ```
 
+* Negative start slices like `seq[-n:]` grab up to the last `n` elements safely—even when `len(seq) < n`!
+
 ### Challenge
-Implement `first_and_last` and `last_three` in `warmup.py`.
+Open `warmup.py` and implement:
+* `first_and_last(items)` -> `(first_item, last_item)` from a non-empty list
+* `last_three(items)` -> up to the last 3 items without modifying `items`

@@ -1,4 +1,4 @@
 hints:
   - "In `SemVer`, return `NotImplemented` from `__eq__`/`__lt__` when `not isinstance(other, SemVer)`, and keep `__hash__` consistent with `(self.major, self.minor, self.patch)`."
-  - "In `SemVer.parse(raw)`: strip whitespace and optional leading `'v'`/`'V'`, split on `'.'` into 3 non-negative integer parts, and raise `ValueError` on malformed inputs; in `bump(part)`, return a new `SemVer` resetting lower components to `0`."
-  - "On `ReleaseQueue`, implement `__contains__(self, item: object) -> bool` checking `isinstance(item, SemVer) and item in self._versions` and yield `sorted(self._versions)` from `__iter__`."
+  - "In `SemVer.parse(cls, raw)`: strip whitespace and optional leading `'v'`/`'V'`, split on `'.'` into 3 non-negative integer parts, return `cls(...)` raising `ValueError` on malformed inputs; in `bump(part)`, return a new `SemVer` resetting lower components to `0` (`'major'` -> `(major+1, 0, 0)`, `'minor'` -> `(major, minor+1, 0)`)."
+  - "On `ReleaseQueue`, implement `__contains__(self, item: object) -> bool` checking `isinstance(item, SemVer) and item in self._versions`, and return `iter(sorted(self._versions))` (or `yield from sorted(self._versions)`) from `__iter__`."
