@@ -1,4 +1,4 @@
 hints:
-  - "In `create_audit_index(conn)`: order the composite index with equality columns `(tenant_id, severity)` before sort column `created_at DESC`."
-  - "In `fetch_recent_alerts` and `explain_alerts_plan`: reuse the exact `SELECT id, message, created_at FROM audit_events WHERE tenant_id = ? AND severity = ? ORDER BY created_at DESC LIMIT ?` query, extracting `str(row[3])` for `EXPLAIN QUERY PLAN`."
-  - "In `audit_index_health(...)`: call `explain_alerts_plan(...)`, join uppercase plan strings, and report `'USING INDEX' in joined` and `'SCAN ' in joined` alongside `'plan': plan`."
+  - "Follow the equality-first, sort-column-last rule when designing composite B-tree indexes, then verify index usage programmatically via SQLite `EXPLAIN QUERY PLAN`."
+  - "Create the `(tenant_id, severity, created_at DESC)` index on `audit_events`, share the parameterized `SELECT ... WHERE tenant_id = ? AND severity = ? ORDER BY created_at DESC LIMIT ?` query across data/plan helpers, and inspect plan strings in `audit_index_health`."
+  - "Edge cases: SQLite `EXPLAIN QUERY PLAN` returns 4-tuples—extract `str(row[3])`; check case-insensitive `'USING INDEX'` for `uses_index` and `'SCAN '` for `has_full_scan`."

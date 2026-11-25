@@ -1,4 +1,4 @@
 hints:
-  - "In `compute_backoff_seconds(attempt, base_seconds=0.5, cap_seconds=8.0)`, validate `attempt >= 0` and return `min(cap_seconds, base_seconds * (2 ** attempt))`."
-  - "In `EventConsumer.consume(event_id, payload)`, check `if event_id in self.processed_ids: return 'DUPLICATE'` before incrementing attempts or calling `self._handler`."
-  - "Track attempts in `self._attempts[event_id]`: when `self._handler` raises an exception, increment attempts; if `attempts >= self._max_attempts`, append a `DeadLetterRecord(event_id=..., payload=..., attempts=attempts, reason=str(exc))` to `self.dlq` and return `'DLQ'`, else return `'RETRY'`."
+  - "Make at-least-once event consumers idempotent via processed-ID deduplication, and bound retry storms with capped exponential backoff leading to Dead-Letter Queue (`DLQ`) quarantine."
+  - "Validate and compute `min(cap_seconds, base_seconds * (2 ** attempt))` in `compute_backoff_seconds`; in `EventConsumer.consume`, short-circuit duplicates, run `self._handler`, and route exhausted failures into `self.dlq`."
+  - "Edge cases: check `event_id in self.processed_ids` returning `'DUPLICATE'` BEFORE incrementing attempts or invoking handler; return `'RETRY'` while `attempts < max_attempts`, then record `DeadLetterRecord` and return `'DLQ'` once `attempts >= max_attempts`."

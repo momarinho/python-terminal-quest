@@ -1,4 +1,4 @@
 hints:
-  - "`REQUEST_ID_CTX` is already defined in `errors.py`—import it into `middleware.py` (and `app.py`) so `errors.py` includes `'request_id': REQUEST_ID_CTX.get()` in RFC 7807 responses (with `'type': 'urn:gateway:validation-error'` on 422)."
-  - "Have `security.py` raise `UnauthorizedError` (`401`) and `ForbiddenError` (`403`) from `errors.py` so even auth/RBAC failures return `application/problem+json` RFC 7807 payloads!"
-  - "In `app.py`, call `register_problem_handlers(app)` and `install_request_context_middleware(app, sink)` before returning `app`."
+  - "Route every failure—including `401` JWT auth, `403` RBAC, `404`/`409` domain errors, and `422` validation—through unified RFC 7807 `ProblemDetail` handlers carrying the active `ContextVar` correlation ID."
+  - "Import `REQUEST_ID_CTX` from `errors.py` into `middleware.py` and `app.py`, register `GatewayProblemError` + `RequestValidationError` handlers, raise `UnauthorizedError`/`ForbiddenError` in `security.py`, and wire `/admin/policies` routes."
+  - "Edge cases: emit `'type': 'urn:gateway:validation-error'` on `422` and include `'request_id': REQUEST_ID_CTX.get()` in problem responses; return `{'policy_id', 'rate_limit', 'created_by', 'request_id'}` on `201`; reset `REQUEST_ID_CTX` in `finally:`."

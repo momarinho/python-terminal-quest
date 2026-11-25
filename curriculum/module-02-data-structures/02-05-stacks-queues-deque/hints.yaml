@@ -1,4 +1,4 @@
 hints:
-  - "In `is_balanced_expression(text)`: map closing -> opening `{')': '(', ']': '[', '}': '{'}` and ensure the stack is empty after scanning the entire string."
-  - "In `BoundedEventQueue`: validate `maxlen >= 1`, track `self._evicted = 0`, and increment `self._evicted += 1` inside `push()` whenever `len(self._queue) == self._queue.maxlen` before appending."
-  - "In `drain_matching(prefix)`: iterate `popleft()` across the current length of `self._queue`, appending matching items to `drained` and non-matching items back to the right of `self._queue`."
+  - "Use a LIFO `list` stack for balanced delimiter matching and a bounded `collections.deque` ring buffer for O(1) FIFO enqueues, evictions, and selective draining."
+  - "Verify closing brackets against expected openers on the stack; in `BoundedEventQueue`, track evictions before pushing into a full `deque` and cycle non-matching items cleanly when draining by prefix."
+  - "Edge cases: reject `maxlen < 1` with `ValueError`, count each manual/automatic overflow in `_evicted`, verify the stack is empty at string end, and preserve FIFO order of non-drained events."

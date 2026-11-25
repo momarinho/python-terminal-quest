@@ -1,4 +1,4 @@
 hints:
-  - "Convert `raw_port` with `int(raw_port.strip())` and `raw_timeout` with `float(raw_timeout.strip())`."
-  - "Remember that `bool('false')` is `True` in Python because any non-empty string is truthy!"
-  - "Compute `tls_enabled = raw_tls.strip().lower() in _TRUTHY` so `'false'` and `'0'` evaluate to `False`."
+  - "Treat each raw configuration string separately: clean outer whitespace first, then parse toward its strict Python type."
+  - "Build `timeout_ms` from parsed floats (`int`, `float`) and normalize `tls_enabled` by checking the lowercased string against `_TRUTHY` (`{'true', '1', 'yes'}`) rather than calling `bool(raw_tls)`."
+  - "Edge cases: `bool('false')` evaluates to `True` in Python because non-empty strings are truthy, and `region` must normalize to `None` when empty or `None`."

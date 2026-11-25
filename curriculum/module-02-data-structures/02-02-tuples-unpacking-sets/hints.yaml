@@ -1,4 +1,4 @@
 hints:
-  - "In `split_route_record(record)`: unpack `service, region, *endpoints = record` (raise `ValueError` if fewer than 2 elements) and return `(service, region, tuple(endpoints))`."
-  - "In `audit_permission_drift(expected, actual)`: convert both to `set` and return `{'missing': sorted(expected_set - actual_set), 'extra': sorted(actual_set - expected_set), 'shared': sorted(expected_set & actual_set)}`."
-  - "In `dedupe_preserve_order(events)`: track seen IDs in a `set[str]` while appending unseen IDs to a `list[str]`."
+  - "Starred unpacking separates fixed head fields from variable tails, `set` operations express drift algebraically (`-` and `&`), and pairing a `set` with a `list` preserves order in O(N)."
+  - "Unpack route fields into `(service, region, tuple(endpoints))`, compare expected vs actual permission sets, and build `dedupe_preserve_order` using a `seen: set[str]` alongside an ordered result list."
+  - "Edge cases: raise `ValueError` when route records have fewer than 2 elements, return `sorted(...)` lists for `'missing'` / `'extra'` / `'shared'`, and preserve first-seen order during deduplication."

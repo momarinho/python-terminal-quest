@@ -1,4 +1,4 @@
 hints:
-  - "In `format_slo_row(service, requests, errors)`: first raise `ValueError` if `requests < 0 or errors < 0 or errors > requests`; then compute `success_rate = 1.0 if requests == 0 else (requests - errors) / requests` and format `{service:<16} | {requests:>7,} | {errors:>5,} | {success_rate:6.2%}`."
-  - "In `emit_slo_report(stdin_stream=None, stdout_stream=None)`: default `in_s = stdin_stream if stdin_stream is not None else sys.stdin` and `out_s = stdout_stream if stdout_stream is not None else sys.stdout`."
-  - "Skip blank lines when iterating `for raw_line in in_s:`, parse `service, req_s, err_s = [p.strip() for p in raw_line.strip().split(',', maxsplit=2)]`, write `f'{row}\\n'` to `out_s`, and return the written row `count`."
+  - "Separate input validation and rate computation from fixed-width formatting, and inject `sys.stdin`/`sys.stdout` stream parameters for testable CLI piping."
+  - "Validate counts in `format_slo_row` before formatting padded columns (`<16`, `>7,`, `>5,`, `6.2%`); in `emit_slo_report`, default `None` streams to `sys.stdin`/`sys.stdout`, skip blank lines, split CSV fields, and write formatted lines."
+  - "Edge cases: `requests == 0` must report `100.00%` (`1.0`); `requests < 0`, `errors < 0`, or `errors > requests` must raise `ValueError`; only default `None` streams (check `is not None`)."

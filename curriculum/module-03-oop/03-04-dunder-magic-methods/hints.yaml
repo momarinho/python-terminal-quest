@@ -1,4 +1,4 @@
 hints:
-  - "In `SemVer`, return `NotImplemented` from `__eq__`/`__lt__` when `not isinstance(other, SemVer)`, and keep `__hash__` consistent with `(self.major, self.minor, self.patch)`."
-  - "In `SemVer.parse(cls, raw)`: strip whitespace and optional leading `'v'`/`'V'`, split on `'.'` into 3 non-negative integer parts, return `cls(...)` raising `ValueError` on malformed inputs; in `bump(part)`, return a new `SemVer` resetting lower components to `0` (`'major'` -> `(major+1, 0, 0)`, `'minor'` -> `(major, minor+1, 0)`)."
-  - "On `ReleaseQueue`, implement `__contains__(self, item: object) -> bool` checking `isinstance(item, SemVer) and item in self._versions`, and return `iter(sorted(self._versions))` (or `yield from sorted(self._versions)`) from `__iter__`."
+  - "Implementing comparison, hashing, and container dunder methods lets custom domain classes work seamlessly with `==`, `<`, `set`/`dict`, `sorted()`, `len()`, `in`, and `for` loops."
+  - "Implement `SemVer` validation, `@classmethod def parse(cls, raw)`, `bump(part)`, value dunders (`__eq__`, `__hash__`, `__lt__`, `__repr__`, `__str__`), and `ReleaseQueue` container methods (`add`, `__len__`, `__iter__`, `__contains__`)."
+  - "Edge cases: return `NotImplemented` for non-`SemVer` comparisons; reset lower parts to `0` on `bump('major'|'minor')`; match `SemVer(1, 2, 0)` repr / `1.10.0` str; check `isinstance(item, SemVer)` in `__contains__` and return `iter(sorted(self._versions))` (or `yield from`) in `__iter__`."

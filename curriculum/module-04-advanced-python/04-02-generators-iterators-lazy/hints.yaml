@@ -1,4 +1,4 @@
 hints:
-  - "In `iter_non_empty_events` and `iter_error_records`: stream line-by-line with `yield` so infinite iterators never materialize into a list; yield `{\"level\": \"ERROR\", \"message\": msg.strip()}` for matching `ERROR:` lines."
-  - "In `batch_records(records, size)`: validate `size >= 1` eagerly before returning `(list(chunk) for chunk in batched(records, size, strict=False))`."
-  - "In `take_unique_messages(records, limit)`: validate `limit >= 0` eagerly and return `iter(())` when `limit == 0` so zero upstream items are pulled; otherwise track `seen: set[str]` and `return` immediately after yielding the `limit`-th unique record."
+  - "Stream records lazily with `yield` so upstream iterables never materialize in RAM, and split eager argument checks from lazy iteration."
+  - "Chain `iter_error_records` atop `iter_non_empty_events` yielding `{\"level\": \"ERROR\", \"message\": ...}`, eager-validate `size < 1` in `batch_records` before returning a generator, and stop pulling early in `take_unique_messages`."
+  - "Edge cases: a `yield` function doesn't run validation until `next()`—validate inside an outer function and return the inner generator; `limit == 0` must return `iter(())` pulling zero items from `records`."

@@ -1,4 +1,4 @@
 hints:
-  - "In `chunker.py`, loop over the sentences from `re.split(r'(?<=[.!?])\\s+', text.strip())`, grow `current` while `' '.join(...)` fits `max_chars` (assigning `chunk_id = f'{doc_id}:{idx}'`), and advance `start += max(1, len(current) - overlap_sentences)`."
-  - "In `retriever.py`, `cosine_similarity` is pre-provided: compute token recall overlap (`len(q_tokens & text_tokens) / len(q_tokens)`), combine `alpha * cos + (1 - alpha) * lex`, and sort descending."
-  - "In `grounding.py`, extract `[chunk_id]` tags (`re.findall(r'\\[([a-zA-Z0-9_.:-]+)\\]', answer)`), reject invalid/empty citations, then strip `[chunk_id]` tags with `re.sub` before verifying `len >= 4` non-stopword prose tokens overlap cited chunks."
+  - "Pair sentence-boundary overlapping chunking (`chunker.py`) and hybrid dense + lexical scoring (`retriever.py`) with strict post-generation citation and lexical support checks (`grounding.py`)."
+  - "Split sentences with `re.split(r'(?<=[.!?])\\s+', text.strip())` stepping by `max(1, len(current) - overlap_sentences)`, combine `alpha * cosine_similarity(...) + (1 - alpha) * lexical` (using pre-provided `cosine_similarity`), and verify `[chunk_id]` citations."
+  - "Edge cases: assign 0-indexed `chunk_id = f'{doc_id}:{idx}'`; reject answers with zero valid citations or any unknown `[id]`; strip `[chunk_id]` markers BEFORE checking that `>= 4`-char non-stopword prose tokens appear in cited chunk text."

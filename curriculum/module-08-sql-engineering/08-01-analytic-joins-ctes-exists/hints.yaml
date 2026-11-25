@@ -1,4 +1,4 @@
 hints:
-  - "In `high_value_customers(conn, min_total_cents)`: write a CTE aggregating `orders` (`WHERE status != 'CANCELLED'`), `GROUP BY customer_id HAVING SUM(amount_cents) >= ?`, and `JOIN customers` ordered by `total_cents DESC, c.id ASC`."
-  - "Always use `?` bound parameters (`conn.execute(sql, (min_total_cents,))`), never f-strings for SQL values!"
-  - "In `customers_without_refunds(conn)`: use `SELECT c.id FROM customers c WHERE NOT EXISTS (SELECT 1 FROM refunds r WHERE r.customer_id = c.id) ORDER BY c.id ASC`."
+  - "Use parameterized SQL CTEs (`WITH ...`) with `JOIN` + `GROUP BY` + `HAVING` for multi-stage aggregations, and replace `NOT IN` with `NOT EXISTS` whenever a subquery can return `NULL`."
+  - "Aggregate non-cancelled `orders` per `customer_id` in a CTE, join `customers`, filter `SUM(amount_cents) >= ?`, and sort in `high_value_customers`; correlate `refunds` against `customers` with `WHERE NOT EXISTS` in `customers_without_refunds`."
+  - "Edge cases: bind `min_total_cents` via `?` parameter (no f-strings); return exact dict keys `{'customer_id', 'name', 'total_cents', 'order_count'}` sorted `total_cents DESC, customer_id ASC`, and sorted `list[int]` IDs for refund-free customers."

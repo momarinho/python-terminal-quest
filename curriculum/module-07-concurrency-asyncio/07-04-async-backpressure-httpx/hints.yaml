@@ -1,4 +1,4 @@
 hints:
-  - "Initialize `self._sem = asyncio.Semaphore(max_concurrency)` in `AsyncBatchFetcher.__init__` and validate `max_concurrency >= 1`."
-  - "Inside `fetch_one(path)`, acquire `async with self._sem:` around the retry loop so a sleeping retry or active request holds its concurrency slot cleanly (or acquire inside each attempt)."
-  - "Retry up to `max_retries` extra attempts on `httpx.TimeoutException` or `resp.status_code in {502, 503, 504}`, awaiting `self.sleep_fn(self.base_delay * (2 ** attempt_idx))` before retrying; raise `FetchClientError` if retries exhaust or a 4xx status occurs."
+  - "Enforce bounded in-flight concurrency with `asyncio.Semaphore(max_concurrency)` and retry only transient HTTP/timeout errors using injected exponential backoff (`sleep_fn`)."
+  - "Hold `async with self._sem:` during `fetch_one(path)`, loop up to `1 + max_retries` attempts calling `await self.client.get(path)` and `resp.raise_for_status()`, await `self.sleep_fn(...)` on retryable errors, and fan out `fetch_all` with `asyncio.TaskGroup` preserving input order."
+  - "Edge cases: validate `max_concurrency >= 1` (`ValueError`); retry only `httpx.TimeoutException` or `{502, 503, 504}` with `base_delay * (2 ** attempt)`; raise `FetchClientError(...) from exc` on non-retryable 4xx/5xx errors or exhausted retries."

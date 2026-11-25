@@ -1,4 +1,4 @@
 hints:
-  - "In `merge_tenant_flags(defaults, overrides)`: merge with `defaults | overrides` so neither input dict is mutated."
-  - "In `enabled_flags_for_env(flags, env)`: guard missing `'enabled'` or `'envs'` keys with `.get()` inside a dict comprehension."
-  - "In `diff_flag_snapshots(before, after)`: iterate `sorted(before.keys() | after.keys())` and include `key: (before.get(key), after.get(key))` whenever the before/after values differ."
+  - "Use non-mutating `|` dict merges, `.get()` defaults, dict comprehensions, and set-union key comparisons (`before.keys() | after.keys()`) to process mappings safely."
+  - "Merge tenant configs without modifying inputs, filter enabled environment flags via nested `.get(...)` checks, enforce uniqueness when inverting alias maps, and compare sorted union keys for diffs."
+  - "Edge cases: tolerate missing `'enabled'` or `'envs'` sub-keys via `.get()` defaults, raise `ValueError` on duplicate alias values when inverting, and only record keys in diffs where `before.get(k) != after.get(k)`."

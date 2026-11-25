@@ -1,4 +1,4 @@
 hints:
-  - "Validate `max_attempts >= 1` in `retry_on`, and apply `@wraps(fn)` on `wrapper`."
-  - "Inside `retry_on`'s wrapper, attempt up to `max_attempts` times catching `exceptions`; re-raise the final exception once attempts are exhausted."
-  - "In `record_timing(sink)`, capture `start = time.perf_counter()` before `try: return fn(*args, **kwargs)`, and in `finally:` append `(fn.__name__, time.perf_counter() - start)` to `sink`."
+  - "Parameterized decorators wrap a callable in three layers (`factory -> decorator -> wrapper`) using `@functools.wraps(fn)` to preserve `__name__` and `__doc__`."
+  - "In `retry_on`, validate `max_attempts >= 1` eagerly and loop `fn(...)` catching only `exceptions`; in `record_timing`, capture `start = time.perf_counter()` and record elapsed time inside `finally:`."
+  - "Edge cases: add `@wraps(fn)` in BOTH `retry_on` and `record_timing` (unlisted exceptions must propagate immediately without retrying, and `record_timing` must record even when `fn` raises)."

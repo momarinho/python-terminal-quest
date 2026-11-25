@@ -1,4 +1,4 @@
 hints:
-  - "Convert `unit_price`, `discount_pct`, and `tax_pct` using `Decimal(str_value)`—never `float(...)`."
-  - "Apply discount first (`subtotal * (Decimal('1') - discount / _HUNDRED)`), then tax (`* (Decimal('1') + tax / _HUNDRED)`), and `.quantize(_TWO_PLACES, rounding=ROUND_HALF_UP)`."
-  - "In `split_installments`, `divmod(total_cents, count)` and the `cents` loop are already scaffolded—convert each `cents` integer back via `(Decimal(cents) / _HUNDRED).quantize(_TWO_PLACES)`."
+  - "All financial arithmetic must stay in exact `Decimal` strings rather than binary `float`, applying discounts before sales tax."
+  - "Convert raw strings with `Decimal(...)`, scale `subtotal` by `(Decimal('1') - discount / _HUNDRED)` and `(Decimal('1') + tax / _HUNDRED)`, quantize with `ROUND_HALF_UP`, and map the pre-scaffolded `divmod` cent shares back to quantized `Decimal` installments."
+  - "Edge cases: validate `quantity <= 0` or negative/out-of-range discounts/tax or non-positive totals/installments with `ValueError`, and preserve remainder distribution order in `split_installments`."

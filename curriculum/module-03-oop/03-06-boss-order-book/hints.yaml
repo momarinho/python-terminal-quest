@@ -1,4 +1,4 @@
 hints:
-  - "In `models.py`, validate all fields inside `Order.__post_init__` (using the pre-written `Order.with_qty` helper backed by `dataclasses.replace` when updating remaining quantities during fills)."
-  - "In `strategies.py`, select eligible crossing counter-orders (opposite side & crossing price), sort them by `(order.price, order.seq)` for BUY incoming or `(-order.price, order.seq)` for SELL incoming, execute at the resting order's price, and rebuild `updated_resting` preserving remaining orders (and partially reduced qty via `with_qty`)."
-  - "In `OrderBook.submit(order)`, reject duplicate active `order_id`s (`any(o.order_id == order.order_id for o in self._resting)` -> raise `ValueError`) and persist `updated_resting` + `remainder` (`__len__` and `__iter__` are already provided)."
+  - "Isolate immutable order models (`models.py`), pluggable `MatchingStrategy` policies (`strategies.py`), and book state (`book.py`) cleanly so matching logic swaps without rewriting `OrderBook`."
+  - "Enforce invariants in `Order.__post_init__`, implement price-time crossing match/sort/partial-fill rebuilding (using pre-provided `Order.with_qty`), share matching between `PriceTimeStrategy` and `ImmediateOrCancelStrategy`, and wire `OrderBook` (`__len__`/`__iter__` are already provided)."
+  - "Edge cases: execute fills at the resting order's price; sort SELL counter-orders `(price, seq)` for BUY incoming and `(-price, seq)` for SELL incoming; reject duplicate active `order_id`s in `submit()` with `ValueError`; return `None` remainder in IOC."

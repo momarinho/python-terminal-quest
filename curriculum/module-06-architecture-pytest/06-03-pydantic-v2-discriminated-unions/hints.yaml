@@ -1,4 +1,4 @@
 hints:
-  - "Define `kind: Literal['card']`, `kind: Literal['pix']`, and `kind: Literal['refund']` on the three `BaseModel` classes, with `amount: Decimal = Field(gt=Decimal('0'))`."
-  - "On `RefundEvent`, add `@model_validator(mode='after')` verifying `if self.partial and not self.reason:` raises `ValueError`; on `CardChargeEvent`, validate `last4` is 4 digits via `@field_validator('last4')`."
-  - "Alias `PaymentPayload = Annotated[CardChargeEvent | PixTransferEvent | RefundEvent, Field(discriminator='kind')]`, strip and reject blank `event_id` with `@field_validator('event_id')` on `WebhookEnvelope`, and return `envelope.model_dump(mode='json')` in `serialize_envelope`."
+  - "Use `Literal` discriminator tags + `Annotated[..., Field(discriminator='kind')]` for fast union routing, `@field_validator` / `@model_validator` for cross-field invariants, and `model_dump(mode='json')` for JSON-safe output."
+  - "Annotate `CardChargeEvent`, `PixTransferEvent`, and `RefundEvent` with positive `Decimal` constraints and card/partial-refund validators, combine them into `PaymentPayload` inside `WebhookEnvelope`, and implement `serialize_envelope`."
+  - "Edge cases: normalize `event_id` with `.strip()` rejecting blanks, enforce exact 4-digit `last4`, require non-empty `reason` whenever `RefundEvent.partial` is `True`, and serialize via `model_dump(mode='json')`."

@@ -1,4 +1,4 @@
 hints:
-  - "In `service.py`, validate `amount_cents > 0` first, then run both `INSERT INTO invoices` and `INSERT INTO outbox_events` inside a single `with self._conn:` block."
-  - "In `outbox_events`, store `id = f'evt-{invoice_id}'`, `aggregate_type = 'invoice'`, `aggregate_id = invoice_id`, `event_type = 'InvoiceIssued'`, and canonical `payload_json`."
-  - "In `relay.py`, catch publish exceptions per row: update `attempts = attempts + 1, last_error = str(exc)` while keeping `status = 'PENDING'`; only set `status = 'PUBLISHED'` when `broker.publish(...)` succeeds."
+  - "Solve the dual-write problem by writing the domain row and `PENDING` `outbox_events` row inside one atomic database transaction (`service.py`), then asynchronously publishing pending rows (`relay.py`)."
+  - "Validate inputs and execute both `INSERT INTO invoices` and `INSERT INTO outbox_events` inside `with self._conn:` in `service.py`; in `relay.py`, poll `'PENDING'` rows, invoke `broker.publish`, and mark `'PUBLISHED'` or keep `'PENDING'` with updated error counts."
+  - "Edge cases: check `amount_cents > 0`; set `invoices.status = 'ISSUED'` and `outbox_events` `id = f'evt-{invoice_id}'`, `aggregate_type = 'invoice'`, `event_type = 'InvoiceIssued'`; increment `attempts` + `last_error` on publish exceptions."

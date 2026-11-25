@@ -1,4 +1,4 @@
 hints:
-  - "In `NotificationChannel.supports(severity)`: map `'info' < 'warn' < 'critical'` ranks and return `True` when `severity` rank >= `self.min_severity` rank (case-insensitive)."
-  - "The channel subclasses (`EmailChannel`, `SlackChannel`, `WebhookChannel`) already call `super().__init__(name, min_severity=min_severity)`; implement `format_payload` on each using `severity.upper()` in the `[SEVERITY]` tag."
-  - "In `AlertDispatcher.dispatch` and `dispatch_by_channel`: validate `severity` first (raise `ValueError` if unknown), then collect outputs only from channels where `channel.supports(severity)` is `True`."
+  - "Model channel specialization via base-class severity comparison plus polymorphic subclass formatting, leaving orchestration inside `AlertDispatcher` without `isinstance` chains."
+  - "Implement case-insensitive severity ranking in `NotificationChannel.supports`, fill each subclass's `format_payload` (`super().__init__` is already wired), and dispatch across supporting channels."
+  - "Edge cases: always validate `severity` in `AlertDispatcher` raising `ValueError` on unknown levels even when no channels exist, and render `[SEVERITY]` tags using `severity.upper()`."

@@ -38,7 +38,7 @@ def test_curriculum_loads_all_12_modules_112_lessons_and_3_gates() -> None:
         "proj-02-inventory-audit-service",
         "proj-03-mini-sidekiq-ai-triage",
     ]
-    assert [p.required_modules_completed for p in loaded.projects] == [5, 9, 12]
+    assert [p.required_modules_completed for p in loaded.projects] == [5, 10, 12]
 
     # Pedagogical hygiene: all modules carry Dual-Angle LinkedIn Insights
     for mod in loaded.modules:

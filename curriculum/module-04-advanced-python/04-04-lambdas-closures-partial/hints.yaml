@@ -1,4 +1,4 @@
 hints:
-  - "In `build_threshold_checks(thresholds)`: capture each `t` eagerly with `functools.partial` or a default parameter `limit: int = t` so predicates don't all reference the final loop value."
-  - "In `make_moving_counter` and `make_rate_limited_callback`: validate `max_calls >= 1` eagerly, declare `nonlocal` on the enclosing counter, and skip calling `fn` once the quota hits `0`."
-  - "In `bind_alert_formatter(service, env)`: return `partial(_format_alert, service, env)` so callers get a pre-bound `partial` callback."
+  - "Bind loop variables eagerly with `functools.partial` (or default args) to prevent late-binding closure bugs, and declare `nonlocal` when rebinding scalar state in inner functions."
+  - "Fix late-binding inside `build_threshold_checks`, track `count` via `nonlocal` in `make_moving_counter` and `make_rate_limited_callback`, and pre-bind `_format_alert` in `bind_alert_formatter`."
+  - "Edge cases: validate `max_calls < 1` eagerly raising `ValueError` in `make_rate_limited_callback`, and stop invoking `fn` returning `None` once quota reaches `0`."

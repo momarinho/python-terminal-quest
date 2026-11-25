@@ -1,4 +1,4 @@
 hints:
-  - "In `cache.py`, `InMemoryRedisCache` is already pre-implemented (`get`, `set`, `delete` evicting expired keys at `self._clock() >= expires_at`)."
-  - "In `rate_limiter.py`, pop timestamps `<= now - self._window_seconds` from the client's `deque[float]`. If `len(dq) >= self._limit`, calculate `retry_after = max(1, math.ceil((dq[0] + self._window_seconds) - now))` and return `(False, retry_after)`."
-  - "In `app.py`, read `X-Client-ID` (default `'anon'`), enforce `limiter.allow(...)` (`HTTPException(429, headers={'Retry-After': str(retry_after)})`), inject `response: Response` on `GET /products/{sku}` to set `X-Cache: HIT|MISS` (`404` if missing), and call `cache.delete(f'product:{sku}')` inside `PUT /products/{sku}`."
+  - "Protect read paths with cache-aside TTL storage (pre-provided `InMemoryRedisCache`) + explicit write invalidation (`DEL`), paired with a sliding-window timestamp `deque` rate limiter (`429 Retry-After`)."
+  - "Implement `SlidingWindowRateLimiter.allow` (`rate_limiter.py`) pruning `<= now - window_seconds` and computing `math.ceil` cooldown when over limit, then wire `GET /products/{sku}` and `PUT /products/{sku}` in `app.py`."
+  - "Edge cases: read `X-Client-ID` defaulting to `'anon'`; return `HTTPException(429, headers={'Retry-After': str(max(1, retry_after))})`; inject `response: Response` on `GET /products/{sku}` setting `X-Cache: HIT|MISS` (`404` if missing); invalidate `cache.delete(f'product:{sku}')` on `PUT`."

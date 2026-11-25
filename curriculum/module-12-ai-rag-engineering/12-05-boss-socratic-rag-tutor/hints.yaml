@@ -1,4 +1,4 @@
 hints:
-  - "In `indexer.py`, raise `SolutionLeakError` if `is_solution` is True or `'solution/'` / `'\\\\solution\\\\'` appears in `source_path.lower()` inside `add_document(...)`."
-  - "In `guardrails.py`, scrub secrets BEFORE checking or forwarding text (`Bearer [TOKEN_REDACTED]`, `[API_KEY_REDACTED]`, `[EMAIL_REDACTED]`), and return a triggered reason string for injection phrases OR direct-solution requests like `'full solution'` / `'complete answer'` / `'give me the solution'`."
-  - "In `tutor.py`, retrieve top chunks with `active_lesson_id` relevance boost, store unbracketed lesson IDs in `citations` while citing `[lesson_id]` tags in the offline fallback `answer`, and wrap `llm_client.generate(...)` in `try ... except Exception:` to fall back gracefully (`blocked=False`)."
+  - "Enforce three layered defenses in your Socratic RAG Tutor: index-time solution quarantine (`indexer.py`), pre-retrieval scrubbing + guardrail blocking (`guardrails.py`), and grounded retrieval with offline LLM fallback (`tutor.py`)."
+  - "Reject `solution/` documents in `CurriculumIndex`, scrub secrets before `check_guardrail` in `guardrails.py`, and wire `SocraticRagTutor.ask` to refuse blocked queries, boost `active_lesson_id`, and synthesize grounded cited coaching."
+  - "Edge cases: use exact tokens `Bearer [TOKEN_REDACTED]`, `[API_KEY_REDACTED]`, `[EMAIL_REDACTED]`; store unbracketed lesson IDs in `citations` while citing `[lesson_id]` in offline `answer`; wrap `llm_client.generate(...)` in `try ... except Exception:` falling back cleanly (`blocked=False`)."

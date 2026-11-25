@@ -1,4 +1,4 @@
 hints:
-  - "In `recent_tail(samples, count)`: guard `count <= 0` before slicing `samples[-count:]`, because `samples[-0:]` returns the entire list."
-  - "In `every_nth_sample(samples, step)`: raise `ValueError` when `step < 1`, and use step slicing `[::step]`."
-  - "In `moving_window_averages(samples, window_size)`: validate `window_size >= 1`, return `[]` if `len(samples) < window_size`, and slice `samples[i : i + window_size]` for `i` in `range(len(samples) - window_size + 1)`."
+  - "Python slices `items[start:stop:step]` create new lists without mutating inputs, and sliding windows can advance cleanly across `range(len(items) - window_size + 1)`."
+  - "Slice the trailing elements in `recent_tail`, stride with `[::step]` in `every_nth_sample`, and average contiguous slices inside `moving_window_averages`."
+  - "Edge cases: `samples[-0:]` returns the entire list, so guard `count <= 0` -> `[]`; raise `ValueError` for `step < 1` or `window_size < 1`; return `[]` if `len(samples) < window_size`."

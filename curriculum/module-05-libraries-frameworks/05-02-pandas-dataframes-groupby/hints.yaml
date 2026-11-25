@@ -1,4 +1,4 @@
 hints:
-  - "Copy `raw_df.copy()`, strip `'tenant'`, replace blank strings `''` with `pd.NA`, and coerce `'tokens'` and `'cost_usd'` with `pd.to_numeric(..., errors='coerce')`."
-  - "Drop rows where `tenant`, `tokens`, or `cost_usd` is missing (`dropna(subset=...)`), then filter `tokens >= 0` and `cost_usd >= 0`."
-  - "Group by `'tenant'` with `.agg(total_tokens=('tokens', 'sum'), total_cost_usd=('cost_usd', 'sum'), request_count=('tokens', 'count'))` and sort by `('total_cost_usd', 'tenant')` (`ascending=[False, True]`)."
+  - "Work on a defensive `.copy()` of the input DataFrame, normalize strings and coerce numbers cleanly with `errors='coerce'`, then filter invalid rows before `.groupby(...).agg(...)`."
+  - "Strip `'tenant'`, coerce `'tokens'`/`'cost_usd'`, drop missing and negative rows, aggregate `total_tokens`, `total_cost_usd`, and `request_count`, and sort descending by cost then ascending by tenant."
+  - "Edge cases: `.str.strip()` leaves whitespace strings as `''` instead of `NA`—explicitly filter `tenant != ''`; cast token/request totals to `int`, round `total_cost_usd` with `round(4)`, and return exact empty columns if zero valid rows remain."

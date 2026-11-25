@@ -1,4 +1,4 @@
 hints:
-  - "In `observability.py`, define `REQUEST_ID_CTX: ContextVar[str | None] = ContextVar('request_id', default=None)`."
-  - "In `install_observability(app, log_sink, metrics)` using `@app.middleware('http')`, read `req_id = request.headers.get('X-Request-ID') or str(uuid.uuid4())`, bind `tok = REQUEST_ID_CTX.set(req_id)`, run `response = await call_next(request)` in `try:`, set `response.headers['X-Request-ID'] = req_id`, record JSON log + metrics, and `REQUEST_ID_CTX.reset(tok)` in `finally:`."
-  - "Note: in `MetricsRegistry`, track `requests_total`, `errors_total` (`status_code >= 400`), and `by_path: dict[str, int]`."
+  - "Isolate per-request correlation IDs in async FastAPI apps with `contextvars.ContextVar`, echoing `X-Request-ID` and recording metrics cleanly across both successes and errors."
+  - "Define `REQUEST_ID_CTX` and `MetricsRegistry` (`requests_total`, `errors_total`, `by_path`), and implement `install_observability(app, log_sink, metrics)` using `@app.middleware('http')` to wrap `await call_next(request)` in `try ... finally: REQUEST_ID_CTX.reset(tok)`."
+  - "Edge cases: read incoming `X-Request-ID` or generate `str(uuid.uuid4())`; set response header `X-Request-ID`; increment `errors_total` on `status_code >= 400`; ALWAYS reset `REQUEST_ID_CTX` in `finally:` even when routes raise."

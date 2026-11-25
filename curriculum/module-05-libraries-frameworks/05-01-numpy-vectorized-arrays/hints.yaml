@@ -1,4 +1,4 @@
 hints:
-  - "Convert input sequences with `arr = np.asarray(samples, dtype=np.float64)` and filter invalid negative sentinel values via boolean mask `valid = arr[arr >= 0]`."
-  - "Raise `ValueError` if `valid.size == 0`, then compute `float(np.mean(valid))`, `float(np.percentile(valid, 95))`, and `float(np.percentile(valid, 99))`."
-  - "In `minmax_scale(values)`: compute `lo, hi = arr.min(), arr.max()`; if `hi == lo` return `np.zeros_like(arr, dtype=np.float64)`, else `(arr - lo) / (hi - lo)`."
+  - "Convert Python lists to contiguous `float64` `ndarray`s (`np.asarray`), filter invalid entries with boolean masks (`arr >= 0`), and keep computations vectorized."
+  - "Compute non-negative latency count, mean, p95, and p99 returning plain Python `int`/`float` scalars in `summarize_latencies`, and apply `(arr - lo) / (hi - lo)` scaling in `minmax_scale`."
+  - "Edge cases: raise `ValueError` when no non-negative latencies remain or when `values` is empty; return `np.zeros_like(arr, dtype=np.float64)` when `hi == lo` to avoid `NaN`."

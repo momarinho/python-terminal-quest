@@ -3,7 +3,7 @@ modules:
     order: 1
     phase: 1
     title: "Module 1: Python Fundamentals"
-    subtitle: "Types, Decimal precision, structural pattern matching, functions, I/O & domain exceptions"
+    subtitle: "Types, Decimal precision, loops, built-ins, match/case, functions, I/O & domain exceptions"
     linkedinAngle:
       hook: "Why does `0.1 + 0.2 == 0.3` evaluate to `False` in Python—and why does `def add_tag(tag, tags=[])` silently corrupt data across requests?"
       pythonInsight: "Python 3.13 pairs dynamic ergonomics with strict precision tools when you need them: `Decimal('0.1')` eliminates IEEE-754 monetary drift, `match`/`case` replaces brittle `if`/`elif` chains, `tags: list[str] | None = None` prevents shared mutable defaults, and `raise ... from exc` preserves full exception causality."
@@ -22,13 +22,13 @@ modules:
             target.append(fee)
             return target
     bossLinkedinAngle:
-      hook: "I built a deterministic Fee & Policy Evaluator Engine in pure Python 3.13—catching IEEE-754 rounding drift, mutable defaults, and swallowed exceptions."
+      hook: "I built a deterministic Fee & Policy Evaluator Engine in pure Python 3.13—combining Decimal math, match/case routing, keyword-only overrides, and chained custom exceptions."
       pythonInsight: "Combining `Decimal` + `ROUND_HALF_UP`, `match`/`case` policy routing with guard clauses, keyword-only override parameters (`*`), and chained custom domain exceptions (`raise PolicyEvaluationError(...) from exc`) turns fragile billing scripts into testable backend components."
       codeComparison: |
         match rule:
-            case {"tier": "enterprise", "volume": vol} if vol >= 1000:
+            case {"tier": "enterprise", "monthly_volume": vol} if int(vol) >= 100_000:
                 rate = Decimal("0.0125")
-            case {"tier": "standard"}:
+            case {"tier": "starter"} | {"tier": "growth"}:
                 rate = Decimal("0.0290")
             case _:
                 raise PolicyEvaluationError("Unsupported merchant policy")
@@ -40,7 +40,7 @@ modules:
     order: 2
     phase: 1
     title: "Module 2: Data Structures & Core Algorithms"
-    subtitle: "Slicing, O(1) sets/dicts, deque sliding windows, Counter/heapq & BST recursion"
+    subtitle: "Slicing, string parsing, O(1) sets/dicts, deque sliding windows, Counter/heapq & BST recursion"
     linkedinAngle:
       hook: "Using `list.pop(0)` inside a log processor turns an O(N) stream into an O(N^2) CPU bottleneck—`collections.deque` fixes it in one import."
       pythonInsight: "Choosing the right built-in or `collections` container dominates Python backend performance: `set` membership is O(1) vs `list` O(N), `deque` gives O(1) head/tail evictions, `Counter` and `defaultdict` eliminate defensive boilerplate, and `heapq` keeps top-K tracking in O(N log K)."
@@ -60,10 +60,13 @@ modules:
       codeComparison: |
         while window and window[0][0] < cutoff_ts:
             _, expired_service, is_err = window.popleft()
+            self._requests[expired_service] -= 1
+            if self._requests[expired_service] <= 0:
+                del self._requests[expired_service]
             if is_err:
-                error_counts[expired_service] -= 1
-                if error_counts[expired_service] <= 0:
-                    del error_counts[expired_service]
+                self._errors[expired_service] -= 1
+                if self._errors[expired_service] <= 0:
+                    del self._errors[expired_service]
     reflectionPrompts:
       - "Why is checking `item in seen_set` dramatically faster than `item in seen_list` as N grows?"
       - "How do you guarantee deterministic tie-breaking in `heapq` when two items share the same priority?"
@@ -137,10 +140,10 @@ modules:
     order: 5
     phase: 1
     title: "Module 5: Libraries & Frameworks Base"
-    subtitle: "NumPy vectorization, Pandas groupby, headless Agg charts, Flask, requests & BeautifulSoup"
+    subtitle: "NumPy vectorization, Pandas groupby, headless Agg charts, Flask, requests, bs4 & Django DRF"
     linkedinAngle:
-      hook: "Calling `requests.get(url)` without `timeout=` can hang a backend worker forever—and `plt.show()` crashes in Docker without `Agg`."
-      pythonInsight: "Mastering Python's core ecosystem requires defensive defaults: NumPy boolean masks with zero-range guards, `pd.to_numeric(..., errors='coerce')`, headless `matplotlib.use('Agg')` + `plt.close(fig)`, modular Flask Blueprints, and `requests.Session` timeouts."
+      hook: "Calling `requests.get(url)` without `timeout=` can hang a backend worker forever, `plt.show()` crashes in Docker without `Agg`, and unoptimized Django views fire 1 + N SQL queries."
+      pythonInsight: "Mastering Python's core ecosystem requires defensive defaults: NumPy boolean masks with zero-range guards, `pd.to_numeric(..., errors='coerce')`, headless `matplotlib.use('Agg')` + `plt.close(fig)`, modular Flask Blueprints, `requests.Session` timeouts, BeautifulSoup selectors, and Django DRF (`ModelSerializer`, `APIView`, `select_related` zero-N+1)."
       codeComparison: |
         # Fragile script: no timeout, leaks open figures
         data = requests.get(url).json()
@@ -289,10 +292,10 @@ modules:
     order: 10
     phase: 4
     title: "Module 10: FastAPI as a Production System"
-    subtitle: "Depends() DI, RFC 7807 ProblemDetail, PyJWT + RBAC (401 vs 403) & contextvars observability"
+    subtitle: "Depends() DI, RFC 7807 ProblemDetail, PyJWT + RBAC (401 vs 403), contextvars & Redis caching/rate limiting"
     linkedinAngle:
-      hook: "Returning `403 Forbidden` for a missing JWT or leaking `contextvars` across async requests breaks API contracts and audit logs—here is the FastAPI fix."
-      pythonInsight: "Production FastAPI layers `api -> service -> domain -> repo` with `Depends()`, standardizes every failure as RFC 7807 `application/problem+json`, separates `401` JWT auth from `403` RBAC, and resets `contextvars.ContextVar` request IDs in `finally:`."
+      hook: "Returning `403 Forbidden` for a missing JWT, leaking `contextvars` across async requests, or skipping sliding-window `429` limits breaks API contracts and resilience—here is the FastAPI fix."
+      pythonInsight: "Production FastAPI layers `api -> service -> domain -> repo` with `Depends()`, standardizes every failure as RFC 7807 `application/problem+json`, separates `401` JWT auth from `403` RBAC, resets `contextvars.ContextVar` request IDs in `finally:`, and shields DB reads with Redis TTL cache-aside (`X-Cache: HIT|MISS`) + sliding-window `429 Retry-After` limiters."
       codeComparison: |
         # Safe async correlation middleware:
         token = REQUEST_ID_CTX.set(req_id)
@@ -314,15 +317,16 @@ modules:
     reflectionPrompts:
       - "What is the exact semantic difference between HTTP `401 Unauthorized` and `403 Forbidden`?"
       - "Why is `contextvars.ContextVar` safe for `asyncio` request tracing whereas `threading.local` breaks?"
+      - "Why does a sliding-window rate limiter prevent boundary bursts compared to a fixed-minute counter, and why must writes invalidate cache keys immediately instead of waiting for TTL expiry?"
 
   - moduleId: "module-11"
     order: 11
     phase: 4
     title: "Module 11: Distributed Resilience, Docker & 12-Factor"
-    subtitle: "Idempotency SHA-256 keys, Circuit Breakers, Transactional Outbox, DLQ & container hardening"
+    subtitle: "Idempotency SHA-256 keys, Circuit Breakers, Outbox, DLQ, Webhook HMAC & Celery workers"
     linkedinAngle:
-      hook: "Publishing to Kafka inside an HTTP handler creates split-brain bugs. Putting an Outbox row inside the same DB transaction turns 'sometimes lost' into 'provably delivered'."
-      pythonInsight: "Production backend resilience pairs canonical SHA-256 Idempotency-Key deduplication with atomic Transactional Outbox writes, monotonic-clock Circuit Breakers (`CLOSED -> OPEN -> HALF_OPEN`), bounded backoff DLQ consumers, and non-root `SIGTERM`-aware Docker images."
+      hook: "Publishing to Kafka inside an HTTP handler creates split-brain bugs, and unverified webhook endpoints invite replay attacks. Pairing an Outbox transaction with constant-time HMAC verification closes both gaps."
+      pythonInsight: "Production backend resilience combines canonical SHA-256 Idempotency-Key deduplication, atomic Transactional Outbox writes, monotonic-clock Circuit Breakers (`CLOSED -> OPEN -> HALF_OPEN`), bounded backoff DLQ consumers, constant-time `hmac.compare_digest` webhook replay windows, and `acks_late` Celery/Redis retry semantics."
       codeComparison: |
         # Dual-write trap: DB commit succeeds, broker publish crashes -> event lost!
         # Resilient Outbox + Circuit Breaker relay:
@@ -340,6 +344,7 @@ modules:
     reflectionPrompts:
       - "Why must a Circuit Breaker fast-fail (`CircuitOpenError`) NOT consume a queued event's DLQ retry count?"
       - "Why should an Idempotency-Key endpoint hash the request payload with canonical JSON instead of trusting only the client's key string?"
+      - "Why must webhook verification check BOTH a fresh timestamp window and `hmac.compare_digest` on the raw request body, and how does `acks_late=True` protect Celery tasks against `SIGKILL` crashes?"
 
   - moduleId: "module-12"
     order: 12

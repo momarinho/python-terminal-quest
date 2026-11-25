@@ -1,4 +1,4 @@
 hints:
-  - "In `collect_transitive_deps(graph, root)`: use a recursive DFS helper with a `visited: set[str]` guard (to avoid cycles) and return `sorted(visited - {root})`."
-  - "In `MetricBST`: store `BSTNode(key, left=None, right=None)`. Recursive `insert` places smaller keys on `left` and larger keys on `right` (ignoring duplicates); `inorder` visits `left`, appends `node.key`, visits `right`."
-  - "In `sort_services(services)`: use `sorted(services, key=lambda s: (-int(s['tier']), int(s['latency_ms']), str(s['name'])))`."
+  - "Recursive algorithms need cycle protection (`visited: set[str]`) on general graphs and follow `(left -> node -> right)` in-order traversal on binary search trees."
+  - "Explore transitive dependencies excluding `root`, insert/search keys recursively on `MetricBST` (prebuilt `BSTNode` dataclass), traverse in-order, and rank services using a composite tuple sort key."
+  - "Edge cases: guard cycles with `visited` before recursing, ignore duplicate keys inserted into `MetricBST`, and check sort directions `(-tier, latency_ms, name)` in `sort_services`."

@@ -1,4 +1,4 @@
 hints:
-  - "In `ThreadSafeCounter`, protect `increment`, `value`, and `reset` with `with self._lock:` so reading and zeroing the counter happen atomically."
-  - "In `run_io_batch` and `run_io_batch_resilient`: submit tasks in order and collect `[fut.result() ...]` in input order, catching `Exception` per future in `run_io_batch_resilient` to substitute `fallback` and increment `error_count`."
-  - "In `hash_payloads_parallel(payloads, max_workers)`: guard empty `payloads` and run `ProcessPoolExecutor(max_workers=max_workers).map(sha256_hex, payloads)`."
+  - "Synchronize shared mutable state with `threading.Lock()`, use `ThreadPoolExecutor` for I/O concurrency, and use `ProcessPoolExecutor` with top-level picklable workers for CPU work."
+  - "Protect `increment`, `reset`, and `value` inside `ThreadSafeCounter` with `with self._lock:`; submit tasks in order and read `fut.result()` in `run_io_batch`/`run_io_batch_resilient`; map `sha256_hex` across processes in `hash_payloads_parallel`."
+  - "Edge cases: guard `value` property reads with `self._lock`; catch `Exception` per future in `run_io_batch_resilient` without crashing sibling tasks; guard empty `payloads` returning `[]`."

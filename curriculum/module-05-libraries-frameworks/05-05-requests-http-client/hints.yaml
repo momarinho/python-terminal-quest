@@ -1,4 +1,4 @@
 hints:
-  - "Initialize `self._session = requests.Session()` and update `self._session.headers` with `{'User-Agent': user_agent, 'Accept': 'application/json'}`."
-  - "In `fetch_json(path)`: build `url = f'{self.base_url}/{path.lstrip(\"/\")}'`, pass `timeout=self.timeout`, and retry on `requests.Timeout` or `502`/`503`/`504` responses up to `max_retries` extra attempts."
-  - "For non-retryable HTTP errors (e.g., `404`, `400`) or exhausted retries/network errors, raise `HttpClientError(...) from exc`."
+  - "Reuse one `requests.Session` with explicit `timeout` and default headers, retrying only transient failures (`Timeout` or `502`/`503`/`504`) before raising a domain error."
+  - "Configure `Accept` and `User-Agent` on `self._session.headers` in `__init__`, then loop up to `1 + max_retries` attempts in `fetch_json` calling `resp.raise_for_status()` and `.json()`."
+  - "Edge cases: handle leading `'/'` safely when joining `base_url` + `path`, raise `HttpClientError(...) from exc` immediately on non-retryable `4xx` responses, and raise `HttpClientError` when retries exhaust."

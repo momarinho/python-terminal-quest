@@ -1,4 +1,4 @@
 hints:
-  - "`SettlementError`, `PayloadDecodeError`, and `InvalidAmountError` are already defined in `settlement_decoder.py`—focus on `decode_settlement`."
-  - "Wrap `json.loads(raw_json)` in `try:` and convert `json.JSONDecodeError` into `PayloadDecodeError` via `raise PayloadDecodeError(...) from exc`."
-  - "In `else:`, validate dict shape and `'tx_id'` (non-blank `str` -> `PayloadDecodeError`), validate `'amount_cents'` (positive `int`, not `bool` -> `InvalidAmountError`), append `'OK'` to `audit_log`, and return `{'tx_id': tx_id.strip(), 'amount_cents': amount}`. In `finally:`, always append `'RELEASED'` to `audit_log`."
+  - "Use `try / except / else / finally` with custom exceptions (already defined in `settlement_decoder.py`) and `raise ... from exc` to translate low-level failures into domain errors without losing causes."
+  - "Parse JSON inside `try` (chaining `JSONDecodeError -> PayloadDecodeError`), validate dict shape, `'tx_id'`, and `'amount_cents'` raising domain errors, record success in `else:`, and append cleanup state in `finally:`."
+  - "Edge cases: strip `'tx_id'` (`tx_id.strip()`), reject booleans (`isinstance(amount, bool)`) and `<= 0` amounts with `InvalidAmountError`, append `'OK'` only on valid settlements, and always append `'RELEASED'` in `finally:`."

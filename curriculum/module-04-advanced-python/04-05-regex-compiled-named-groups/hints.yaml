@@ -1,4 +1,4 @@
 hints:
-  - "In `parse_access_entry(line)`: compile a regex with named groups `method`, `path`, `status`, and `latency_ms` and validate with `.fullmatch(line.strip())`."
-  - "In `mask_bearer_tokens(text)`: compile a case-insensitive pattern capturing the `Bearer` prefix word so `.sub()` preserves original casing (`Bearer` vs `bearer`)."
-  - "In `extract_trace_tags(log_line)`: compile `r'(?P<key>[a-z][a-z0-9_]*)=(?P<val>[A-Za-z0-9._:/-]+)'` and iterate `.finditer(log_line)` to build `{key: val}`."
+  - "Pre-compile module-level `re.compile(r'...')` patterns with `(?P<name>...)` named groups using `.fullmatch` for full-line records, `.sub` for masking, and `.finditer` for multi-tag scans."
+  - "Parse access logs into typed fields, preserve original `'Bearer'`/`'bearer'` casing via a captured group in `mask_bearer_tokens`, and collect `key=val` pairs with `.finditer`."
+  - "Edge cases: convert `status` and `latency_ms` to `int` inside `parse_access_entry` returning `{'method', 'path', 'status', 'latency_ms'}` (or `None` on mismatch), and anchor keys so `1BAD=ignore` doesn't match."

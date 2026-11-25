@@ -1,4 +1,4 @@
 hints:
-  - "In `TokenBucket`: validate `capacity > 0` and `refill_rate > 0` in `__init__` (routing `self.refill_rate = refill_rate` through `@refill_rate.setter`), and finish `@refill_rate.setter` to raise `ValueError` when `<= 0`."
-  - "In `TokenBucket.consume(count)` reject `count <= 0` with `ValueError` (returning `False` without changing `_tokens` when `count > self._tokens`); in `refill(elapsed_seconds)` reject `elapsed_seconds < 0` with `ValueError`, add `elapsed_seconds * self._refill_rate`, and clamp to `self._capacity`."
-  - "`MetricsSink(Protocol)` is already defined in `rate_limiter.py`: implement `MemoryMetricsSink.emit(metric, value)` (no inheritance needed) and delegate both token & capacity metrics inside `record_bucket_metrics`."
+  - "Protect invariants with `@property` descriptors over internal `_` attributes and use `typing.Protocol` for structural duck-typed sinks requiring zero base-class inheritance."
+  - "Complete `TokenBucket` validation (`__init__` routing `refill_rate` through its setter), implement `consume` and `refill`, implement `MemoryMetricsSink.emit`, and call `sink.emit(...)` inside `record_bucket_metrics` (`MetricsSink(Protocol)` and property getters are already provided)."
+  - "Edge cases: raise `ValueError` for `capacity <= 0`, `refill_rate <= 0`, `consume(count)` with `count <= 0`, or `refill(elapsed_seconds)` with `elapsed_seconds < 0`; clamp refilled tokens to `_capacity` and leave `_tokens` untouched when `consume` returns `False`."

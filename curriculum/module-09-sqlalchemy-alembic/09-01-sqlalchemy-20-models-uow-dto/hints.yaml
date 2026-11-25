@@ -1,4 +1,4 @@
 hints:
-  - "In `models.py`, define `Customer.subscriptions: Mapped[list['Subscription']] = relationship(back_populates='customer', cascade='all, delete-orphan')` and `Subscription.customer: Mapped[Customer] = relationship(back_populates='subscriptions')`."
-  - "In `schemas.py`, `SubscriptionDTO` and `CustomerDTO` are already pre-scaffolded with `model_config = ConfigDict(from_attributes=True)`."
-  - "In `service.py`, normalize `email` and `plan` with `.strip().lower()` (raising `ValueError` if blank), wrap writes in `with Session(engine) as session, session.begin():`, call `session.flush()` so auto-increment IDs exist, and materialize `CustomerDTO.model_validate(customer)` before exiting the `with` block!"
+  - "Define typed SQLAlchemy 2.0 `Mapped`/`mapped_column` relationships (`models.py`) and convert ORM objects into Pydantic `from_attributes=True` DTOs (`schemas.py` is pre-scaffolded) before closing `Session`."
+  - "Wire bidirectional `Customer.subscriptions <-> Subscription.customer` in `models.py`; in `service.py`, run writes inside `with Session(engine) as session, session.begin():` and read summaries with `selectinload(Customer.subscriptions)`."
+  - "Edge cases: normalize `email` and `plan` via `.strip().lower()` rejecting blank strings with `ValueError`; call `session.flush()` after `session.add(customer)` so `id` is populated BEFORE `CustomerDTO.model_validate(customer)`!"

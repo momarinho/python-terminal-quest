@@ -1,4 +1,4 @@
 hints:
-  - "In `guardrails.py`: compile case-insensitive regex rules (`re.I`) for `ignore_instructions`, `reveal_system_prompt`, `disregard_guardrails`, `system_override`, and `bypass_policy`, returning the first matched rule name."
-  - "In `tools.py`: look up `name` in `self._tools` (raising `ToolDeniedError` if missing), validate `raw_args` via `schema_cls.model_validate(raw_args)`, and invoke `handler(validated)`."
-  - "In `evaluator.py`: use nearest-rank `max(0, math.ceil((pct / 100.0) * n) - 1)` for `p50`/`p95`, and in `compute_retrieval_metrics(rankings, k)` scan `retrieved[:k]` to compute `recall_at_k` and `mrr_at_k` rounded to 4 decimals."
+  - "Protect LLM apps in depth with input injection scanning (`guardrails.py`), a strict Pydantic-validated read-only tool allowlist (`tools.py`), and quantitative latency/cost/IR eval metrics (`evaluator.py`)."
+  - "Iterate pre-populated `_INJECTION_RULES` in `detect_prompt_injection`, validate allowlisted tool payloads before dispatching in `tools.py`, and compute nearest-rank percentiles + `Recall@K`/`MRR@K` in `evaluator.py`."
+  - "Edge cases: raise `ToolDeniedError` for unknown/mutating tools; reject empty `results`/`rankings` or `k < 1` with `ValueError`; round `pass_rate`, `recall_at_k`, and `mrr_at_k` to 4 decimals and `total_cost_usd` to 6 decimals."

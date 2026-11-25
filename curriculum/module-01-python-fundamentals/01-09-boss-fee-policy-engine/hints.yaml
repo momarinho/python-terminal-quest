@@ -1,4 +1,4 @@
 hints:
-  - "In `models.py`, order `match policy:` cases from specific (`enterprise` with `monthly_volume >= 100_000`, `growth` with `high_risk: True`) to general, ending with `case _: raise PolicyEvaluationError(...)`."
-  - "In `engine.py`, reject blank `merchant.strip()`, wrap `Decimal(amount_str).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)` catching `(InvalidOperation, TypeError, ValueError) as exc` -> `raise PolicyEvaluationError(...) from exc`, and reject `amount <= 0`."
-  - "The keyword-only `*, override_rate: Decimal | None = None` signature is already in `evaluate_payout`; validate `Decimal('0') <= override_rate < Decimal('1')` when provided, enforce `bool(checks) and all(checks)`, and format the summary row with `:<14`, `:>9.2f`, and `:>7.2f`."
+  - "Decompose policy routing (`models.py`) from payout calculation and formatting (`engine.py`), validating inputs early and translating parse errors into `PolicyEvaluationError` via `raise ... from exc`."
+  - "Order `match policy:` cases from specific (`enterprise` + high volume, `growth` + `high_risk`) to general with `case _:` error fallback; validate merchant, `Decimal` amount, `checks`, and optional `override_rate`, then compute `fee`, `net`, and padded audit strings."
+  - "Edge cases: check `InvalidOperation`/`TypeError`/`ValueError` + `amount <= 0`, validate `Decimal('0') <= override_rate < Decimal('1')` when given, guard `bool(checks) and all(checks)`, and format with `:<14`, `:>9.2f`, `:>7.2f`."

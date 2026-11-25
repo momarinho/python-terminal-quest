@@ -1,4 +1,4 @@
 hints:
-  - "Inspect the pre-scaffolded `TicketCreate`, `TicketOut`, `TicketRepoPort(Protocol)`, and `InMemoryTicketRepo` in `domain.py` so `service.py` and `app.py` follow the exact field names and signatures."
-  - "In `service.py`, `TicketService.create_ticket` constructs `TicketOut`, calls `self.repo.save(ticket)`, and returns it; `get_ticket` calls `self.repo.get(ticket_id)`."
-  - "In `app.py`, define `get_repo()` and `get_service(repo: Annotated[TicketRepoPort, Depends(get_repo)])`, mount routes on `APIRouter(prefix='/tickets')`, and raise `HTTPException(status_code=404)` when `get_ticket` returns `None`."
+  - "Layer routes (`app.py`), orchestration (`service.py`), and pre-scaffolded models/ports (`domain.py`) using `Depends(...)` so tests swap repositories cleanly via `app.dependency_overrides`."
+  - "Inspect `TicketCreate`, `TicketOut`, `TicketRepoPort`, and `InMemoryTicketRepo` in `domain.py`, implement `TicketService` (`create_ticket`, `get_ticket`) in `service.py`, and mount `APIRouter(prefix='/tickets')` routes wired with `get_repo` -> `get_service` in `app.py`."
+  - "Edge cases: return `201 Created` on `POST /tickets` (`@router.post('', status_code=201)`) and raise `HTTPException(status_code=404)` when `get_ticket` returns `None`."

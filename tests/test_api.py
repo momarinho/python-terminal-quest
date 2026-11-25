@@ -106,7 +106,7 @@ def test_projects_endpoint(tmp_path: Path) -> None:
         "proj-02-inventory-audit-service",
         "proj-03-mini-sidekiq-ai-triage",
     ]
-    assert [p["requiredModulesCompleted"] for p in data["projects"]] == [5, 9, 12]
+    assert [p["requiredModulesCompleted"] for p in data["projects"]] == [5, 10, 12]
     assert all(not p["milestoneUnlocked"] for p in data["projects"])
 
 

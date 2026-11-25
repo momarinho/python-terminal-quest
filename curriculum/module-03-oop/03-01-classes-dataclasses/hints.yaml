@@ -1,4 +1,4 @@
 hints:
-  - "Validate inside the pre-scaffolded `@dataclass(frozen=True)` `ServiceEndpoint.__post_init__`: require non-blank `name.strip()`, `1 <= port <= 65535`, and `latency_ms >= 0`, raising `ValueError` otherwise."
-  - "Because `ServiceEndpoint` is frozen, always reject blank names with `ValueError` AND normalize `self.name` via `object.__setattr__(self, 'name', cleaned)`."
-  - "On `ClusterSnapshot` (whose `endpoints` field is already set up with `field(default_factory=list)`), implement `register()` and return `0.0` in `healthy_ratio()` when `self.endpoints` is empty."
+  - "Use `@dataclass(frozen=True)` for immutable value records with `__post_init__` invariant checks and `field(default_factory=list)` for mutable collection fields."
+  - "Inside the pre-scaffolded `ServiceEndpoint.__post_init__`, validate stripped `name`, `port`, and `latency_ms` and normalize `self.name`; on `ClusterSnapshot` (whose `field(default_factory=list)` is already wired), implement `register` and `healthy_ratio`."
+  - "Edge cases: frozen dataclasses block plain `self.name = ...`—reject blank names with `ValueError` AND write normalized names using `object.__setattr__(self, 'name', cleaned)`; return `0.0` from `healthy_ratio()` when empty."

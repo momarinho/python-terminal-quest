@@ -1,4 +1,4 @@
 hints:
-  - "In `create_access_token(sub, role, secret, ttl_seconds=300)`: set `'sub'`, `'role'`, and `'exp': int(time.time()) + ttl_seconds` (use `ttl_seconds` directly so negative TTL creates an already-expired token for testing!) and encode with `algorithm='HS256'`."
-  - "In `decode_access_token(token, secret)`: call `jwt.decode(token, secret, algorithms=['HS256'], options={'require': ['exp', 'sub', 'role']})`, catching `jwt.PyJWTError` and raising `HTTPException(status_code=401, ...)`."
-  - "In `get_current_user`, parse `Authorization: Bearer <token>` (401 if missing/non-Bearer); in `require_roles(*allowed)`, return a dependency `def _guard(user: Annotated[AuthUser, Depends(get_current_user)]) -> AuthUser:` raising `HTTPException(403)` if `user.role not in allowed`."
+  - "Enforce strict HTTP `401` (authentication: missing/invalid/expired JWT) vs `403` (RBAC: valid user lacking required role) via `Header()` extraction and dependency factories."
+  - "Encode/decode HS256 JWTs (`create_access_token`, `decode_access_token`) requiring `['exp', 'sub', 'role']`, validate Bearer headers in `get_current_user`, return a `Depends(get_current_user)` guard from `require_roles(*allowed)`, and protect routes in `app.py`."
+  - "Edge cases: compute `exp` using `ttl_seconds` directly so negative TTLs yield expired tokens for tests; catch `jwt.PyJWTError` -> `HTTPException(401)`; return `HTTPException(403)` in `_guard` when `user.role not in allowed`."

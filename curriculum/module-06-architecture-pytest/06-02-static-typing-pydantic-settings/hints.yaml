@@ -1,4 +1,4 @@
 hints:
-  - "In `settings.py`, configure `model_config = SettingsConfigDict(env_prefix='SVC_', extra='ignore')` on `AppSettings(BaseSettings)`."
-  - "Use `api_token: SecretStr` (remove the default so the env var is required, and reject blank secrets via `@field_validator`), `@field_validator('service_name')` returning `v.strip()` after rejecting empty strings, `timeout_sec: float = Field(default=5.0, gt=0.0)`, and `max_retries: int = Field(default=2, ge=0)`."
-  - "In `contracts.py`, define `ClockProtocol(Protocol)` with `def now_iso(self) -> str: ...`, and have `build_audit_header(settings, clock)` return `{'X-Service': settings.service_name, 'X-Timestamp': clock.now_iso(), 'Authorization': f'Bearer {settings.api_token.get_secret_value()}'}`."
+  - "Model 12-factor config via `pydantic_settings.BaseSettings` (`SecretStr`, `Field` constraints, `@field_validator`) and decouple dependencies with `typing.Protocol`."
+  - "Configure `AppSettings` (`SVC_` prefix, required `api_token`, normalized `service_name`, positive `timeout_sec`, non-negative `max_retries`) in `settings.py`, then define `ClockProtocol` and `build_audit_header` in `contracts.py`."
+  - "Edge cases: remove the default on `api_token: SecretStr` so missing env vars fail and reject blank secrets; strip & reject blank `service_name`; unwrap `api_token.get_secret_value()` ONLY inside the `'Authorization': 'Bearer ...'` header."

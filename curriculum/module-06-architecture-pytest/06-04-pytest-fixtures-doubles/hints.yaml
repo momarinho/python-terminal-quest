@@ -1,4 +1,4 @@
 hints:
-  - "In `notifier_service.py`: normalize `email.strip().lower()`, return `False` without calling `tokens` or `mailer` if blank or unknown in `users`, else generate a token, call `mailer.send(normalized, token)`, and return `True`."
-  - "In `doubles.py`: `FakeUserRepo.exists` checks case-insensitive membership in `self._emails`, `StubTokenGenerator.next_token` returns `self.fixed_token`, and `SpyEmailSender.send` appends `(to, token)`."
-  - "In `verify_reset_service_contract(service_cls)`: wire `FakeUserRepo(['ana@acme.dev'])`, `StubTokenGenerator('tok-123')`, and `SpyEmailSender()`, then `assert` both return values and `spy.sent` contents across valid mixed-case, unknown, and blank emails."
+  - "Test services cleanly via `Protocol`-backed Fake/Stub/Spy doubles (`doubles.py`) instead of brittle `unittest.mock.patch` calls, asserting both positive flows and failure guards."
+  - "Normalize and verify user existence before issuing/sending reset tokens in `PasswordResetService`, implement in-memory `FakeUserRepo`, `StubTokenGenerator`, and `SpyEmailSender`, and exercise valid, unknown, and blank inputs in `verify_reset_service_contract`."
+  - "Edge cases: normalize `email` via `.strip().lower()` before `users.exists(...)` and `mailer.send(...)`; return `False` without calling `tokens` or `mailer` when blank or unknown."

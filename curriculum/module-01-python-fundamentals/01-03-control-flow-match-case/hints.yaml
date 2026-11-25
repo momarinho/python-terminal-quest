@@ -1,4 +1,4 @@
 hints:
-  - "The first two HTTP `5xx` cases and `case _:` fallback are already in `webhook_router.py`—insert your 3 new `case` branches right above `case _:`."
-  - "Match literal status codes directly (`case {'type': 'http', 'status': 429}:`) and capture typed billing amounts with a guard (`case {'type': 'billing', 'amount_cents': int(amount)} if amount > 0:`)."
-  - "Dict patterns ignore extra keys automatically, so `case {'type': 'heartbeat'}: return 'OK'` matches even when `'extra'` keys are present."
+  - "Structural `match`/`case` checks dictionary patterns top-to-bottom and ignores extra keys not named in a pattern."
+  - "Keep the pre-written HTTP `5xx` branches first, insert your remaining specific `http`, `billing`, and `heartbeat` patterns above `case _:`, and match `billing` positive amounts with an `int(amount)` pattern + `if` guard."
+  - "Edge cases: distinguish non-positive `billing` amounts (falling through to `case _: -> 'IGNORE'`) from `amount > 0`, and check exact string return values (`'RETRY'`, `'QUEUE'`, `'OK'`, `'IGNORE'`)."

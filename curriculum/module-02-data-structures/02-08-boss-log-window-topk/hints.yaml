@@ -1,4 +1,4 @@
 hints:
-  - "In `parser.py`, split tokens by whitespace, then `token.split('=', 1)` into a dict. Validate required keys `{'ts', 'service', 'status', 'latency_ms'}` and ensure `ts >= 0`, `latency_ms >= 0`, and `service` is non-empty."
-  - "In `SlidingWindowTopK`, store `(ts, service, is_error)` tuples in `self._window: deque[tuple[int, str, bool]]` and maintain `self._requests: Counter[str]` and `self._errors: Counter[str]`."
-  - "When evicting entries where `entry_ts < self._max_ts - self.window_seconds`, decrement `self._requests` and `self._errors` (deleting keys that reach `<= 0`). For `top_failing_services(k)`, pass `[(-cnt, svc) for svc, cnt in self._errors.items() if cnt > 0]` to `heapq.nsmallest(k, ...)` and convert back to `(svc, -neg_cnt)`."
+  - "Combine strict single-line key=value parsing (`parser.py`) with a left-evicting `deque` sliding window, per-service `Counter` tallies, and `heapq.nsmallest` Top-K queries (`tracker.py`)."
+  - "Validate required fields on parse into `(ts, service, status, latency_ms)`, maintain `self._max_ts` as lines arrive, evict left entries older than `self._max_ts - self.window_seconds`, and decrement request/error counters during eviction."
+  - "Edge cases: reject missing fields or negative `ts`/`latency_ms` with `ValueError`, delete counters reaching `<= 0`, return `[]` if `k <= 0` in `top_failing_services`, and break ties by error count desc then service asc."

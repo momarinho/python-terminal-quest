@@ -1,4 +1,4 @@
 hints:
-  - "Use the pre-defined `DomainProblemError` subclasses in `errors.py` (`NotFoundError` `404`, `ConflictError` `409`, `ForbiddenError` `403`), which already expose `.status_code`, `.error_type`, `.title`, and `.detail`."
-  - "In `register_problem_handlers(app)`, attach `@app.exception_handler(DomainProblemError)` returning `JSONResponse(..., media_type='application/problem+json')`."
-  - "Also attach `@app.exception_handler(RequestValidationError)` returning `status_code=422`, `media_type='application/problem+json'`, `type='urn:problem:validation-error'`, `title='Validation Failed'`, `instance=request.url.path`, and `errors=[{'loc': ..., 'msg': ..., 'type': ...} for e in exc.errors()]`."
+  - "Centralize RFC 7807 `application/problem+json` error formatting inside FastAPI exception handlers so both domain errors and `422` validation failures share a consistent JSON envelope."
+  - "Use the pre-defined `DomainProblemError` subclasses in `errors.py`, register `@app.exception_handler(DomainProblemError)` and `@app.exception_handler(RequestValidationError)` in `register_problem_handlers(app)`, and mount `/orders` routes in `app.py`."
+  - "Edge cases: set `media_type='application/problem+json'`; return `type='urn:problem:validation-error'` on `RequestValidationError` (`422`) with JSON-safe `[{'loc': list(...), 'msg': str(...), 'type': str(...)}]` entries and `instance=request.url.path`."

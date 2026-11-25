@@ -1,4 +1,4 @@
 hints:
-  - "Compile regexes with `re.compile` for emails, `\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}|\\d{3}-\\d{2}-\\d{4}` (gov IDs), `Bearer\\s+[A-Za-z0-9._~+/-]+=*`, and `(?:sk-|AIza|ghp_)[A-Za-z0-9_-]{8,}`."
-  - "In `trim_conversation_history`, scrub every history item's `content` and `current_query` BEFORE counting tokens so redaction placeholders don't misalign budget math."
-  - "Calculate `remaining = max_tokens - (estimate_tokens(system_prompt) + estimate_tokens(scrubbed_query))`; raise `ValueError` if `remaining < 0`, otherwise iterate `reversed(history)` appending turns that fit, then reverse them back between system and current query."
+  - "Scrub PII and secrets **before** measuring token budgets so redaction placeholders (`[EMAIL_REDACTED]`, etc.) never cause context-window overflows or leak data."
+  - "Apply compiled email, gov-ID, Bearer, and API-key patterns in `scrub_pii`, then in `trim_conversation_history` scrub `system_prompt`, every `history` turn, and `current_query`, filling remaining token budget newest-to-oldest before restoring chronological order."
+  - "Edge cases: verify scrubbed `system_prompt` + scrubbed `current_query` fit `max_tokens` raising `ValueError` if not; use `estimate_tokens` (`math.ceil(len(text) / 4)`) so `remaining` stays exact after scrubbing."

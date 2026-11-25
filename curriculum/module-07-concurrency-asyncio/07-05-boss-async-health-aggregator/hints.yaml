@@ -1,4 +1,4 @@
 hints:
-  - "In `client.py`, measure elapsed ms with `time.perf_counter()`, hold `async with self._sem:`, wrap each `await self.client.get(url)` inside `async with asyncio.timeout(self.per_probe_timeout):`, and await `self.sleep_fn(...)` before retrying `503` or timeout errors (reporting `'timeout'` when retries exhaust)."
-  - "When `resp.status_code == 200`, inspect `payload = resp.json()`; return `'UP'` with `error=None` if `payload.get('ok', True)` is truthy else `'DEGRADED'` with `error='dependency degraded'` (and `f'HTTP {resp.status_code}'` for non-200)."
-  - "In `aggregator.py`, spawn all `probe_client.probe(svc, url)` calls in `asyncio.TaskGroup`, sort results by `item['service']`, count `UP` vs `DOWN` (and `DEGRADED`), and derive `'overall'` cleanly."
+  - "Combine semaphore-bounded `ProbeClient` requests (`asyncio.timeout` + `503`/timeout retry) with a `TaskGroup` cluster rollup in `HealthAggregator` that isolates partial failures cleanly."
+  - "In `ProbeClient.probe`, guard with `self._sem` and `asyncio.timeout(self.per_probe_timeout)`, retry `503`/timeout awaiting `self.sleep_fn`, inspect HTTP 200 JSON `'ok'` flag, and return status dicts; in `HealthAggregator.check_cluster`, gather probes via `TaskGroup` and derive `'overall'` + counts."
+  - "Edge cases: report `error=None` (`UP`), `'dependency degraded'` (`DEGRADED` on `{'ok': False}`), `'timeout'` (`TimeoutError`/`httpx.TimeoutException`), `f'HTTP {resp.status_code}'` (non-200), or `'invalid json'`; sort `services` by `'service'` name."

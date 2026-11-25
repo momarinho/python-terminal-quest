@@ -14,7 +14,7 @@ projects:
       - "Python 3.13"
       - "uv"
       - "Decimal & Dataclasses"
-      - "Pandas / CSV"
+      - "Streaming csv.DictReader & Pathlib"
       - "pytest & Ruff"
       - "GitHub Actions CI"
     businessContext: |
@@ -25,10 +25,15 @@ projects:
       amount mismatches, and orphan entries, writes an atomic JSON/Markdown audit report (plus an
       optional headless `Agg` discrepancy chart), and verifies everything with `pytest`, `ruff`, and
       GitHub Actions CI.
+
+      Quickstart Note (`uv`, `pytest`, `argparse` & CI — formally covered in Module 6):
+      Bootstrap with `uv init --package cli-ledger-reconciler && uv add --dev pytest ruff` (plus
+      `matplotlib` if adding the optional chart), expose CLI flags via stdlib `argparse.ArgumentParser`,
+      and reuse `.github/workflows/ci.yml` (`astral-sh/setup-uv@v5` -> `uv run ruff check . && uv run pytest`).
     packageLayout: |
       cli-ledger-reconciler/
       ├── .github/workflows/ci.yml        # Runs `uv run ruff check .` and `uv run pytest`
-      ├── pyproject.toml                  # Python 3.13 + uv dependencies (pytest, ruff, pandas, matplotlib)
+      ├── pyproject.toml                  # Python 3.13 + uv dependencies (pytest, ruff, matplotlib)
       ├── fixtures/
       │   ├── gateway_export.csv          # Realistic transactions with exact + drifted cents
       │   └── bank_settlement.csv         # Missing rows, fee variance, duplicate IDs
@@ -86,8 +91,8 @@ projects:
   - id: "proj-02-inventory-audit-service"
     order: 2
     title: "High-Concurrency Inventory & Audit Service"
-    milestoneLabel: "Gate #2 // After Module 9 (SQL & ORM Engineering Capstone)"
-    requiredModulesCompleted: 9
+    milestoneLabel: "Gate #2 // After Module 10 (SQL, ORM & Production FastAPI Capstone)"
+    requiredModulesCompleted: 10
     prerequisiteModuleIds:
       - "module-01"
       - "module-02"
@@ -98,6 +103,7 @@ projects:
       - "module-07"
       - "module-08"
       - "module-09"
+      - "module-10"
     techStack:
       - "Python 3.13"
       - "PostgreSQL 16"
@@ -170,9 +176,18 @@ projects:
   - id: "proj-03-mini-sidekiq-ai-triage"
     order: 3
     title: "Mini-Sidekiq Distributed Job Engine + AI Triage"
-    milestoneLabel: "After Module 12 (Graduation Capstone)"
+    milestoneLabel: "Gate #3 // After Module 12 (Graduation Capstone)"
     requiredModulesCompleted: 12
     prerequisiteModuleIds:
+      - "module-01"
+      - "module-02"
+      - "module-03"
+      - "module-04"
+      - "module-05"
+      - "module-06"
+      - "module-07"
+      - "module-08"
+      - "module-09"
       - "module-10"
       - "module-11"
       - "module-12"
@@ -200,6 +215,12 @@ projects:
       - Audit & Report Artifacts -> Amazon S3 (scoped bucket prefix + lifecycle rules)
       - FastAPI API + Celery/Relay Workers -> Amazon ECS Fargate / AWS App Runner
       - Credentials & Signing Keys -> AWS Secrets Manager (zero plaintext secrets in task defs)
+
+      How Local Tools Map to Modules 6–12 `Protocol` Ports:
+      Testcontainers (real Postgres 16 in pytest), LocalStack/MinIO, and AWS RDS/SQS/S3 SDK
+      adapters all plug behind the exact `QueuePort`, `BlobStore`, and `RepoPort` Protocols you
+      practiced in Modules 6–12—so core domain & relay tests run fast in memory while container
+      adapters verify real network behavior cleanly.
     packageLayout: |
       mini-sidekiq-ai-triage/
       ├── .github/workflows/ci.yml        # ruff, pytest + Testcontainers Postgres, multi-stage Docker build

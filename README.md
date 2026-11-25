@@ -81,7 +81,7 @@ flowchart LR
 
 ### Portfolio Guild Gates (`curriculum/projects.yaml`)
 1. **Gate #1 (After Module 5):** *CLI Financial Ledger Reconciler* (`Decimal`, streaming CSV, atomic reports, CI)
-2. **Gate #2 (After Module 9):** *High-Concurrency Inventory & Audit Service* (PostgreSQL 16, SQLAlchemy 2.0 zero-N+1, optimistic locking, Alembic)
+2. **Gate #2 (After Module 10):** *High-Concurrency Inventory & Audit Service* (PostgreSQL 16, SQLAlchemy 2.0 zero-N+1, optimistic locking, Alembic, FastAPI + RFC 7807)
 3. **Gate #3 (After Module 12):** *Mini-Sidekiq Distributed Job Engine + AI Triage* (Outbox, Circuit Breaker, DLQ, RAG triage + evals, AWS RDS/SQS/S3/ECS mapping)
 
 ---
