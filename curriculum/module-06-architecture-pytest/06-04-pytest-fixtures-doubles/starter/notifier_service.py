@@ -25,6 +25,6 @@ class PasswordResetService:
         self.mailer = mailer
 
     def request_reset(self, email: str) -> bool:
-        """Issue and email a reset token iff user exists; return True if sent else False."""
+        """Normalize email (.strip().lower()); issue and email a reset token iff user exists, returning True else False."""
         _ = email
         return False

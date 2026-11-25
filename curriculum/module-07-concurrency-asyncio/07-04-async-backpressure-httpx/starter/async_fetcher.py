@@ -26,10 +26,12 @@ class AsyncBatchFetcher:
         self._sem = asyncio.Semaphore(max_concurrency)
 
     async def fetch_one(self, path: str) -> dict[str, object]:
-        # TODO: enforce semaphore backpressure + retry on TimeoutException or 502/503/504
+        """GET `path` under self._sem, retrying 502/503/504 & TimeoutException via sleep_fn; raise FetchClientError on failure."""
+        # TODO: enforce semaphore backpressure, call self.sleep_fn(self.base_delay * (2 ** attempt)) on transient retry, raise FetchClientError
         _ = path
         return {}
 
     async def fetch_all(self, paths: list[str]) -> list[dict[str, object]]:
+        """Fetch all `paths` concurrently via asyncio.TaskGroup and return parsed JSON dicts in input order."""
         # TODO: fan out concurrently via TaskGroup and return results in order
         return []

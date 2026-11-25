@@ -19,7 +19,10 @@ def fetch_feed_page(
     limit: int = 3,
     cursor: str | None = None,
 ) -> dict[str, object]:
-    """Fetch a deterministic keyset page ordered by (created_at DESC, id DESC) using limit+1 lookahead."""
+    """Query `feed_events (id, title, created_at)` ordered by (created_at DESC, id DESC) with limit+1 lookahead.
+
+    Returns {'items': [{'id': int, 'title': str, 'created_at': str}, ...], 'next_cursor': str | None, 'has_more': bool}.
+    """
     # TODO: validate limit >= 1, decode optional cursor, query limit+1 rows, compute has_more & next_cursor
     _ = (conn, limit, cursor)
     return {"items": [], "next_cursor": None, "has_more": False}

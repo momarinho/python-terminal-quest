@@ -21,4 +21,4 @@ class SpyNotifier:
 ```
 
 ### Challenge
-Implement `PasswordResetService` in `notifier_service.py` and the in-memory `FakeUserRepo`, `StubTokenGenerator`, `SpyEmailSender`, and `verify_reset_service_contract` in `doubles.py`.
+Implement `PasswordResetService` in `notifier_service.py` (normalizing input `email` via `.strip().lower()` before calling `users.exists(normalized)` and `mailer.send(normalized, token)`) and the in-memory `FakeUserRepo`, `StubTokenGenerator`, `SpyEmailSender`, and `verify_reset_service_contract` in `doubles.py`.

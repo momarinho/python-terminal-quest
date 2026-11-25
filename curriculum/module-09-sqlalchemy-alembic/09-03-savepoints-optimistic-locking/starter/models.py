@@ -12,7 +12,7 @@ class Wallet(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     balance_cents: Mapped[int]
     version: Mapped[int] = mapped_column(nullable=False, default=1)
-    # TODO: enable SQLAlchemy optimistic locking via __mapper_args__ = {"version_id_col": version}
+    # TODO: configure SQLAlchemy optimistic locking on the `version` column via __mapper_args__
 
 
 class AuditEntry(Base):

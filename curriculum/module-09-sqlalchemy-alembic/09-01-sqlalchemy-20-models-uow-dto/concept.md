@@ -32,10 +32,11 @@ class AuthorDTO(BaseModel):
     name: str
 ```
 
-*(In production PostgreSQL, pair SQLAlchemy 2.0 with `psycopg` + connection pooling `pool_size=10, max_overflow=20`.)*
-
-### Async SQLAlchemy 2.0 (`AsyncSession`) & FastAPI
-When building `async def` FastAPI routes, never run blocking sync `Session` I/O directly on the event loop—use `create_async_engine`, `async_sessionmaker`, and `await session.scalars(...)` (or keep sync `Session` endpoints as plain `def` so FastAPI offloads them to AnyIO's worker threadpool).
+### Transaction `begin()`, `session.flush()`, & Eager `selectinload`
+* **Flush before `model_validate`:** Inside `with Session(engine) as session, session.begin():`, ORM objects added via `session.add(author)` do **not** get database-assigned `id` values until you call `session.flush()` (or commit). Always call `session.flush()` before `AuthorDTO.model_validate(author)` so `id: int` is populated!
+* **Eager loading (`selectinload`):** Calling `select(Customer).options(selectinload(Customer.subscriptions))` tells SQLAlchemy to load child `subscriptions` in one batched `WHERE customer_id IN (...)` query while the session is open (covered in depth in `09-02`).
 
 ### Challenge
-Complete `models.py` (`Customer`, `Subscription`), `schemas.py` (`SubscriptionDTO`, `CustomerDTO`), and `service.py` (`register_customer_with_subscription`, `get_customer_summary`) so callers receive pure Pydantic DTOs after the `Session` closes.
+Complete `models.py` (`Customer`, `Subscription`) and `service.py` (`register_customer_with_subscription`, `get_customer_summary`—using pre-scaffolded `schemas.py` DTOs with `ConfigDict(from_attributes=True)`):
+* Normalize `email` and `plan` via `.strip().lower()` and reject blank inputs with `ValueError`.
+* Wrap registration in `with Session(engine) as session, session.begin():`, call `session.flush()` before `CustomerDTO.model_validate(customer)`, and return pure Pydantic DTOs after the `Session` closes.

@@ -10,9 +10,9 @@ Python web backends traditionally split along two philosophies:
 
 *(Later in the curriculum, you'll also build async OpenAPI-first services with **FastAPI**!)*
 
-### Flask App Factory & `Blueprint`
+### Flask App Factory, JSON Input & Error Handlers
 ```python
-from flask import Blueprint, Flask, jsonify
+from flask import Blueprint, Flask, jsonify, request
 
 catalog_bp = Blueprint("catalog", __name__, url_prefix="/catalog")
 
@@ -20,14 +20,33 @@ catalog_bp = Blueprint("catalog", __name__, url_prefix="/catalog")
 def ping():
     return jsonify({"pong": True}), 200
 
+@catalog_bp.post("/entries")
+def add_entry():
+    data = request.get_json(silent=True) or {}
+    return jsonify({"received": data}), 201
+
+@catalog_bp.get("/entries/<int:entry_id>")
+def get_entry(entry_id: int):
+    return jsonify({"id": entry_id}), 200
+
 def create_app() -> Flask:
     app = Flask(__name__)
     app.register_blueprint(catalog_bp)
+
+    @app.errorhandler(404)
+    def handle_404(_err: Exception):
+        return jsonify({"error": "not found"}), 404
+
     return app
 ```
+
+* Remember `isinstance(True, int)` is `True` in Python—always guard `not isinstance(qty, bool) and isinstance(qty, int)` when validating integer JSON fields!
 
 ### Challenge
 Implement `create_app()` in `flask_service.py` with:
 * `GET /health` -> `200` `{"status": "ok"}`
-* `items_bp` (`Blueprint` mounted at `/api/items`) with `GET /api/items`, `POST /api/items` (validating non-empty `name` and integer `qty > 0`, returning `201` or `400`), and `GET /api/items/<item_id>` (`200` or `404` JSON error).
-* A `@app.errorhandler(404)` returning JSON `{"error": "not found"}` with status `404`.
+* `items_bp` (`Blueprint` mounted at `/api/items`):
+  * `GET /api/items` -> list stored items.
+  * `POST /api/items` -> parse JSON via `request.get_json(silent=True)`, strip `name` (require non-empty `str`) and integer `qty > 0` (rejecting booleans with `isinstance(qty, bool)` -> `400`), assign 1-based sequential integer `id`s, and return `201` with `{"id": next_id, "name": cleaned_name, "qty": qty}`.
+  * `GET /api/items/<int:item_id>` -> `200` item dict or `404` `{"error": ...}` JSON.
+* `@app.errorhandler(404)` returning JSON `{"error": "not found"}` with status `404`.

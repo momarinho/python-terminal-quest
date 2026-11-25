@@ -20,7 +20,11 @@ class ProbeClient:
         self._sem = asyncio.Semaphore(max_concurrency)
 
     async def probe(self, service: str, url: str) -> dict[str, object]:
-        """Probe one service endpoint with semaphore + timeout + 503 retry, returning status dict."""
+        """Probe one endpoint under semaphore + asyncio.timeout + 503/timeout retry (awaiting self.sleep_fn).
+
+        Set `error` to None (UP), 'dependency degraded' (DEGRADED on ok=False), 'timeout'
+        (TimeoutError/TimeoutException), f'HTTP {resp.status_code}', or 'invalid json'.
+        """
         # TODO: return {'service': service, 'status': 'UP'|'DEGRADED'|'DOWN', 'latency_ms': int|None, 'error': str|None}
         _ = (url, httpx)
         return {"service": service, "status": "DOWN", "latency_ms": None, "error": "not implemented"}

@@ -26,6 +26,7 @@ SensorEvent = Annotated[TempReading | DoorEvent, Field(discriminator="kind")]
 ```
 
 * Use `model.model_dump(mode="json")` when serializing `Decimal` or `datetime` fields into JSON-safe dictionaries.
+* When validating a standalone discriminated union (`TypeAlias` / `Annotated[A | B, Field(discriminator="kind")]`) outside a wrapper `BaseModel`—such as in `06-05`'s `BillingOrchestrator`—wrap it in `pydantic.TypeAdapter(SensorEvent).validate_python(raw_dict)`.
 
 ### Challenge
-Implement `CardChargeEvent`, `PixTransferEvent`, `RefundEvent`, `PaymentPayload` discriminated union, and `WebhookEnvelope` (with `event_id`, `payload`, `model_validator`, and `serialize_envelope`) in `events_schema.py`.
+Implement `CardChargeEvent`, `PixTransferEvent`, `RefundEvent`, `PaymentPayload` discriminated union, and `WebhookEnvelope` (validating & normalizing `event_id` with `.strip()`, rejecting blank strings, enforcing `payload`, `model_validator`, and `serialize_envelope`) in `events_schema.py`.

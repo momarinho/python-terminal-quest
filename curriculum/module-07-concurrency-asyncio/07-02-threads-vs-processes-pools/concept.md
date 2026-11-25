@@ -14,6 +14,16 @@ def resize_tile(tile_id: int) -> str:
 
 with ProcessPoolExecutor(max_workers=2) as pool:
     results = list(pool.map(resize_tile, [1, 2, 3]))
+
+# When tasks need individual fallback handling, submit() returns Future objects:
+with ThreadPoolExecutor(max_workers=4) as io_pool:
+    futs = [io_pool.submit(resize_tile, tid) for tid in [1, 2, 3]]
+    safe = []
+    for fut in futs:
+        try:
+            safe.append(fut.result())
+        except Exception:
+            safe.append("fallback")
 ```
 
 ### Challenge

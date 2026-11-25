@@ -12,5 +12,23 @@ CREATE INDEX IF NOT EXISTS idx_loans_branch_status_due
 ON library_loans (branch_id, status, due_at DESC);
 ```
 
+### Database Schema & Reading `EXPLAIN QUERY PLAN` in Python
+```sql
+CREATE TABLE audit_events (
+    id INTEGER PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    severity TEXT NOT NULL,
+    message TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+```
+In SQLite, `conn.execute(f"EXPLAIN QUERY PLAN {sql}", params).fetchall()` returns **4-tuples** `(selectid, order, from_id, detail)`, where `str(row[3])` holds the human-readable plan description (`"SCAN ..."` vs `"SEARCH ... USING INDEX ..."`):
+```python
+plan_lines = [str(row[3]) for row in conn.execute(f"EXPLAIN QUERY PLAN {query}", params)]
+joined = " | ".join(line.upper() for line in plan_lines)
+uses_index = "USING INDEX" in joined
+has_full_scan = "SCAN " in joined
+```
+
 ### Challenge
-Implement `create_audit_index`, `fetch_recent_alerts`, `explain_alerts_plan`, and `audit_index_health` in `index_tuning.py` so `EXPLAIN QUERY PLAN` uses `SEARCH ... USING INDEX` with zero `SCAN`.
+Implement `create_audit_index`, `fetch_recent_alerts`, `explain_alerts_plan`, and `audit_index_health` (`uses_index`: `"USING INDEX"` in uppercased plan lines; `has_full_scan`: `"SCAN "` in uppercased plan lines) in `index_tuning.py` so `EXPLAIN QUERY PLAN` uses `SEARCH AUDIT_EVENTS USING INDEX` with zero `SCAN`.

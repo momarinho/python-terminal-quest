@@ -30,6 +30,7 @@ def record_timing(
     """Record (function_name, elapsed_seconds) into `sink` using time.perf_counter()."""
     # TODO: measure with time.perf_counter() and append inside finally
     def decorator(fn: Callable[P, R]) -> Callable[P, R]:
+        # TODO: preserve metadata with @wraps(fn)
         def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             _ = (sink, time)
             return fn(*args, **kwargs)

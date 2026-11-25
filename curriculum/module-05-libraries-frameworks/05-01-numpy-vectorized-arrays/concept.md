@@ -17,4 +17,4 @@ scaled = (valid - valid.min()) / spread if spread > 0 else np.zeros_like(valid)
 * Convert scalar outputs explicitly with `float(...)` / `int(...)` when returning standard Python types.
 
 ### Challenge
-Implement `summarize_latencies` (filtering valid `>= 0` readings and computing `count`, `mean`, `p95`, `p99`) and `minmax_scale` in `latency_stats.py`.
+Implement `summarize_latencies` (filtering valid `>= 0` readings, raising `ValueError` if none remain, and computing `count`, `mean`, `p95`, `p99`) and `minmax_scale` (raising `ValueError` if `values` is empty and returning zeros for constant inputs) in `latency_stats.py`.

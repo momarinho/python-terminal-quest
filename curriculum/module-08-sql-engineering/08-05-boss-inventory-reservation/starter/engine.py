@@ -10,7 +10,8 @@ class StockConflictError(ReservationError):
 
 
 def seed_sku(conn: sqlite3.Connection, sku: str, stock: int) -> None:
-    # TODO: insert SKU with version=1
+    """Insert `(sku, stock, version=1)` into `skus` inside `BEGIN IMMEDIATE` with commit/rollback."""
+    # TODO: BEGIN IMMEDIATE, insert SKU with version=1, commit (or rollback on error)
     _ = (conn, sku, stock)
 
 
@@ -24,6 +25,6 @@ def reserve_order(
     res_id: str,
     items: list[tuple[str, int]],
 ) -> list[dict[str, object]]:
-    """Atomically reserve all (sku, qty) items under BEGIN IMMEDIATE with optimistic lock."""
+    """Atomically reserve all (sku, qty) items under BEGIN IMMEDIATE and return [{'res_id', 'sku', 'qty', 'status': 'RESERVED'}]."""
     # TODO: validate inputs, BEGIN IMMEDIATE, decrement each SKU with version check, insert reservations, COMMIT/ROLLBACK
     return []

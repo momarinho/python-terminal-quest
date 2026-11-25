@@ -15,7 +15,7 @@ def profile_top_functions(
     fn: Callable[[], object],
     limit: int = 3,
 ) -> list[tuple[str, int, float]]:
-    """Profile `fn()` with cProfile and return top `limit` (func_name, ncalls, cumtime) sorted desc."""
+    """Profile `fn()` with cProfile and return top `limit` (func_name, ncalls, cumtime) sorted desc; raise ValueError if limit < 1."""
     # TODO: validate limit >= 1, run cProfile.Profile, sort pstats by cumtime desc
     _ = (cProfile, pstats, limit)
     return []

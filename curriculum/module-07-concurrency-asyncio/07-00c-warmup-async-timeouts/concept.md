@@ -13,7 +13,7 @@ async def read_with_deadline(task: Awaitable[int], seconds: float) -> int:
         return -1
 ```
 
-*(Note: Python 3.11+ aliases `asyncio.TimeoutError` to built-in `TimeoutError`.)*
+*(Note: Python 3.11+ aliases `asyncio.TimeoutError` to built-in `TimeoutError`, and in `07-03` you will upgrade from `wait_for(...)` to block-scoped `async with asyncio.timeout(seconds):`.)*
 
 ### Challenge
 Open `warmup.py` and implement `with_timeout(coro, timeout_sec)` returning the awaited result or `"TIMEOUT"` if `TimeoutError` occurs.

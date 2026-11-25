@@ -10,4 +10,4 @@ Automated observability digests fetch HTML telemetry snapshots over HTTP, parse 
 3. **`reporter.py` -> `build_report(url: str, chart_path: Path, report_path: Path) -> pd.DataFrame`**
    * Fetch HTML via `fetch_html(url)` → parse via `parse_metrics_table(html)` → aggregate with `pandas` `groupby("region", as_index=False)` computing `avg_latency_ms` (mean, rounded to 2 decimals) and `service_count` (count), sorted by `avg_latency_ms` descending, `region` ascending.
    * Render a headless `Agg` Matplotlib/Seaborn barplot (`region` vs `avg_latency_ms`) to `chart_path` (closing the figure cleanly in `finally:`).
-   * Write a Markdown summary table to `report_path` containing each region's `avg_latency_ms` and `service_count`, and return the summary `DataFrame`.
+   * Write a Markdown summary table to `report_path` containing each region's `avg_latency_ms` formatted to 2 decimal places (`f"{val:.2f}"`) and `service_count`, and return the summary `DataFrame`.

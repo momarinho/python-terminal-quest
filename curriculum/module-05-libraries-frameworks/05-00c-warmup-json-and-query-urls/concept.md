@@ -1,6 +1,6 @@
 ## Beginner Warm-Up 3: JSON & URL Query Strings
 
-HTTP APIs speak JSON payloads (`json.loads`) and percent-encoded URL query strings (`urllib.parse.urlencode`):
+HTTP APIs speak JSON payloads (`json.loads`) and percent-encoded URL query strings (`urllib.parse.urlencode`)—concepts that `requests.Session` (`.get(..., timeout=...)`, `.json()`) and `BeautifulSoup` build directly upon in `05-05` and `05-06`:
 
 ```python
 import json

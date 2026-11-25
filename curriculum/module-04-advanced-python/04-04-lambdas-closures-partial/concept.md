@@ -18,6 +18,7 @@ handlers = [partial(emit, i) for i in range(3)]
 ### `nonlocal` State, Quota Closures & `functools.partial`
 * Use `nonlocal count` inside an inner function when rebinding a scalar variable from the enclosing function (e.g., counters or rate-limited callback quotas).
 * `functools.partial(fn, *args, **kwargs)` creates clean, inspectable callbacks with pre-filled arguments—prefer it over complex lambdas.
+* Python 3.12+ inline generic syntax `def fn[T](...)` declares a reusable type variable `T` directly on the function signature (matching `make_rate_limited_callback[T]` in `callbacks.py`).
 
 ### Challenge
 Fix `build_threshold_checks`, and implement `make_moving_counter`, `bind_alert_formatter`, and `make_rate_limited_callback` in `callbacks.py`.

@@ -28,4 +28,4 @@ def save_rainfall_chart(months: list[str], mm: list[float], out_path: Path) -> P
 ```
 
 ### Challenge
-Implement `render_latency_chart(services, p95_ms, output_path, title=...)` in `chart_builder.py` using the `Agg` backend, Seaborn `barplot`, labeled axes/title, and guaranteed `plt.close(fig)` cleanup.
+Implement `render_latency_chart(services, p95_ms, output_path, title=...)` in `chart_builder.py` rejecting empty inputs or mismatched list lengths with `ValueError`, using the `Agg` backend, Seaborn `barplot`, labeled axes/title, and guaranteed `plt.close(fig)` cleanup.

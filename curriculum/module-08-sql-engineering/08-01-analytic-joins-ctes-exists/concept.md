@@ -26,5 +26,17 @@ WHERE NOT EXISTS (
 );
 ```
 
+### Database Schema
+```sql
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE orders (
+    id INTEGER PRIMARY KEY,
+    customer_id INTEGER NOT NULL,
+    amount_cents INTEGER NOT NULL,
+    status TEXT NOT NULL
+);
+CREATE TABLE refunds (id INTEGER PRIMARY KEY, customer_id INTEGER);
+```
+
 ### Challenge
-Implement `high_value_customers(conn, min_total_cents)` (CTE + `JOIN` + `GROUP BY` + `HAVING` excluding `"CANCELLED"` orders, sorted by `total_cents DESC, customer_id ASC`) and `customers_without_refunds(conn)` (using `NOT EXISTS` so NULL `refunds.customer_id` rows never poison results) in `sql_analytics.py`.
+Implement `high_value_customers(conn, min_total_cents)` (CTE + `JOIN` + `GROUP BY` + `HAVING` excluding `"CANCELLED"` orders, returning `[{"customer_id", "name", "total_cents", "order_count"}]` sorted by `total_cents DESC, customer_id ASC`) and `customers_without_refunds(conn)` (using `NOT EXISTS` so NULL `refunds.customer_id` rows never poison results, returning sorted `list[int]`) in `sql_analytics.py`.

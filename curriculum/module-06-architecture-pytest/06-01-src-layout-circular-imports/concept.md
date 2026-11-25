@@ -27,4 +27,7 @@ def format_catalog_entry(isbn: str, title: str) -> str:
 ```
 
 ### Challenge
-Break the circular import across `domain.py`, `ports.py`, and `service.py`, add non-empty invariant checks to `ShipmentOrder`, and implement `DispatchService` (`dispatch`, `dispatch_batch`, `booked_history`).
+Break the circular import across `domain.py`, `ports.py`, and `service.py`, add non-empty invariant checks to `ShipmentOrder`, and implement `DispatchService` in `service.py`:
+* `dispatch(order_id, destination) -> tuple[ShipmentOrder, str]`: strip whitespace from `order_id` and `destination`, construct `ShipmentOrder(order_id, destination, status="DISPATCHED")`, book it via `self.carrier.book_shipment(order)` to get `tracking_code`, append `(order.order_id, tracking_code)` to history, and return `(order, tracking_code)`.
+* `dispatch_batch(items) -> list[tuple[ShipmentOrder, str]]`: dispatch each `(order_id, destination)` pair in sequence and return the list of `(order, tracking_code)` results.
+* `booked_history() -> list[tuple[str, str]]`: return the recorded `(order_id, tracking_code)` entries in dispatch order.

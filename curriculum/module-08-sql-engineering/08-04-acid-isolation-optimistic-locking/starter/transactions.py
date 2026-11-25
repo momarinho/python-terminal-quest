@@ -15,7 +15,11 @@ def transfer_balance_atomic(
     to_id: int,
     amount_cents: int,
 ) -> None:
-    """Atomically move `amount_cents` from `from_id` to `to_id`, rolling back completely on error."""
+    """Atomically move `amount_cents` from `from_id` to `to_id` in `accounts(id, balance_cents, tier, version)`.
+
+    Raise ValueError if amount_cents <= 0 or either account id is missing; raise InsufficientFundsError
+    if source lacks funds; roll back completely on error.
+    """
     # TODO: BEGIN IMMEDIATE, debit source (check balance), credit target (check exists), COMMIT or ROLLBACK
     _ = (conn, from_id, to_id, amount_cents)
 

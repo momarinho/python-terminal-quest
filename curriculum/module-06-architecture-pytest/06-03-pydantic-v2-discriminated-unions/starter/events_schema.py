@@ -32,7 +32,7 @@ PaymentPayload = Annotated[
 class WebhookEnvelope(BaseModel):
     event_id: str
     payload: PaymentPayload
-    # TODO: enforce non-empty event_id, positive amount, 4-digit last4, and reason required when RefundEvent.partial is True
+    # TODO: strip whitespace and enforce non-empty event_id, positive amount, 4-digit last4, and reason required when RefundEvent.partial is True
 
 
 def parse_webhook(raw: dict[str, object]) -> WebhookEnvelope:

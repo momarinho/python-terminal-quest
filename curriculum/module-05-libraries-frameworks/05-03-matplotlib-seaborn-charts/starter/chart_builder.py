@@ -14,7 +14,10 @@ def render_latency_chart(
     output_path: Path,
     title: str = "Service p95 Latency",
 ) -> Path:
-    """Render a headless Seaborn barplot to `output_path` (PNG) and close the figure."""
+    """Render a headless Seaborn barplot to `output_path` (PNG) and close the figure.
+
+    Raise ValueError if `services` is empty or `len(services) != len(p95_ms)`.
+    """
     # TODO: validate inputs, create fig/ax, draw sns.barplot, annotate title & y-label, savefig, close fig
     _ = (plt, sns, title)
     return output_path

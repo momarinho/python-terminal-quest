@@ -32,5 +32,5 @@ def fetch_high_volume_orders(
     min_total_qty: int,
     limit: int = 25,
 ) -> list[dict[str, object]]:
-    """Return eager-loaded orders with total_qty >= min_total_qty in <= 2 SQL queries."""
+    """Return eager-loaded [{'order_id', 'buyer', 'total_qty', 'item_skus'}] with total_qty >= min_total_qty in <= 2 queries."""
     return []

@@ -21,5 +21,5 @@ class BookSerializer(serializers.ModelSerializer):
         raise NotImplementedError("TODO: validate_price_cents")
 
     def validate_isbn(self, value: str) -> str:
-        # TODO: Reject normalized ISBN shorter than 10 chars with serializers.ValidationError
+        # TODO: Strip whitespace and '-', reject normalized ISBN < 10 chars, and return the stripped string
         raise NotImplementedError("TODO: validate_isbn")

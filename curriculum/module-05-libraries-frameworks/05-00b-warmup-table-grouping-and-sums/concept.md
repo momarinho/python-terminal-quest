@@ -1,6 +1,6 @@
 ## Beginner Warm-Up 2: Row Grouping Before Pandas
 
-Pandas DataFrames automate grouping and filtering tabular rows. Here is the plain-Python mental model using `collections.defaultdict(int)` and comprehensions:
+Pandas DataFrames automate grouping and filtering tabular rows (in `05-02`, `df[df["col"] >= n]` and `df.groupby(...).agg(...)` replace manual `defaultdict` loops and comprehensions). Here is the plain-Python mental model using `collections.defaultdict(int)` and comprehensions:
 
 ```python
 from collections import defaultdict

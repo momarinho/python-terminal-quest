@@ -37,4 +37,4 @@ class QueryBuilder:
 ```
 
 ### Challenge
-Implement `AppSettings(BaseSettings)` in `settings.py` (with `env_prefix="SVC_"`, `SecretStr` `api_token`, `timeout_sec > 0`, `max_retries >= 0`) and `ClockProtocol` + `build_audit_header` in `contracts.py`.
+Implement `AppSettings(BaseSettings)` in `settings.py` (with `env_prefix="SVC_"`, required non-empty `SecretStr` `api_token`, `@field_validator` normalizing `service_name` with `.strip()` and rejecting blank strings, `timeout_sec > 0`, `max_retries >= 0`) and `ClockProtocol` + `build_audit_header` in `contracts.py`.

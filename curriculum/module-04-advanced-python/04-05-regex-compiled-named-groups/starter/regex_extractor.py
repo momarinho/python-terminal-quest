@@ -2,7 +2,7 @@ import re
 
 
 def parse_access_entry(line: str) -> dict[str, int | str] | None:
-    """Parse '<METHOD> <PATH> -> <STATUS> (<LATENCY>ms)' into typed dict, or None."""
+    """Parse '<METHOD> <PATH> -> <STATUS> (<LATENCY>ms)' into {'method': str, 'path': str, 'status': int, 'latency_ms': int}, or None."""
     _ = re
     return None
 

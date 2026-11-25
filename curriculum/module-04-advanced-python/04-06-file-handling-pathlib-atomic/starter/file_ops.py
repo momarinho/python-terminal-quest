@@ -17,6 +17,6 @@ def stream_csv_totals(csv_path: Path) -> dict[str, Decimal]:
 
 
 def write_jsonl_records(target: Path, records: Iterable[dict[str, object]]) -> int:
-    """Stream `records` as JSON Lines to `target` and return number of records written."""
-    # TODO: write one JSON line per record lazily
+    """Ensure parent dirs exist, stream `records` as JSON Lines to `target`, and return count."""
+    # TODO: target.parent.mkdir(parents=True, exist_ok=True) and write one JSON line per record lazily
     return 0

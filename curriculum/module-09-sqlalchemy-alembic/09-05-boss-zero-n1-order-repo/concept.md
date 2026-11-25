@@ -7,8 +7,8 @@ Combine SQLAlchemy 2.0 `DeclarativeBase` models, Pydantic v2 DTO boundaries, str
    * `Product`: `sku` (unique `str`), `stock` (`int`), `version` (`int`, `default=1`) with `__mapper_args__ = {"version_id_col": version}`.
    * `Order`: `customer_email` (`str`), `status` (`str`, default `"CONFIRMED"`), `lines` (`relationship(back_populates="order", cascade="all, delete-orphan")`).
    * `OrderLine`: `order_id` (`ForeignKey`), `sku` (`str`), `qty` (`int`).
-2. **`schemas.py`**:
-   * `OrderLineDTO` (`sku`, `qty`) and `OrderDTO` (`id`, `customer_email`, `status`, `lines: list[OrderLineDTO]`) with `ConfigDict(from_attributes=True)`.
+2. **`schemas.py`** *(pre-scaffolded with `ConfigDict(from_attributes=True)`)*:
+   * `OrderLineDTO` (`sku`, `qty`) and `OrderDTO` (`id`, `customer_email`, `status`, `lines: list[OrderLineDTO]`).
 3. **`repository.py`**:
    * `InsufficientStockError(Exception)` and `OrderConflictError(Exception)`.
    * `place_order(session, customer_email: str, items: list[tuple[str, int]]) -> OrderDTO`:

@@ -25,6 +25,7 @@ class ThreadSafeCounter:
 
     @property
     def value(self) -> int:
+        # TODO: guard read with self._lock
         return self._value
 
 

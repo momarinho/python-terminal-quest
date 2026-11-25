@@ -17,5 +17,15 @@ ORDER BY published_at DESC, id DESC
 LIMIT ?;  -- pass limit + 1
 ```
 
+### Database Schema & URL-Safe Cursor Tokens
+```sql
+CREATE TABLE feed_events (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+```
+Encode `(created_at, item_id)` into an opaque cursor token using `base64.urlsafe_b64encode(...)`, and decode + validate with `base64.urlsafe_b64decode(...)` (raising `ValueError` on corrupt padding, missing delimiter, or non-integer `item_id`).
+
 ### Challenge
-Implement `encode_cursor`, `decode_cursor`, and `fetch_feed_page(conn, limit=3, cursor=None)` returning `{"items": [...], "next_cursor": str | None, "has_more": bool}` in `keyset_pagination.py`.
+Implement `encode_cursor`, `decode_cursor`, and `fetch_feed_page(conn, limit=3, cursor=None)` querying `feed_events (id, title, created_at)` and returning `{"items": [{"id": int, "title": str, "created_at": str}, ...], "next_cursor": str | None, "has_more": bool}` in `keyset_pagination.py`.

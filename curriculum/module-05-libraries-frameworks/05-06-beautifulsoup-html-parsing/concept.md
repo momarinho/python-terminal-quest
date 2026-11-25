@@ -20,4 +20,6 @@ def extract_book_rows(html: str) -> list[dict[str, str]]:
 * Guard `soup.select_one(...)` for `None` before reading `.get("href")` or `.get_text()`.
 
 ### Challenge
-Implement `extract_service_table(html)` and `extract_nav_links(html)` in `html_extractor.py`.
+Implement `extract_service_table(html)` and `extract_nav_links(html)` in `html_extractor.py`:
+* `extract_service_table(html)`: select `table#status-table tbody tr` rows with at least 3 `<td>` cells and return `[{"service": str, "status": str, "latency_ms": int}]`, normalizing `status` to uppercase (`status.upper()`) and stripping `"ms"` from `latency_ms`.
+* `extract_nav_links(html)`: select `nav a[href]` tags with non-empty `href` and return `[{"label": str, "href": str}]`.

@@ -25,8 +25,6 @@ def render_latency_chart(
         ax.set_title(title)
         ax.set_xlabel("Service")
         ax.set_ylabel("p95 (ms)")
-        for idx, val in enumerate(p95_ms):
-            ax.text(idx, val, f"{val:.1f}", ha="center", va="bottom", fontsize=9)
         fig.tight_layout()
         fig.savefig(output_path, dpi=120)
         return output_path

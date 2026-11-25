@@ -27,4 +27,4 @@ class Receipt(BaseModel):
     subtotal: Decimal
     tax: Decimal
     total: Decimal
-    # TODO: add validation constraints (non-blank account_id, plan_price/unit_price > 0, seats/units >= 1)
+    # TODO: strip whitespace and enforce non-blank account_id on both charge models, plan_price/unit_price > 0, seats/units >= 1

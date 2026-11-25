@@ -10,21 +10,32 @@ import os
 from pathlib import Path
 import tempfile
 
-def atomic_write_text(target: Path, content: str) -> None:
-    target.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(dir=target.parent, prefix=".tmp_")
+def save_ini_safely(dest: Path, body: str) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=dest.parent, prefix=".ini_")
     tmp_path = Path(tmp_name)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(content)
-        os.replace(tmp_path, target)
+            fh.write(body)
+        os.replace(tmp_path, dest)
     except BaseException:
         tmp_path.unlink(missing_ok=True)
         raise
 ```
 
 ### Streaming CSV & JSON Lines
-Always open CSV files with `newline=""` (`path.open("r", encoding="utf-8", newline="")`) so `csv.DictReader` handles CRLF/LF cleanly.
+Always open CSV files with `newline=""` (`path.open("r", encoding="utf-8", newline="")`) so `csv.DictReader` handles CRLF/LF cleanly, and ensure parent directories exist (`target.parent.mkdir(parents=True, exist_ok=True)`) before writing outputs:
+```python
+import csv, json
+
+with csv_file.open("r", encoding="utf-8", newline="") as fh:
+    for row in csv.DictReader(fh):
+        process(row["sku"], Decimal(row["price"]))
+
+with out_jsonl.open("w", encoding="utf-8") as fh:
+    for event in events:
+        fh.write(json.dumps(event) + "\n")
+```
 
 ### Challenge
 Implement `atomic_write_json`, `stream_csv_totals`, and `write_jsonl_records` in `file_ops.py`.

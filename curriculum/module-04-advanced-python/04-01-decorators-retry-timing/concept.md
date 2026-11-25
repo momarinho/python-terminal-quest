@@ -3,7 +3,9 @@
 A decorator wraps a function to add cross-cutting behavior (logging, timing, retries, authorization) without modifying its core business logic.
 
 ### Preserving Function Metadata with `@functools.wraps`
-Without `@functools.wraps(fn)`, a wrapper overwrites `fn.__name__` and `fn.__doc__` with `"wrapper"`. Parameterized decorators add one outer factory layer:
+When a function (`decorator`) returns an inner function (`wrapper`), `wrapper` forms a **closure** that remembers variables from its enclosing scope (`tag`, `exceptions`, `max_attempts`, `sink`, `fn`). If an inner function needs to *reassign* a scalar counter defined in an enclosing scope, declare `nonlocal count` first; mutating containers (`sink.append(...)`) does not require `nonlocal`.
+
+Without `@functools.wraps(fn)`, a wrapper overwrites `fn.__name__` and `fn.__doc__` with `"wrapper"`. Parameterized decorators add one outer factory layer, and `ParamSpec("P")` + `TypeVar("R")` preserve exact parameter and return types for static type checkers. Use `time.perf_counter()` (high-resolution monotonic clock) before/after `fn(...)` to measure elapsed seconds accurately:
 
 ```python
 from collections.abc import Callable

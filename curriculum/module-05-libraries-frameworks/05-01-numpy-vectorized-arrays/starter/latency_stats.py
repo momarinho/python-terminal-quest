@@ -3,7 +3,7 @@ from numpy.typing import NDArray
 
 
 def summarize_latencies(samples: list[float]) -> dict[str, float | int]:
-    """Filter non-negative latencies and return count, mean, p95, and p99."""
+    """Filter non-negative latencies and return count, mean, p95, and p99; raise ValueError if none remain."""
     # TODO: convert to float64 ndarray, filter >= 0, raise ValueError if empty
     _ = np
     return {"count": 0, "mean": 0.0, "p95": 0.0, "p99": 0.0}

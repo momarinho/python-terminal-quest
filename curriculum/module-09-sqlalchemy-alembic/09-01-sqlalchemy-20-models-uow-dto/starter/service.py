@@ -9,8 +9,8 @@ def register_customer_with_subscription(
     email: str,
     plan: str,
 ) -> CustomerDTO:
-    """Create Customer + initial Subscription in one Unit of Work and return a detached-safe DTO."""
-    # TODO: use Session(engine) + session.begin(), validate non-blank email/plan, return CustomerDTO
+    """Validate/normalize (.strip().lower()) email & plan, flush Customer+Subscription in one UoW, return CustomerDTO."""
+    # TODO: strip+lower & reject blank email/plan (ValueError), Session(engine)+begin(), add Customer, session.flush(), model_validate
     _ = (Session, select, selectinload, Customer, Subscription, email, plan)
     return CustomerDTO(id=0, email="", subscriptions=[])
 
