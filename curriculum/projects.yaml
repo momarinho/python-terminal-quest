@@ -83,7 +83,7 @@ projects:
       - "CI hygiene: `uv run ruff check .` and `uv run pytest` pass cleanly on a fresh checkout."
     showcaseTips:
       - "Put a real terminal discrepancy table (`Gateway vs Bank vs Variance`) at the top of your README."
-      - "LinkedIn angle: 'Why 0.1 + 0.2 != 0.3 in Python—and how I built a zero-float CLI financial ledger reconciler with Decimal, dataclasses, and atomic writes.'"
+      - "Optional LinkedIn angle: 'Nightly settlement CSVs break silently from partial writes and cent-level rounding drift. Here is how I built a zero-float CLI ledger reconciler using Decimal(str), O(N) diffing, and os.replace atomic audit reports.'"
     aiReviewPrompts:
       - "Review my `src/reconciler/` modules (`models.py`, `parser.py`, `engine.py`, `report.py`) for floating-point leaks, mutable default traps, non-atomic file writes, and duplicated validation. List risks first before suggesting edits."
       - "Critique my `pytest` suite for `CLI Financial Ledger Reconciler`: what boundary cases (empty CSVs, duplicate IDs across both ledgers, $0.01 rounding drift, malformed decimal strings, negative refunds) am I missing?"
@@ -168,7 +168,7 @@ projects:
       - "Concurrent barrier test proves zero oversell under optimistic locking or `SELECT ... FOR UPDATE`."
     showcaseTips:
       - "Share a `before_cursor_execute` query-count before/after benchmark in your README."
-      - "LinkedIn angle: 'How I proved zero-N+1 queries and zero oversell in a FastAPI + SQLAlchemy 2.0 + PostgreSQL 16 service.'"
+      - "LinkedIn angle: 'How I turned zero-N+1 queries and zero flash-sale oversell into automated CI gates: selectinload query budgets (<= 2 SQL), Alembic upgrade/downgrade roundtrips, and optimistic lock contention tests on PostgreSQL 16.'"
     aiReviewPrompts:
       - "Audit my SQLAlchemy 2.0 `models.py` and `repository.py` for detached ORM leaks, hidden N+1 relationship accesses, missing savepoint handling, and optimistic lock edge cases. List risks before rewriting."
       - "Review my Alembic migrations and concurrency test suite: do my `downgrade()` steps cleanly reverse every index/column, and does my concurrent reservation test genuinely trigger contention?"

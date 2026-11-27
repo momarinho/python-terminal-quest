@@ -156,6 +156,7 @@ class CurriculumLoader:
 
         for idx, entry in enumerate(raw.get("modules", []), start=1):
             module_id = str(entry["moduleId"])
+            default_share_mode = str(entry.get("shareMode") or "linkedin")
             angle_raw = entry["linkedinAngle"]
             linkedin_angle = LinkedinAngle(
                 hook=str(angle_raw["hook"]).strip(),
@@ -163,6 +164,7 @@ class CurriculumLoader:
                     angle_raw.get("pythonInsight") or angle_raw.get("insight") or ""
                 ).strip(),
                 code_comparison=str(angle_raw["codeComparison"]),
+                share_mode=str(angle_raw.get("shareMode") or default_share_mode),  # type: ignore[arg-type]
             )
             boss_raw = entry.get("bossLinkedinAngle")
             boss_angle = None
@@ -173,9 +175,11 @@ class CurriculumLoader:
                         boss_raw.get("pythonInsight") or boss_raw.get("insight") or ""
                     ).strip(),
                     code_comparison=str(boss_raw["codeComparison"]),
+                    share_mode=str(boss_raw.get("shareMode") or default_share_mode),  # type: ignore[arg-type]
                 )
             insight = ModuleInsight(
                 module_id=module_id,
+                share_mode=default_share_mode,  # type: ignore[arg-type]
                 linkedin_angle=linkedin_angle,
                 boss_linkedin_angle=boss_angle,
                 reflection_prompts=[str(p).strip() for p in entry.get("reflectionPrompts", [])],

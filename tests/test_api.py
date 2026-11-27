@@ -33,6 +33,8 @@ def test_health_and_curriculum_endpoints(tmp_path: Path) -> None:
     assert body["hero"]["tier"] == 1
     assert body["hero"]["title"] == "Apprentice"
     assert len(body["modules"]) == 12
+    assert body["modules"][0]["insight"]["shareMode"] == "field_notes"
+    assert body["modules"][10]["insight"]["shareMode"] == "linkedin"
 
 
 def test_lesson_run_draft_notes_flag_reset_and_oracle(tmp_path: Path) -> None:

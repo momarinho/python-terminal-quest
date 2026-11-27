@@ -21,16 +21,19 @@ LessonKind = Literal["STANDARD", "BOSS"]
 LessonRuntime = Literal["STANDARD", "WEB_INTEGRATION"]
 GradeStage = Literal["SYNTAX", "EXECUTION", "TEST", "PASSED"]
 ProjectStatus = Literal["NOT_STARTED", "IN_PROGRESS", "COMPLETED"]
+ShareMode = Literal["linkedin", "field_notes"]
 
 
 class LinkedinAngle(CamelModel):
     hook: str
     python_insight: str
     code_comparison: str
+    share_mode: ShareMode = "linkedin"
 
 
 class ModuleInsight(CamelModel):
     module_id: str
+    share_mode: ShareMode = "linkedin"
     linkedin_angle: LinkedinAngle
     boss_linkedin_angle: LinkedinAngle | None = None
     reflection_prompts: list[str] = Field(default_factory=list)
