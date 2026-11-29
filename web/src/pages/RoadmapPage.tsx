@@ -37,8 +37,8 @@ interface PhaseSpec {
 
 const GATE_AFTER_MODULE_ID: Record<string, string> = {
   'module-05': 'proj-01-cli-ledger-reconciler',
-  'module-09': 'proj-02-inventory-audit-service',
-  'module-12': 'proj-03-mini-sidekiq-ai-triage',
+  'module-10': 'proj-02-inventory-audit-service',
+  'module-13': 'proj-03-mini-sidekiq-ai-triage',
 };
 
 const PHASES: PhaseSpec[] = [
@@ -68,8 +68,8 @@ const PHASES: PhaseSpec[] = [
   },
   {
     number: 5,
-    title: 'AI Engineering & Production RAG',
-    subtitle: 'Module 12 · Zero-PII Budgets, Repair Loops, Hybrid Citations, Guardrails & Evals',
+    title: 'AI Engineering, RAG & Defensive AppSec',
+    subtitle: 'Modules 12–13 · Hybrid RAG Guardrails, Evals, scrypt, BOLA, SSRF & Path Confinement',
     moduleRange: [12, 20],
   },
 ];

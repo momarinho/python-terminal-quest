@@ -60,10 +60,33 @@ function buildLinkedInDraft(
   angle: LinkedinAngle,
   reflectionPrompts: string[],
   tags: string[],
-  isBossPost: boolean
+  isBossPost: boolean,
+  isFieldNotes: boolean
 ): string {
   const tagsLine = tags.length > 0 ? tags.slice(0, 4).join(' • ') : 'Python 3.13';
   const reflections = reflectionPrompts.map((p, i) => `${i + 1}. ${p}`).join('\n');
+
+  if (isFieldNotes) {
+    return [
+      `## ${modNumberLabel} (${modCleanTitle}) — Internal Field Note`,
+      '',
+      angle.hook,
+      '',
+      isBossPost ? 'Architecture Takeaway:' : 'Core Python Invariant:',
+      angle.pythonInsight,
+      '',
+      'Reference Comparison:',
+      '```python',
+      angle.codeComparison.trim(),
+      '```',
+      '',
+      reflections ? `Self-Check Prompts:\n${reflections}\n` : '',
+      `Topics: ${tagsLine}`,
+    ]
+      .filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''))
+      .join('\n');
+  }
+
   const contextLine = isBossPost
     ? `I just tackled the ${modNumberLabel} Boss Fight (${modCleanTitle}) in Python 3.13—here is the engineering lesson that stood out:`
     : `While working through ${modNumberLabel} (${modCleanTitle}) in Python 3.13, here is the mental model shift that clicked:`;
@@ -195,6 +218,13 @@ export const ModulePage: React.FC<ModulePageProps> = ({
     selectedAngleTab === 'boss' && insight?.bossLinkedinAngle
       ? insight.bossLinkedinAngle
       : (insight?.linkedinAngle ?? null);
+  const angleShareMode = activeAngle?.shareMode ?? insight?.shareMode ?? 'linkedin';
+  const isFieldNotes = angleShareMode === 'field_notes';
+  const isModuleFieldNotesOnly =
+    (insight?.shareMode ?? 'linkedin') === 'field_notes' &&
+    (insight?.linkedinAngle.shareMode ?? insight?.shareMode ?? 'linkedin') === 'field_notes' &&
+    (!insight?.bossLinkedinAngle ||
+      (insight.bossLinkedinAngle.shareMode ?? insight?.shareMode ?? 'linkedin') === 'field_notes');
 
   const handleCopyOutline = async (
     e: React.MouseEvent,
@@ -203,13 +233,16 @@ export const ModulePage: React.FC<ModulePageProps> = ({
   ) => {
     e.stopPropagation();
     if (!insight) return;
+    const copyAsFieldNote =
+      (angleToCopy.shareMode ?? insight.shareMode ?? 'linkedin') === 'field_notes';
     const outline = buildLinkedInDraft(
       modNumberLabel,
       modCleanTitle,
       angleToCopy,
       insight.reflectionPrompts,
       moduleTags,
-      kind === 'boss'
+      kind === 'boss',
+      copyAsFieldNote
     );
     try {
       await navigator.clipboard.writeText(outline);
@@ -542,16 +575,26 @@ export const ModulePage: React.FC<ModulePageProps> = ({
                   <div className="flex flex-wrap items-center gap-2.5 text-xs">
                     <span className="inline-flex items-center gap-1.5 font-semibold px-2.5 py-0.5 rounded-md bg-[#F5B942]/15 text-[#F5B942]">
                       <PixelCampfireIcon className="w-3.5 h-3.5" />
-                      <span>Campfire [Insight]</span>
+                      <span>
+                        {isModuleFieldNotesOnly ? 'Campfire [Field Notes]' : 'Campfire [Insight]'}
+                      </span>
                     </span>
                     <span className="inline-flex items-center gap-1 text-[#A78BFA] font-medium">
-                      <Share2 className="w-3.5 h-3.5" />
-                      <span>Reflect &amp; Share {hasBossAngle ? '• 2 Post Angles' : ''}</span>
+                      {isModuleFieldNotesOnly ? (
+                        <StickyNote className="w-3.5 h-3.5" />
+                      ) : (
+                        <Share2 className="w-3.5 h-3.5" />
+                      )}
+                      <span>
+                        {isModuleFieldNotesOnly
+                          ? 'Study Takeaway • Internal Field Notes'
+                          : `Reflect & Share ${hasBossAngle ? '• 2 Post Angles' : ''}`}
+                      </span>
                     </span>
                     {isModuleCleared && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#2DD4A0]/15 text-[#2DD4A0] font-medium">
                         <PixelCheckIcon className="w-3 h-3" />
-                        <span>Ready to post</span>
+                        <span>{isModuleFieldNotesOnly ? 'Reviewed' : 'Ready to post'}</span>
                       </span>
                     )}
                   </div>
@@ -561,9 +604,9 @@ export const ModulePage: React.FC<ModulePageProps> = ({
                   </h3>
 
                   <p className="text-xs sm:text-[13px] text-slate-400 leading-relaxed">
-                    Rest at the Realm Campfire: review {modNumberLabel} prompts
-                    {hasBossAngle ? ', compare Concept vs. Boss Fight post angles,' : ''} and copy
-                    a clean LinkedIn post outline.
+                    {isModuleFieldNotesOnly
+                      ? `Rest at the Realm Campfire: review ${modNumberLabel} internal study takeaways and copy concise reference notes.`
+                      : `Rest at the Realm Campfire: review ${modNumberLabel} prompts${hasBossAngle ? ', compare Concept vs. Boss Fight angles,' : ''} and copy a clean LinkedIn outline.`}
                   </p>
                 </div>
 
@@ -600,7 +643,11 @@ export const ModulePage: React.FC<ModulePageProps> = ({
                               : 'text-slate-400 hover:text-white'
                           }`}
                         >
-                          1. Module Concept Post
+                          1.{' '}
+                          {(insight.linkedinAngle.shareMode ?? insight.shareMode ?? 'linkedin') ===
+                          'field_notes'
+                            ? 'Concept Field Note'
+                            : 'Module Concept Post'}
                         </button>
                         <button
                           type="button"
@@ -612,12 +659,21 @@ export const ModulePage: React.FC<ModulePageProps> = ({
                           }`}
                         >
                           <PixelSkullIcon className="w-3 h-3" />
-                          <span>2. Boss Fight Post</span>
+                          <span>
+                            2.{' '}
+                            {(insight.bossLinkedinAngle?.shareMode ??
+                              insight.shareMode ??
+                              'linkedin') === 'field_notes'
+                              ? 'Boss Field Note'
+                              : 'Boss Fight Post'}
+                          </span>
                         </button>
                       </div>
                     ) : (
                       <div className="text-xs text-slate-400">
-                        Share a concrete Python 3.13 insight from this realm.
+                        {isFieldNotes
+                          ? 'Internal Python 3.13 study takeaway for this realm.'
+                          : 'Share a concrete Python 3.13 insight from this realm.'}
                       </div>
                     )}
 
@@ -641,14 +697,15 @@ export const ModulePage: React.FC<ModulePageProps> = ({
                       (selectedAngleTab === 'boss' && hasBossAngle ? 'boss' : 'concept') ? (
                         <>
                           <Check className="w-3.5 h-3.5" />
-                          <span>Copied Outline!</span>
+                          <span>{isFieldNotes ? 'Copied Note!' : 'Copied Outline!'}</span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-3.5 h-3.5" />
                           <span>
-                            Copy {selectedAngleTab === 'boss' && hasBossAngle ? 'Boss ' : ''}Post
-                            Outline
+                            {isFieldNotes
+                              ? 'Copy Study Note'
+                              : `Copy ${selectedAngleTab === 'boss' && hasBossAngle ? 'Boss ' : ''}Post Outline`}
                           </span>
                         </>
                       )}
@@ -659,9 +716,11 @@ export const ModulePage: React.FC<ModulePageProps> = ({
                     <div className="space-y-3">
                       <div className="bg-[#0D1017] border border-white/[0.08] rounded-lg p-4 space-y-1.5">
                         <div className="text-xs font-semibold text-[#38BDF8]">
-                          {selectedAngleTab === 'boss' && hasBossAngle
-                            ? 'Boss Build Hook'
-                            : 'LinkedIn Hook / Common Mistake'}
+                          {isFieldNotes
+                            ? 'Study Takeaway'
+                            : selectedAngleTab === 'boss' && hasBossAngle
+                              ? 'Boss Build Hook'
+                              : 'LinkedIn Hook / Common Mistake'}
                         </div>
                         <p className="text-xs sm:text-[13px] text-[#F8FAFC] leading-relaxed font-medium">
                           {activeAngle.hook}

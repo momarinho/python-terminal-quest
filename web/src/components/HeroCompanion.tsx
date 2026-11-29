@@ -206,17 +206,17 @@ export const HERO_TIER_CATALOG: HeroTierMeta[] = [
   },
   {
     tier: 4,
-    requiredModules: 9,
+    requiredModules: 10,
     title: 'Backend Architect',
     gearLabel: 'Gilded Mantle & Rune Tome',
     lore: 'Commanding FastAPI gateways, RFC 7807 contracts, Outbox relays, and Circuit Breakers.',
   },
   {
     tier: 5,
-    requiredModules: 12,
-    title: 'AI Grandmaster',
+    requiredModules: 13,
+    title: 'AI & AppSec Grandmaster',
     gearLabel: 'Emerald-Gold Crown & Aura',
-    lore: 'Master of grounded hybrid RAG, prompt-injection guardrails, and production LLM evals.',
+    lore: 'Master of grounded hybrid RAG, production LLM evals, and OWASP API security defense.',
   },
 ];
 

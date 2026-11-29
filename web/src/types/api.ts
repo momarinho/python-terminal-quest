@@ -3,14 +3,18 @@ export type LessonMode = 'PYTHON_CORE' | 'PYTEST_TDD' | 'BUG_FIX' | 'FASTAPI' | 
 export type LessonKind = 'STANDARD' | 'BOSS';
 export type LessonRuntime = 'STANDARD' | 'WEB_INTEGRATION';
 
+export type ShareMode = 'linkedin' | 'field_notes';
+
 export interface LinkedinAngle {
   hook: string;
   pythonInsight: string;
   codeComparison: string;
+  shareMode?: ShareMode;
 }
 
 export interface ModuleInsight {
   moduleId: string;
+  shareMode?: ShareMode;
   linkedinAngle: LinkedinAngle;
   bossLinkedinAngle?: LinkedinAngle | null;
   reflectionPrompts: string[];
