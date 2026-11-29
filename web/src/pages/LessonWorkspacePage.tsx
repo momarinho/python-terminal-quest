@@ -607,12 +607,37 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
     try {
       const sol = solutionFiles ?? (await api.getSolution(lesson.id)).files;
       setSolutionFiles(sol);
+      setLesson((prev) =>
+        prev
+          ? {
+              ...prev,
+              progress: { ...prev.progress, solutionRevealed: true },
+            }
+          : prev
+      );
       setShowSolutionConfirm(false);
       setEditorMode(targetMode);
     } catch (err) {
       setErrorBanner((err as Error).message);
     } finally {
       setLoadingSolution(false);
+    }
+  };
+
+  const handleApplySolution = async () => {
+    if (!lesson || !solutionFiles) return;
+    const updated = { ...filesRef.current, ...solutionFiles };
+    filesRef.current = updated;
+    setFiles(updated);
+    setEditorMode('CODE');
+    setSaveState('SAVING');
+    setErrorBanner(null);
+    try {
+      await api.saveDraft(lesson.id, updated);
+      setSaveState('SAVED');
+    } catch (err) {
+      setSaveState('UNSAVED');
+      setErrorBanner((err as Error).message);
     }
   };
 
@@ -1556,6 +1581,12 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
                       (d) => d.file === filePath || filePath.endsWith(d.file)
                     )
                 );
+                const differsFromSolution = Boolean(
+                  editorMode !== 'CODE' &&
+                    solutionFiles &&
+                    solutionFiles[filePath] !== undefined &&
+                    files[filePath] !== solutionFiles[filePath]
+                );
                 const isDirty = files[filePath] !== initialFilesRef.current[filePath];
                 return (
                   <button
@@ -1563,11 +1594,13 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
                     type="button"
                     onClick={() => setActiveFile(filePath)}
                     title={
-                      hasDiag
-                        ? `${filePath} (syntax diagnostic)`
-                        : isDirty
-                          ? `${filePath} (modified)`
-                          : filePath
+                      differsFromSolution
+                        ? `${filePath} (differs from reference solution)`
+                        : hasDiag
+                          ? `${filePath} (syntax diagnostic)`
+                          : isDirty
+                            ? `${filePath} (modified)`
+                            : filePath
                     }
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono cursor-pointer transition ${
                       isSelected
@@ -1577,7 +1610,12 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
                   >
                     <FileCode2 className="w-3.5 h-3.5 text-[#F5B942]" />
                     <span>{simpleName}</span>
-                    {hasDiag ? (
+                    {differsFromSolution ? (
+                      <span
+                        className="w-2 h-2 rounded-full bg-[#2DD4A0]"
+                        aria-label="Differs from reference solution"
+                      />
+                    ) : hasDiag ? (
                       <span
                         className="w-2 h-2 rounded-full bg-[#F45D78]"
                         aria-label="Syntax diagnostic"
@@ -1594,31 +1632,61 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              {editorMode !== 'CODE' && (
-                <div className="inline-flex rounded-md border border-white/[0.08] bg-[#0D1017] p-0.5 text-xs font-medium">
-                  <button
-                    type="button"
-                    onClick={() => setEditorMode('SOLUTION_DIFF')}
-                    className={`px-2 py-0.5 rounded cursor-pointer transition ${
-                      editorMode === 'SOLUTION_DIFF'
-                        ? 'bg-[#F5B942] text-[#0D1017] font-semibold'
-                        : 'text-slate-300'
-                    }`}
-                  >
-                    Diff
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditorMode('SOLUTION_ONLY')}
-                    className={`px-2 py-0.5 rounded cursor-pointer transition ${
-                      editorMode === 'SOLUTION_ONLY'
-                        ? 'bg-[#F5B942] text-[#0D1017] font-semibold'
-                        : 'text-slate-300'
-                    }`}
-                  >
-                    Solution
-                  </button>
-                </div>
+              {editorMode !== 'CODE' && solutionFiles && (
+                <>
+                  {(() => {
+                    const solKeys = Object.keys(solutionFiles);
+                    const diffCount = solKeys.filter(
+                      (k) => files[k] !== solutionFiles[k]
+                    ).length;
+                    return (
+                      <button
+                        type="button"
+                        onClick={handleApplySolution}
+                        disabled={diffCount === 0}
+                        title={
+                          solKeys.length > 1
+                            ? `Apply all ${solKeys.length} reference solution files into your workspace`
+                            : 'Apply reference solution into your workspace'
+                        }
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#2DD4A0]/35 bg-[#2DD4A0]/15 text-[#2DD4A0] hover:bg-[#2DD4A0]/25 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium cursor-pointer transition"
+                      >
+                        <FileCheck2 className="w-3.5 h-3.5" />
+                        <span>
+                          {diffCount === 0
+                            ? 'Applied'
+                            : solKeys.length > 1
+                              ? `Apply All (${diffCount}/${solKeys.length})`
+                              : 'Apply Solution'}
+                        </span>
+                      </button>
+                    );
+                  })()}
+                  <div className="inline-flex rounded-md border border-white/[0.08] bg-[#0D1017] p-0.5 text-xs font-medium">
+                    <button
+                      type="button"
+                      onClick={() => setEditorMode('SOLUTION_DIFF')}
+                      className={`px-2 py-0.5 rounded cursor-pointer transition ${
+                        editorMode === 'SOLUTION_DIFF'
+                          ? 'bg-[#F5B942] text-[#0D1017] font-semibold'
+                          : 'text-slate-300'
+                      }`}
+                    >
+                      Diff
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditorMode('SOLUTION_ONLY')}
+                      className={`px-2 py-0.5 rounded cursor-pointer transition ${
+                        editorMode === 'SOLUTION_ONLY'
+                          ? 'bg-[#F5B942] text-[#0D1017] font-semibold'
+                          : 'text-slate-300'
+                      }`}
+                    >
+                      Solution
+                    </button>
+                  </div>
+                </>
               )}
 
               <span
