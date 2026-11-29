@@ -1,0 +1,8 @@
+hints:
+- Parse URLs with `urllib.parse.urlsplit` so embedded credentials (`user@host`) and
+  missing hostnames are cleanly separated.
+- Convert raw IP strings via `ipaddress.ip_address`, unwrapping `addr.ipv4_mapped`
+  on IPv6 addresses before checking flags.
+- 'Check ALL restricted address flags: `is_private`, `is_loopback`, `is_link_local`,
+  `is_multicast`, `is_reserved`, and `is_unspecified`, and reject `username`/`password`
+  or non-`https` schemes with `ValueError`.'

@@ -1,0 +1,15 @@
+id: 13-00b
+moduleId: module-13
+moduleTitle: 'Module 13: Defensive AppSec & OWASP API Security'
+title: 'Beginner Warm-Up 2: Path Containment & Traversal Defense'
+objective: Confine relative user paths inside a base directory using Path.resolve()
+  and is_relative_to(), rejecting null bytes, absolute paths, and parent escapes.
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 50
+entryFile: warmup.py
+tags:
+- Warm-Up
+- Beginner
+- AppSec
+- Path Traversal

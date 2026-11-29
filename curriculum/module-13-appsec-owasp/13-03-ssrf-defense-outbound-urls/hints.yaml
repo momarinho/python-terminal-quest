@@ -1,0 +1,9 @@
+hints:
+- Check URL structure (`urlsplit`), allowed schemes, embedded credentials, and empty
+  hostnames before invoking `resolver(hostname)`.
+- 'Every IP returned by `resolver` must pass validation: unwrap `addr.ipv4_mapped`
+  on IPv6 addresses and block all non-public flags (`is_private`, `is_loopback`, `is_link_local`,
+  `is_multicast`, `is_reserved`, `is_unspecified`).'
+- In `resolve_redirect_chain`, validate `start_url` immediately and validate `urljoin(target.url,
+  location)` before every redirect hop (`{301, 302, 303, 307, 308}`), enforcing `redirects
+  <= max_redirects`.

@@ -176,8 +176,8 @@ projects:
   - id: "proj-03-mini-sidekiq-ai-triage"
     order: 3
     title: "Mini-Sidekiq Distributed Job Engine + AI Triage"
-    milestoneLabel: "Gate #3 // After Module 12 (Graduation Capstone)"
-    requiredModulesCompleted: 12
+    milestoneLabel: "Gate #3 // After Module 13 (Graduation Capstone)"
+    requiredModulesCompleted: 13
     prerequisiteModuleIds:
       - "module-01"
       - "module-02"
@@ -191,6 +191,7 @@ projects:
       - "module-10"
       - "module-11"
       - "module-12"
+      - "module-13"
     techStack:
       - "Python 3.13"
       - "FastAPI"
@@ -266,6 +267,7 @@ projects:
       - "Circuit Breaker fast-fails do NOT consume job retry attempts before DLQ quarantine."
       - "Docker runtime runs as non-root user with multi-stage `uv sync --no-dev` and `SIGTERM` graceful stop (ECS Fargate / App Runner compatible)."
       - "Storage/queue ports isolate infrastructure so local Docker/MinIO/LocalStack swaps cleanly to Amazon RDS, SQS (+ SQS DLQ), S3, and Secrets Manager with least-privilege IAM."
+      - "AppSec controls enforced: SSRF-safe webhook target validation (`validate_outbound_url` blocking private/link-local/IPv4-mapped IPv6 targets), BOLA tenant isolation (`404` on cross-tenant access), and hardened HTTP security response headers (`nosniff`, `DENY`, `no-store`)."
       - "RAG triage assistant refuses prompt-injection attempts and cites only retrieved runbook chunks."
       - "CI workflow passes lint, unit, Testcontainers Postgres, and offline AI eval checks green."
     showcaseTips:

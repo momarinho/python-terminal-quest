@@ -1,0 +1,9 @@
+hints:
+- Split `auth.py`, `ssrf_guard.py`, and `vault.py` into pure security helpers so `app.py`
+  handles HTTP status mapping (`401`, `400`, `404`, `422`) and middleware cleanly.
+- On missing/unknown `X-API-Key`, ensure `authenticate_tenant` always calls `verify_api_secret`
+  against `dummy_hash`, and attach the 3 required security headers inside `@app.middleware('http')`
+  so errors receive them too.
+- Scope artifacts to `base_dir / tenant_id`, forbid unknown fields with `ConfigDict(extra='forbid')`,
+  map `BlockedTargetError`/`ValueError` from SSRF or vault checks to HTTP `400`, and
+  let missing files return HTTP `404`.

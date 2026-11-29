@@ -1,0 +1,8 @@
+hints:
+- Check lexical hazards (`\x00`, blank, absolute, extension) first, then inspect path
+  components under `base_dir` for symlinks and verify `resolved.is_relative_to(base_dir.resolve())`.
+- In `load_safe_yaml_config`, measure byte size on `raw_yaml.encode('utf-8')`, wrap
+  `yaml.safe_load`, verify `isinstance(obj, dict)`, and walk nested dicts/lists recursively
+  tracking depth (`1` for top-level containers).
+- In `build_export_command`, reject `pattern.strip().startswith('-')` with `ValueError`
+  and place `'--'` right before `[pattern, target_dir]`.

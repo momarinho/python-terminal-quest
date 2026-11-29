@@ -375,3 +375,35 @@ modules:
     reflectionPrompts:
       - "How does the lightweight `12-05` `CurriculumIndex` scoring (`coverage * 0.7 + tf_score * 0.3`) evolve into Okapi BM25 + dense RRF in `src/pyquest/rag/retriever.py`?"
       - "Why do you need BOTH pre-flight input guardrails AND post-generation code/citation checks (`enforce_output_spoiler_firewall`)?"
+
+  - moduleId: "module-13"
+    order: 13
+    phase: 5
+    title: "Module 13: Defensive AppSec & OWASP API Security"
+    subtitle: "scrypt & timing parity, BOLA/BOPLA isolation, SSRF IPv4-mapped IPv6 guards, path confinement & safe parsers"
+    shareMode: "linkedin"
+    linkedinAngle:
+      shareMode: "linkedin"
+      hook: "SSRF URL filters checking `ip.is_private` get bypassed cleanly by DNS returning IPv4-mapped IPv6 addresses like `::ffff:169.254.169.254` or open HTTP redirects. Unwrapping `.ipv4_mapped` and re-validating every redirect hop closes both bypasses."
+      pythonInsight: "Defensive Python APIs pair `hashlib.scrypt` + dummy-hash timing parity against user enumeration, `ConfigDict(extra='forbid')` + `404` anti-enumeration tenant scoping (OWASP API1/API3), injectable DNS resolvers testing `::ffff:127.0.0.1` + redirect chains (API7), symlink-aware `is_relative_to()` file confinement, and `yaml.safe_load` depth limits."
+      codeComparison: |
+        # Bypass trap: "::ffff:169.254.169.254".is_private is False unless unwrapped!
+        addr = ipaddress.ip_address(raw_ip)
+        effective = addr.ipv4_mapped or addr if isinstance(addr, ipaddress.IPv6Address) else addr
+        if effective.is_private or effective.is_loopback or effective.is_link_local:
+            raise BlockedTargetError(f"Forbidden resolved IP: {raw_ip}")
+    bossLinkedinAngle:
+      shareMode: "linkedin"
+      hook: "AppSec rules rot in PDFs unless enforced by automated negative tests. I built a hardened multi-tenant FastAPI Webhook & Artifact Vault verified by adversarial `TestClient` suites for OWASP API1, API3, API7, and traversal bypasses."
+      pythonInsight: "Testing `scrypt` unknown-key timing parity, Pydantic `extra='forbid'` `422` rejections, `404` cross-tenant isolation, `::ffff:169.254.169.254` SSRF blocks (`400`), symlink escape rejections, and mandatory `nosniff`/`DENY`/`no-store` headers on every response turns security invariants into CI gates."
+      codeComparison: |
+        @app.middleware("http")
+        async def security_headers(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+            response = await call_next(request)
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["X-Frame-Options"] = "DENY"
+            response.headers["Cache-Control"] = "no-store"
+            return response
+    reflectionPrompts:
+      - "Why does `ipaddress.IPv6Address('::ffff:169.254.169.254').is_private` miss cloud metadata SSRF unless you unwrap `.ipv4_mapped` first?"
+      - "Why do multi-tenant endpoints return `404 Not Found` instead of `403 Forbidden` on unauthorized resource IDs (OWASP API1 BOLA)?"

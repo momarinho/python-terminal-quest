@@ -23,8 +23,8 @@ HERO_TIERS: list[tuple[int, int, str, str]] = [
     (1, 0, "Apprentice", "Wood Sword & Morning Coffee"),
     (2, 3, "Explorer", "Hooded Cloak & Cyan Rune"),
     (3, 6, "Async Knight", "Visor Helm & Concurrency Sparks"),
-    (4, 9, "Backend Architect", "Gilded Mantle & Rune Tome"),
-    (5, 12, "AI Grandmaster", "Emerald-Gold Crown & Aura"),
+    (4, 10, "Backend Architect", "Gilded Mantle & Rune Tome"),
+    (5, 13, "AI & AppSec Grandmaster", "Emerald-Gold Crown & Aura"),
 ]
 
 

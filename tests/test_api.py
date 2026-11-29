@@ -22,19 +22,21 @@ def test_health_and_curriculum_endpoints(tmp_path: Path) -> None:
     health = client.get("/api/health")
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
-    assert health.json()["modules"] == 12
-    assert health.json()["lessons"] == 112
+    assert health.json()["modules"] == 13
+    assert health.json()["lessons"] == 120
 
     curr = client.get("/api/curriculum")
     assert curr.status_code == 200
     body = curr.json()
-    assert body["totalLessons"] == 112
+    assert body["totalLessons"] == 120
     assert body["completedLessons"] == 0
     assert body["hero"]["tier"] == 1
     assert body["hero"]["title"] == "Apprentice"
-    assert len(body["modules"]) == 12
+    assert len(body["modules"]) == 13
     assert body["modules"][0]["insight"]["shareMode"] == "field_notes"
     assert body["modules"][10]["insight"]["shareMode"] == "linkedin"
+    assert body["modules"][12]["id"] == "module-13"
+    assert body["modules"][12]["insight"]["shareMode"] == "linkedin"
 
 
 def test_lesson_run_draft_notes_flag_reset_and_oracle(tmp_path: Path) -> None:
@@ -108,7 +110,7 @@ def test_projects_endpoint(tmp_path: Path) -> None:
         "proj-02-inventory-audit-service",
         "proj-03-mini-sidekiq-ai-triage",
     ]
-    assert [p["requiredModulesCompleted"] for p in data["projects"]] == [5, 10, 12]
+    assert [p["requiredModulesCompleted"] for p in data["projects"]] == [5, 10, 13]
     assert all(not p["milestoneUnlocked"] for p in data["projects"])
 
 

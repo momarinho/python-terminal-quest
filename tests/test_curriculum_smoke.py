@@ -10,10 +10,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CURRICULUM_DIR = REPO_ROOT / "curriculum"
 
 
-def test_curriculum_loads_all_12_modules_112_lessons_and_3_gates() -> None:
+def test_curriculum_loads_all_13_modules_120_lessons_and_3_gates() -> None:
     loaded = CurriculumLoader(CURRICULUM_DIR).load()
-    assert len(loaded.modules) == 12
-    assert len(loaded.lessons) == 112
+    assert len(loaded.modules) == 13
+    assert len(loaded.lessons) == 120
 
     boss_lessons = [lesson for lesson in loaded.lessons if lesson.kind == "BOSS"]
     assert [b.id for b in boss_lessons] == [
@@ -29,6 +29,7 @@ def test_curriculum_loads_all_12_modules_112_lessons_and_3_gates() -> None:
         "10-06",
         "11-06",
         "12-05",
+        "13-05",
     ]
     assert all(b.xp == 250 for b in boss_lessons)
 
@@ -38,7 +39,7 @@ def test_curriculum_loads_all_12_modules_112_lessons_and_3_gates() -> None:
         "proj-02-inventory-audit-service",
         "proj-03-mini-sidekiq-ai-triage",
     ]
-    assert [p.required_modules_completed for p in loaded.projects] == [5, 10, 12]
+    assert [p.required_modules_completed for p in loaded.projects] == [5, 10, 13]
 
     # Pedagogical hygiene: all modules carry Dual-Angle LinkedIn Insights
     for mod in loaded.modules:
@@ -48,9 +49,9 @@ def test_curriculum_loads_all_12_modules_112_lessons_and_3_gates() -> None:
         assert mod.insight.boss_linkedin_angle is not None, f"{mod.id} missing bossLinkedinAngle"
         assert len(mod.insight.reflection_prompts) >= 1, f"{mod.id} missing reflectionPrompts"
 
-    # Hero tier thresholds align cleanly across 0 -> 12 modules
-    assert [threshold for _, threshold, _, _ in HERO_TIERS] == [0, 3, 6, 9, 12]
-    assert compute_hero_status(12, 72, 9000).title == "AI Grandmaster"
+    # Hero tier thresholds align cleanly across 0 -> 13 modules
+    assert [threshold for _, threshold, _, _ in HERO_TIERS] == [0, 3, 6, 10, 13]
+    assert compute_hero_status(13, 80, 9000).title == "AI & AppSec Grandmaster"
 
     # Pedagogical hygiene: concept depth, hints, and valid file sets
     for lesson in loaded.lessons:

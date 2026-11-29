@@ -7,9 +7,9 @@
 ![Agentic Hybrid RAG](https://img.shields.io/badge/RAG-Okapi%20BM25%20%2B%20RRF-7C3AED)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F5B942.svg)](LICENSE)
 
-A calm Obsidian 16-bit RPG learning workspace for mastering modern **Python 3.13**, **Data Structures**, **OOP**, **Django/DRF**, **Architecture & Typing**, **Asyncio**, **Raw SQL**, **SQLAlchemy 2.0 & Alembic**, **FastAPI**, **Redis Caching/Rate Limiting**, **Distributed Resilience**, and **AI & Production Agentic RAG**.
+A calm Obsidian 16-bit RPG learning workspace for mastering modern **Python 3.13**, **Data Structures**, **OOP**, **Django/DRF**, **Architecture & Typing**, **Asyncio**, **Raw SQL**, **SQLAlchemy 2.0 & Alembic**, **FastAPI**, **Redis Caching/Rate Limiting**, **Distributed Resilience**, **AI & Production Agentic RAG**, and **Defensive AppSec & OWASP API Security**.
 
-**Complete Curriculum:** 12 modules • 112 interactive lessons (37 Beginner Warm-Up Reveals + 63 Core Stages + 12 Boss Fights, balanced from zero-jargon Day-1 basics to 2026 Dev Pleno patterns) • 3 Portfolio Guild PRDs (`CLI Financial Ledger Reconciler`, `High-Concurrency Inventory & Audit Service`, `Mini-Sidekiq Distributed Job Engine + AI Triage & AWS Mapping`).
+**Complete Curriculum:** 13 modules • 120 interactive lessons (40 Beginner Warm-Up Reveals + 67 Core Stages + 13 Boss Fights, balanced from zero-jargon Day-1 basics to 2026 Dev Pleno + AppSec standards) • 3 Portfolio Guild PRDs (`CLI Financial Ledger Reconciler`, `High-Concurrency Inventory & Audit Service`, `Mini-Sidekiq Distributed Job Engine + AI Triage & AWS Mapping`).
 
 ---
 
@@ -22,7 +22,7 @@ flowchart LR
     API --> Store["ProgressStore (SQLite WAL)"]
     API --> Grader["PytestGrader (AST Pre-Check + Isolated Subprocess + JUnit XML)"]
     API --> Oracle["AgenticRagOracle (BM25 + Vector RRF + AST Inspector + Guardrails)"]
-    Loader --> Disk["curriculum/module-* (112 Stages + 3 Guild PRDs)"]
+    Loader --> Disk["curriculum/module-* (120 Stages + 3 Guild PRDs)"]
 ```
 
 ### Engineering Highlights & Measured RAG Benchmark
@@ -45,7 +45,7 @@ flowchart LR
 ## Project Roadmap & Feature Checklist
 
 ### Completed
-- [x] **12-Module, 112-Lesson Curriculum (`01-00a` .. `12-05`):** Starts every module with a 3–4 stage Beginner Warm-Up Reveal pack (`XX-00a..`) before ramping through core engineering challenges, FastAPI, Asyncio, SQLAlchemy 2.0/Alembic, Distributed Resilience, and Production RAG.
+- [x] **13-Module, 120-Lesson Curriculum (`01-00a` .. `13-05`):** Starts every module with a 3–4 stage Beginner Warm-Up Reveal pack (`XX-00a..`) before ramping through core engineering challenges, FastAPI, Asyncio, SQLAlchemy 2.0/Alembic, Distributed Resilience, Production RAG, and Defensive AppSec (OWASP API1/API3/API7).
 - [x] **3 Portfolio Guild Projects:** End-to-end PRDs, sprint checklists, code review criteria, and AWS mapping.
 - [x] **Sandboxed `pytest` Grader & AST Diagnostics:** Isolated subprocess runner with POSIX `rlimit`s, forbidden path checks, and Monaco error markers.
 - [x] **Obsidian Workspace UI:** Multi-file Monaco editor, Solution Diff viewer, Read-Only Test Inspector, Battle Log, Review Queue, Campfire LinkedIn cards, and `Ctrl+K` Quick-Jump Palette.
@@ -62,7 +62,7 @@ flowchart LR
 
 ---
 
-## Curriculum Map (12 Modules • 112 Stages)
+## Curriculum Map (13 Modules • 120 Stages)
 
 | Module | Topic Focus | Stages | Boss Fight |
 |---|---|---|---|
@@ -78,11 +78,12 @@ flowchart LR
 | **10** | FastAPI Production Systems (`Depends`, RFC 7807, PyJWT RBAC, `contextvars`, Redis) | 9 | Hardened Admin Gateway API |
 | **11** | Distributed Resilience (Idempotency SHA-256, Circuit Breaker, Outbox, DLQ, HMAC) | 9 | Resilient Event Relay Engine |
 | **12** | AI Engineering & Production RAG (PII scrubbing, Pydantic repair, hybrid citations, evals) | 8 | Socratic RAG Tutor Pipeline |
+| **13** | Defensive AppSec & OWASP API Security (`scrypt` timing safety, BOLA/BOPLA, SSRF IPv4-mapped IPv6, confinement, `yaml.safe_load`) | 8 | Hardened Webhook & Artifact Vault API |
 
 ### Portfolio Guild Gates (`curriculum/projects.yaml`)
 1. **Gate #1 (After Module 5):** *CLI Financial Ledger Reconciler* (`Decimal`, streaming CSV, atomic reports, CI)
 2. **Gate #2 (After Module 10):** *High-Concurrency Inventory & Audit Service* (PostgreSQL 16, SQLAlchemy 2.0 zero-N+1, optimistic locking, Alembic, FastAPI + RFC 7807)
-3. **Gate #3 (After Module 12):** *Mini-Sidekiq Distributed Job Engine + AI Triage* (Outbox, Circuit Breaker, DLQ, RAG triage + evals, AWS RDS/SQS/S3/ECS mapping)
+3. **Gate #3 (After Module 13):** *Mini-Sidekiq Distributed Job Engine + AI Triage & AppSec* (Outbox, Circuit Breaker, DLQ, RAG triage + evals, SSRF/BOLA hardening, AWS RDS/SQS/S3/ECS mapping)
 
 ---
 
