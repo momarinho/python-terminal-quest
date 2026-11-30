@@ -1,0 +1,5 @@
+2026-11-30T03:11:02Z WARN  pool-worker url=https://pay.internal/quote msg="connect took 0.12s (budget 0.03s) — reported ok=True body=''"
+2026-11-30T03:11:05Z ERROR pool-worker url=https://risk.internal/score err=ConnectionResetError pool_slots_available=1/2
+2026-11-30T03:11:08Z ERROR pool-worker url=https://risk.internal/score err=TimeoutError pool_slots_available=0/2
+2026-11-30T03:11:12Z FATAL api-gateway msg="All worker requests hanging indefinitely on pool semaphore" available_slots=0
+2026-11-30T03:11:15Z WARN  shutdown    msg="Caller cancelled slow fetch task, but client returned ok=True instead of cancelling"

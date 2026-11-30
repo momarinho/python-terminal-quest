@@ -1,0 +1,4 @@
+hints:
+  - "Read `incident.log` carefully: notice `pool_slots_available=0` after just two upstream errors, and cancellations turning into fake 200/empty responses."
+  - "Replace manual `acquire()/release()` with `async with self._semaphore:`, split `asyncio.wait_for` around `connect()` (`connect_timeout`) and `read()` (`read_timeout`), and always `await transport.close(conn)` in `finally:`."
+  - "Remove the `except BaseException:` blanket swallow in `fetch()`, use `raise PoolTimeoutError(...) from exc` on `TimeoutError`, and ensure `fetch_many` explicitly re-raises `asyncio.CancelledError` while recording `Exception` outcomes."

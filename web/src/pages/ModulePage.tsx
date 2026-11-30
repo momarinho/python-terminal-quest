@@ -33,11 +33,12 @@ import {
   splitModuleTitle,
   StatusBadge,
 } from './DashboardPage';
-import type {
-  CurriculumResponse,
-  LessonSummary,
-  LinkedinAngle,
-  ModuleInsight,
+import {
+  PRODUCTION_MODE_BADGES,
+  type CurriculumResponse,
+  type LessonSummary,
+  type LinkedinAngle,
+  type ModuleInsight,
 } from '../types/api';
 
 interface ModulePageProps {
@@ -410,9 +411,9 @@ export const ModulePage: React.FC<ModulePageProps> = ({
             return moduleGroup.lessons.map((lesson, idx) => {
               const isBoss = lesson.kind === 'BOSS';
               const isWarmup =
-                /-\d{2}[a-z]$/.test(lesson.id) ||
-                lesson.id.endsWith('-00') ||
+                /-00[a-z]?$/.test(lesson.id) ||
                 lesson.tags.includes('Warm-Up');
+              const modeBadge = PRODUCTION_MODE_BADGES[lesson.mode];
               const isDone = lesson.status === 'COMPLETED';
               const isWeb = lesson.runtime === 'WEB_INTEGRATION';
               const isBossLocked = bossGateEnabled && isBoss && !isDone && !allStandardDone;
@@ -492,6 +493,14 @@ export const ModulePage: React.FC<ModulePageProps> = ({
                       )}
 
                       <StatusBadge status={lesson.status} />
+
+                      {modeBadge && (
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold ${modeBadge.className}`}
+                        >
+                          {modeBadge.label}
+                        </span>
+                      )}
 
                       <span className="inline-flex items-center gap-1 text-slate-400">
                         {isWeb ? (

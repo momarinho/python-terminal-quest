@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import ast
+import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -140,6 +142,90 @@ def parse_junit_xml(junit_path: Path) -> list[TestCaseResult]:
     return results
 
 
+def _extract_module_order(module_id: str) -> int:
+    """Extract numeric module index (e.g. 'module-06' -> 6)."""
+    digits = "".join(ch for ch in module_id if ch.isdigit())
+    return int(digits) if digits else 0
+
+
+def run_ruff_diagnostics(
+    workdir: Path,
+    lesson: LessonSpec,
+    submitted_files: dict[str, str],
+) -> list[str]:
+    """Run non-blocking static ruff checks for Modules 6+ against learner Python files."""
+    if _extract_module_order(lesson.module_id) < 6:
+        return []
+
+    candidate_paths = sorted(
+        rel
+        for rel in (set(lesson.starter_files.keys()) | set(submitted_files.keys()))
+        if rel.endswith(".py") and (workdir / rel).is_file()
+    )
+    if not candidate_paths:
+        return []
+
+    ruff_exe = shutil.which("ruff")
+    base_cmd = [ruff_exe] if ruff_exe else [sys.executable, "-m", "ruff"]
+    cmd = [
+        *base_cmd,
+        "check",
+        "--no-cache",
+        "--select",
+        "E,F,B,UP",
+        "--ignore",
+        "E501",
+        "--output-format",
+        "json",
+        *candidate_paths,
+    ]
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=workdir,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+
+    # Return codes 0 (clean) and 1 (lint issues found) produce JSON diagnostics; others fail safely.
+    if proc.returncode not in (0, 1) or not proc.stdout.strip():
+        return []
+
+    try:
+        items = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return []
+
+    if not isinstance(items, list):
+        return []
+
+    diagnostics: list[str] = []
+    seen: set[str] = set()
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        raw_filename = str(item.get("filename") or "")
+        try:
+            rel_file = Path(raw_filename).resolve().relative_to(workdir.resolve()).as_posix()
+        except ValueError:
+            rel_file = Path(raw_filename).name or "solution.py"
+        loc = item.get("location") or {}
+        row = loc.get("row", 1)
+        col = loc.get("column", 1)
+        code = str(item.get("code") or "RUFF")
+        message = str(item.get("message") or "").strip()
+        formatted = f"{rel_file}:{row}:{col} [{code}] {message}"
+        if formatted not in seen:
+            seen.add(formatted)
+            diagnostics.append(formatted)
+        if len(diagnostics) >= 25:
+            break
+    return diagnostics
+
+
 class PytestGrader:
     """Isolated temporary-directory subprocess pytest grader."""
 
@@ -250,6 +336,7 @@ class PytestGrader:
                 )
 
             test_cases = parse_junit_xml(junit_path)
+            lint_diags = run_ruff_diagnostics(workdir, lesson, submitted_files)
             combined_output = "\n".join(p for p in (proc.stdout, proc.stderr) if p).strip()
 
             if proc.returncode == 0 and test_cases and all(tc.passed for tc in test_cases):
@@ -260,6 +347,7 @@ class PytestGrader:
                     stdout=proc.stdout.strip(),
                     stderr="",
                     test_cases=test_cases,
+                    lint_diagnostics=lint_diags,
                     summary=f"All {len(test_cases)}/{len(test_cases)} tests passed.",
                 )
 
@@ -277,6 +365,7 @@ class PytestGrader:
                     stderr=proc.stderr.strip(),
                     test_cases=test_cases,
                     diagnostics=extra_diags,
+                    lint_diagnostics=lint_diags,
                     summary=f"Syntax check failed at {first.file}:{first.line} — {first.message}",
                 )
 
@@ -294,6 +383,7 @@ class PytestGrader:
                     stdout=proc.stdout.strip(),
                     stderr=proc.stderr.strip(),
                     test_cases=test_cases,
+                    lint_diagnostics=lint_diags,
                     summary=(
                         f"{passed_count}/{len(test_cases)} passed · "
                         f"{len(failed)} failed ({first_reason[:110]})"
@@ -308,6 +398,7 @@ class PytestGrader:
                 exit_code=proc.returncode,
                 stdout=proc.stdout.strip(),
                 stderr=summary_msg,
+                lint_diagnostics=lint_diags,
                 summary=summary_msg.splitlines()[0][:140],
             )
 

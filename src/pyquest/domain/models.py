@@ -16,7 +16,17 @@ class CamelModel(BaseModel):
 
 
 LessonStatus = Literal["NOT_STARTED", "IN_PROGRESS", "COMPLETED"]
-LessonMode = Literal["PYTHON_CORE", "PYTEST_TDD", "BUG_FIX", "FASTAPI", "AI_SYSTEMS"]
+LessonMode = Literal[
+    "PYTHON_CORE",
+    "PYTEST_TDD",
+    "BUG_FIX",
+    "BUG_HUNT",
+    "LEGACY_REFACTOR",
+    "WRITE_THE_TEST",
+    "PERF_BUDGET",
+    "FASTAPI",
+    "AI_SYSTEMS",
+]
 LessonKind = Literal["STANDARD", "BOSS"]
 LessonRuntime = Literal["STANDARD", "WEB_INTEGRATION"]
 GradeStage = Literal["SYNTAX", "EXECUTION", "TEST", "PASSED"]
@@ -148,6 +158,7 @@ class GradeResult(CamelModel):
     stderr: str = ""
     test_cases: list[TestCaseResult] = Field(default_factory=list)
     diagnostics: list[Diagnostic] = Field(default_factory=list)
+    lint_diagnostics: list[str] = Field(default_factory=list)
     summary: str = ""
 
 

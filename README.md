@@ -9,7 +9,7 @@
 
 A calm Obsidian 16-bit RPG learning workspace for mastering modern **Python 3.13**, **Data Structures**, **OOP**, **Django/DRF**, **Architecture & Typing**, **Asyncio**, **Raw SQL**, **SQLAlchemy 2.0 & Alembic**, **FastAPI**, **Redis Caching/Rate Limiting**, **Distributed Resilience**, **AI & Production Agentic RAG**, and **Defensive AppSec & OWASP API Security**.
 
-**Complete Curriculum:** 13 modules • 120 interactive lessons (40 Beginner Warm-Up Reveals + 67 Core Stages + 13 Boss Fights, balanced from zero-jargon Day-1 basics to 2026 Dev Pleno + AppSec standards) • 3 Portfolio Guild PRDs (`CLI Financial Ledger Reconciler`, `High-Concurrency Inventory & Audit Service`, `Mini-Sidekiq Distributed Job Engine + AI Triage & AWS Mapping`).
+**Complete Curriculum:** 13 modules • 126 interactive lessons (40 Beginner Warm-Up Reveals + 73 Core & Production Stages + 13 Boss Fights, balanced from zero-jargon Day-1 basics to 2026 Dev Pleno + AppSec standards) • 3 Portfolio Guild PRDs (`CLI Financial Ledger Reconciler`, `High-Concurrency Inventory & Audit Service`, `Mini-Sidekiq Distributed Job Engine + AI Triage & AWS Mapping`).
 
 ---
 
@@ -20,9 +20,9 @@ flowchart LR
     UI["React + TypeScript + Monaco UI"] -->|REST JSON /api/*| API["FastAPI App (src/pyquest/api/app.py)"]
     API --> Loader["CurriculumLoader (YAML + Markdown)"]
     API --> Store["ProgressStore (SQLite WAL)"]
-    API --> Grader["PytestGrader (AST Pre-Check + Isolated Subprocess + JUnit XML)"]
+    API --> Grader["PytestGrader (AST Pre-Check + Isolated Subprocess + JUnit XML + Ruff M6+)"]
     API --> Oracle["AgenticRagOracle (BM25 + Vector RRF + AST Inspector + Guardrails)"]
-    Loader --> Disk["curriculum/module-* (120 Stages + 3 Guild PRDs)"]
+    Loader --> Disk["curriculum/module-* (126 Stages + 3 Guild PRDs)"]
 ```
 
 ### Engineering Highlights & Measured RAG Benchmark
@@ -45,7 +45,7 @@ flowchart LR
 ## Project Roadmap & Feature Checklist
 
 ### Completed
-- [x] **13-Module, 120-Lesson Curriculum (`01-00a` .. `13-05`):** Starts every module with a 3–4 stage Beginner Warm-Up Reveal pack (`XX-00a..`) before ramping through core engineering challenges, FastAPI, Asyncio, SQLAlchemy 2.0/Alembic, Distributed Resilience, Production RAG, and Defensive AppSec (OWASP API1/API3/API7).
+- [x] **13-Module, 126-Lesson Curriculum (`01-00a` .. `13-05`):** Starts every module with a 3–4 stage Beginner Warm-Up Reveal pack (`XX-00a..`), ramps through core engineering challenges, and embeds 6 realistic production exercises (`BUG_HUNT`, `LEGACY_REFACTOR`, `WRITE_THE_TEST`, `PERF_BUDGET`) across Modules 6–13 (`ruff` static diagnostics included).
 - [x] **3 Portfolio Guild Projects:** End-to-end PRDs, sprint checklists, code review criteria, and AWS mapping.
 - [x] **Sandboxed `pytest` Grader & AST Diagnostics:** Isolated subprocess runner with POSIX `rlimit`s, forbidden path checks, and Monaco error markers.
 - [x] **Obsidian Workspace UI:** Multi-file Monaco editor, Solution Diff viewer, Read-Only Test Inspector, Battle Log, Review Queue, Campfire LinkedIn cards, and `Ctrl+K` Quick-Jump Palette.
@@ -62,7 +62,7 @@ flowchart LR
 
 ---
 
-## Curriculum Map (13 Modules • 120 Stages)
+## Curriculum Map (13 Modules • 126 Stages)
 
 | Module | Topic Focus | Stages | Boss Fight |
 |---|---|---|---|
@@ -71,14 +71,14 @@ flowchart LR
 | **03** | Object-Oriented Programming (`@dataclass`, `@property`, `Protocol`, dunders) | 9 | Extensible Order Book Domain |
 | **04** | Advanced Python (Decorators, `yield`/`batched`, context managers, atomic writes) | 10 | Streaming PII Log Redactor |
 | **05** | Ecosystem & Web Base (NumPy, Pandas, Matplotlib, Flask, Requests, BS4, Django/DRF) | 11 | Automated Web Report Collector |
-| **06** | Architecture, Typing & `pytest` (`src/` layout, PEP 695/Pydantic v2, test doubles) | 8 | Multi-Module Billing Core |
-| **07** | Concurrency & `asyncio` (GIL/profiling, pools, `TaskGroup`, `httpx` backpressure) | 8 | Resilient Async Health Aggregator |
+| **06** | Architecture, Typing & `pytest` (`src/` layout, PEP 695/Pydantic v2, test doubles, legacy refactor) | 9 | Multi-Module Billing Core |
+| **07** | Concurrency & `asyncio` (GIL/profiling, pools, `TaskGroup`, `httpx` backpressure, pool bug hunt) | 9 | Resilient Async Health Aggregator |
 | **08** | Raw SQL Engineering (CTEs, `EXPLAIN QUERY PLAN`, keyset cursors, ACID/locks) | 8 | Inventory Reservation Engine |
-| **09** | SQLAlchemy 2.0 & Alembic (Unit of Work/DTOs, `selectinload` zero-N+1, migrations) | 8 | Zero-N+1 Order Repository |
-| **10** | FastAPI Production Systems (`Depends`, RFC 7807, PyJWT RBAC, `contextvars`, Redis) | 9 | Hardened Admin Gateway API |
-| **11** | Distributed Resilience (Idempotency SHA-256, Circuit Breaker, Outbox, DLQ, HMAC) | 9 | Resilient Event Relay Engine |
+| **09** | SQLAlchemy 2.0 & Alembic (Unit of Work/DTOs, `selectinload` zero-N+1, zero-downtime backfill) | 9 | Zero-N+1 Order Repository |
+| **10** | FastAPI Production Systems (`Depends`, RFC 7807, PyJWT RBAC, `contextvars`, Redis, regression tests) | 10 | Hardened Admin Gateway API |
+| **11** | Distributed Resilience (Idempotency SHA-256, Circuit Breaker, Outbox, DLQ, HMAC, `SIGTERM` drain) | 10 | Resilient Event Relay Engine |
 | **12** | AI Engineering & Production RAG (PII scrubbing, Pydantic repair, hybrid citations, evals) | 8 | Socratic RAG Tutor Pipeline |
-| **13** | Defensive AppSec & OWASP API Security (`scrypt` timing safety, BOLA/BOPLA, SSRF IPv4-mapped IPv6, confinement, `yaml.safe_load`) | 8 | Hardened Webhook & Artifact Vault API |
+| **13** | Defensive AppSec & OWASP API Security (`scrypt` timing safety, BOLA/BOPLA, SSRF IPv4-mapped IPv6, PR review) | 9 | Hardened Webhook & Artifact Vault API |
 
 ### Portfolio Guild Gates (`curriculum/projects.yaml`)
 1. **Gate #1 (After Module 5):** *CLI Financial Ledger Reconciler* (`Decimal`, streaming CSV, atomic reports, CI)

@@ -42,18 +42,26 @@ import {
   PixelTerminalIcon,
   PixelTrophyIcon,
 } from '../components/PixelIcons';
-import type {
-  Diagnostic,
-  GradeResult,
-  HeroStatus,
-  LessonDetail,
-  OracleCitation,
+import {
+  PRODUCTION_MODE_BADGES,
+  type Diagnostic,
+  type GradeResult,
+  type HeroStatus,
+  type LessonDetail,
+  type OracleCitation,
 } from '../types/api';
 
 type CodeEditorInstance = Parameters<OnMount>[0];
 type MonacoInstance = Parameters<OnMount>[1];
 
 const MONACO_THEME_NAME = 'pyquest-obsidian';
+
+function getEditorLanguage(filePath: string): string {
+  const lower = filePath.toLowerCase();
+  if (lower.endsWith('.md')) return 'markdown';
+  if (lower.endsWith('.py')) return 'python';
+  return 'plaintext';
+}
 
 let monacoThemeDefined = false;
 
@@ -1228,9 +1236,18 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
                       )}
                       <span>{isWebLesson ? 'Web & AI' : 'Python 3.13'}</span>
                     </span>
-                    <span className="px-2 py-0.5 rounded-md text-[11px] bg-white/[0.05] text-slate-300">
-                      {lesson.mode}
-                    </span>
+                    {(() => {
+                      const badge = PRODUCTION_MODE_BADGES[lesson.mode];
+                      return (
+                        <span
+                          className={`px-2 py-0.5 rounded-md text-[11px] font-medium ${
+                            badge?.className ?? 'bg-white/[0.05] text-slate-300'
+                          }`}
+                        >
+                          {badge?.label ?? lesson.mode}
+                        </span>
+                      );
+                    })()}
                     {lesson.tags.map((tag) => (
                       <span
                         key={tag}
@@ -1714,7 +1731,7 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
             {editorMode === 'CODE' && (
               <Editor
                 height="100%"
-                language="python"
+                language={getEditorLanguage(activeFile)}
                 theme={MONACO_THEME_NAME}
                 beforeMount={definePyQuestTheme}
                 path={`inmemory://workspace/${lesson.id}/${activeFile}`}
@@ -1739,7 +1756,7 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
             {editorMode === 'SOLUTION_DIFF' && solutionFiles && (
               <DiffEditor
                 height="100%"
-                language="python"
+                language={getEditorLanguage(activeFile)}
                 theme={MONACO_THEME_NAME}
                 beforeMount={definePyQuestTheme}
                 original={files[activeFile] ?? ''}
@@ -1763,7 +1780,7 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
             {editorMode === 'SOLUTION_ONLY' && solutionFiles && (
               <Editor
                 height="100%"
-                language="python"
+                language={getEditorLanguage(activeFile)}
                 theme={MONACO_THEME_NAME}
                 beforeMount={definePyQuestTheme}
                 path={`inmemory://solution-only/${lesson.id}/${activeFile}`}
@@ -1995,6 +2012,22 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
                           )}
                         </div>
                       ))}
+                    </div>
+                  )}
+
+                  {gradeResult.lintDiagnostics && gradeResult.lintDiagnostics.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="text-xs font-sans font-semibold text-[#F5B942]">
+                        Static Check (ruff) — {gradeResult.lintDiagnostics.length} advisory note
+                        {gradeResult.lintDiagnostics.length === 1 ? '' : 's'}
+                      </div>
+                      <div className="p-3 rounded-lg bg-[#1F1A10] border border-[#F5B942]/35 space-y-1 text-[12px] text-[#FDE68A]">
+                        {gradeResult.lintDiagnostics.map((lintLine, idx) => (
+                          <div key={idx} className="whitespace-pre-wrap break-words">
+                            {lintLine}
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
 

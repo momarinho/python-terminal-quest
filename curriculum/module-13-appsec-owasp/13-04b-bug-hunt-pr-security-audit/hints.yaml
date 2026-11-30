@@ -1,0 +1,4 @@
+hints:
+  - "Check `pr_notes.md`: functional tests only exercised happy-path tenant-A calls on single-hop URLs and relative filenames."
+  - "In `app.py`, guard `/reports/{report_id}/export` with the exact same `404` tenant check as `/reports/{report_id}`. In `guards.py`, resolve BOTH `base_dir` and `target` with `.resolve()` + `is_relative_to(base_root)`."
+  - "In `validate_outbound_url`, unwrap IPv4-mapped IPv6 (`effective = addr.ipv4_mapped or addr if isinstance(addr, ipaddress.IPv6Address) else addr`), and in `fetch_with_redirects`, call `validate_outbound_url(current_url, resolver)` on every hop including each `Location` target."

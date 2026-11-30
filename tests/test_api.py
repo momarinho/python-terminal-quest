@@ -23,12 +23,12 @@ def test_health_and_curriculum_endpoints(tmp_path: Path) -> None:
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
     assert health.json()["modules"] == 13
-    assert health.json()["lessons"] == 120
+    assert health.json()["lessons"] == 126
 
     curr = client.get("/api/curriculum")
     assert curr.status_code == 200
     body = curr.json()
-    assert body["totalLessons"] == 120
+    assert body["totalLessons"] == 126
     assert body["completedLessons"] == 0
     assert body["hero"]["tier"] == 1
     assert body["hero"]["title"] == "Apprentice"
@@ -176,3 +176,36 @@ def test_demo_mode_blocks_arbitrary_code_execution_and_import(tmp_path: Path) ->
 
     import_resp = client.post("/api/progress/import", json={"version": "1.0"})
     assert import_resp.status_code == 403
+
+
+def test_ruff_diagnostics_and_incident_log_workspace_in_api(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+
+    bug_hunt = client.get("/api/lessons/07-04b")
+    assert bug_hunt.status_code == 200
+    detail = bug_hunt.json()
+    assert detail["mode"] == "BUG_HUNT"
+    assert detail["prevLessonId"] == "07-04"
+    assert detail["nextLessonId"] == "07-05"
+    assert "incident.log" in detail["files"]
+    assert "client.py" in detail["files"]
+
+    sol_files = client.get("/api/lessons/06-00a/solution").json()["files"]
+    sol_with_unused = {
+        fname: ("import os\n" + content if fname.endswith(".py") else content)
+        for fname, content in sol_files.items()
+    }
+    m6_run = client.post("/api/lessons/06-00a/run", json={"files": sol_with_unused})
+    assert m6_run.status_code == 200
+    m6_result = m6_run.json()["result"]
+    assert m6_result["passed"] is True
+    assert any("F401" in msg for msg in m6_result["lintDiagnostics"])
+
+    m1_sol = client.get("/api/lessons/01-01/solution").json()["files"]
+    m1_with_unused = {
+        fname: ("import os\n" + content if fname.endswith(".py") else content)
+        for fname, content in m1_sol.items()
+    }
+    m1_run = client.post("/api/lessons/01-01/run", json={"files": m1_with_unused})
+    assert m1_run.status_code == 200
+    assert m1_run.json()["result"]["lintDiagnostics"] == []

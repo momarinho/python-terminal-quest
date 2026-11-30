@@ -66,3 +66,26 @@ def test_grader_rejects_forbidden_submission_paths() -> None:
         assert res.passed is False
         assert res.stage == "SYNTAX"
         assert "Forbidden file path" in res.summary
+
+
+def test_ruff_diagnostics_run_only_for_module_6_and_above() -> None:
+    loaded = CurriculumLoader(CURRICULUM_DIR).load()
+    grader = PytestGrader()
+
+    m6_lesson = loaded.lessons_by_id["06-00a"]
+    m6_dirty = {
+        k: ("import sys\n" + v if k.endswith(".py") else v)
+        for k, v in m6_lesson.solution_files.items()
+    }
+    m6_res = grader.grade(m6_lesson, m6_dirty)
+    assert m6_res.passed is True
+    assert any("[F401]" in item for item in m6_res.lint_diagnostics)
+
+    m1_lesson = loaded.lessons_by_id["01-01"]
+    m1_dirty = {
+        k: ("import sys\n" + v if k.endswith(".py") else v)
+        for k, v in m1_lesson.solution_files.items()
+    }
+    m1_res = grader.grade(m1_lesson, m1_dirty)
+    assert m1_res.passed is True
+    assert m1_res.lint_diagnostics == []

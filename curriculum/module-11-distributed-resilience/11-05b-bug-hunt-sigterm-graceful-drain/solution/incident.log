@@ -1,0 +1,4 @@
+2026-11-30T08:42:10Z INFO  ecs-task    msg="Received SIGTERM during rolling deploy revision 42"
+2026-11-30T08:42:10Z WARN  worker      job_id=job-2 status=PROCESSING msg="Worker aborted without waiting drain_timeout_sec=0.15s or requeuing job-2"
+2026-11-30T08:42:11Z ERROR watchdog    msg="Orphaned job_id=job-2 stuck in PROCESSING forever; downstream duplicate risk!"
+2026-11-30T08:42:11Z ERROR resource    msg="DB/HTTP ResourceHandle close_calls=0 on exit (connection leak)"

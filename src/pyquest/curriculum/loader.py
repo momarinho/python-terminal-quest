@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -88,6 +89,14 @@ class LoadedCurriculum:
     lessons_by_id: dict[str, LessonSpec]
     insights_by_module: dict[str, ModuleInsight]
     projects: list[ProjectTemplate]
+
+
+def _lesson_sort_key(lesson: LessonSpec) -> tuple[int, int, str, str]:
+    """Order lessons deterministically (e.g. 06-04 < 06-04b < 06-05) within each module."""
+    match = re.match(r"^(\d+)-(\d+)([a-z]*)$", lesson.id.strip().lower())
+    if match:
+        return (int(match.group(1)), int(match.group(2)), match.group(3), lesson.id)
+    return (9999, 9999, lesson.id, lesson.id)
 
 
 class CurriculumLoader:
@@ -208,11 +217,14 @@ class CurriculumLoader:
         )
         for mod_dir in module_dirs:
             lesson_dirs = sorted(p for p in mod_dir.iterdir() if p.is_dir())
+            mod_lessons: list[LessonSpec] = []
             for lesson_dir in lesson_dirs:
                 yaml_path = lesson_dir / "lesson.yaml"
                 if not yaml_path.exists():
                     continue
-                lessons.append(self._load_single_lesson(lesson_dir, yaml_path))
+                mod_lessons.append(self._load_single_lesson(lesson_dir, yaml_path))
+            mod_lessons.sort(key=_lesson_sort_key)
+            lessons.extend(mod_lessons)
         return lessons
 
     def _load_single_lesson(self, lesson_dir: Path, yaml_path: Path) -> LessonSpec:

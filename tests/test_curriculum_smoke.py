@@ -10,10 +10,22 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CURRICULUM_DIR = REPO_ROOT / "curriculum"
 
 
-def test_curriculum_loads_all_13_modules_120_lessons_and_3_gates() -> None:
+def test_curriculum_loads_all_13_modules_126_lessons_and_3_gates() -> None:
     loaded = CurriculumLoader(CURRICULUM_DIR).load()
     assert len(loaded.modules) == 13
-    assert len(loaded.lessons) == 120
+    assert len(loaded.lessons) == 126
+
+    # Verify non-breaking XX-0Xb production stages sit directly before each Boss Fight
+    ids = [lesson.id for lesson in loaded.lessons]
+    for stage_id, boss_id in (
+        ("06-04b", "06-05"),
+        ("07-04b", "07-05"),
+        ("09-04b", "09-05"),
+        ("10-05b", "10-06"),
+        ("11-05b", "11-06"),
+        ("13-04b", "13-05"),
+    ):
+        assert ids.index(stage_id) + 1 == ids.index(boss_id)
 
     boss_lessons = [lesson for lesson in loaded.lessons if lesson.kind == "BOSS"]
     assert [b.id for b in boss_lessons] == [
@@ -84,3 +96,6 @@ def test_starter_fails_and_solution_passes(lesson_id: str) -> None:
     )
     assert solution_res.stage == "PASSED"
     assert len(solution_res.test_cases) >= 2
+    assert solution_res.lint_diagnostics == [], (
+        f"{lesson_id} solution has ruff diagnostics: {solution_res.lint_diagnostics}"
+    )

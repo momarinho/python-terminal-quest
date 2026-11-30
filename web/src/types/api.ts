@@ -1,7 +1,37 @@
 export type LessonStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
-export type LessonMode = 'PYTHON_CORE' | 'PYTEST_TDD' | 'BUG_FIX' | 'FASTAPI' | 'AI_SYSTEMS';
+export type LessonMode =
+  | 'PYTHON_CORE'
+  | 'PYTEST_TDD'
+  | 'BUG_FIX'
+  | 'BUG_HUNT'
+  | 'LEGACY_REFACTOR'
+  | 'WRITE_THE_TEST'
+  | 'PERF_BUDGET'
+  | 'FASTAPI'
+  | 'AI_SYSTEMS';
 export type LessonKind = 'STANDARD' | 'BOSS';
 export type LessonRuntime = 'STANDARD' | 'WEB_INTEGRATION';
+
+export const PRODUCTION_MODE_BADGES: Partial<
+  Record<LessonMode, { label: string; className: string }>
+> = {
+  BUG_HUNT: {
+    label: 'Bug Hunt',
+    className: 'bg-[#F45D78]/15 text-[#FDA4AF] border border-[#F45D78]/30',
+  },
+  LEGACY_REFACTOR: {
+    label: 'Legacy Refactor',
+    className: 'bg-[#F5B942]/15 text-[#F5B942] border border-[#F5B942]/30',
+  },
+  WRITE_THE_TEST: {
+    label: 'Write the Test',
+    className: 'bg-[#A78BFA]/15 text-[#DDD6FE] border border-[#A78BFA]/30',
+  },
+  PERF_BUDGET: {
+    label: 'Perf Budget',
+    className: 'bg-[#38BDF8]/15 text-[#BAE6FD] border border-[#38BDF8]/30',
+  },
+};
 
 export type ShareMode = 'linkedin' | 'field_notes';
 
@@ -145,6 +175,7 @@ export interface GradeResult {
   stderr: string;
   testCases: TestCaseResult[];
   diagnostics: Diagnostic[];
+  lintDiagnostics?: string[];
   summary: string;
 }
 
