@@ -83,7 +83,7 @@ def test_oracle_eval_benchmark_and_api_endpoint(tmp_path: Path) -> None:
     eval_resp = client.get("/api/oracle/eval")
     assert eval_resp.status_code == 200
     report = eval_resp.json()
-    assert report["totalQueries"] == 19
+    assert report["totalQueries"] == 22
     assert report["recallAtK"] >= 0.85
     assert report["mrrAtK"] >= 0.75
     assert report["zeroLeakVerified"] is True
@@ -129,6 +129,11 @@ def test_capstone_grounded_retrieval_returns_lesson_citations() -> None:
     hits = store.hybrid_query(q, embedder.embed([q])[0], top_k=4, active_lesson_id="00-02")
     cited_ids = [h.chunk.metadata["lesson_id"] for h in hits]
     assert "03-03" in cited_ids or "03-07" in cited_ids
+
+    # Cross-lesson retrieval in Track 3: pre-retrieval ACL & HITL checkpointing
+    q_acl = "Why must multi-tenant RAG enforce ACL filtering before retrieval?"
+    hits_acl = store.hybrid_query(q_acl, embedder.embed([q_acl])[0], top_k=4, active_lesson_id="01-01")
+    assert any(h.chunk.metadata["lesson_id"] in {"08-01", "08-03", "08-06"} for h in hits_acl)
 
     # BM25 + RRF retrieves Decimal precision lessons cleanly
     oracle = build_rag_oracle(curriculum.lessons, Settings(curriculum_dir=CURRICULUM_DIR))

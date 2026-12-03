@@ -213,10 +213,10 @@ export const HERO_TIER_CATALOG: HeroTierMeta[] = [
   },
   {
     tier: 5,
-    requiredModules: 7,
-    title: 'AI & AppSec Grandmaster',
+    requiredModules: 10,
+    title: 'AI & Agentic Grandmaster',
     gearLabel: 'Emerald-Gold Crown & Aura',
-    lore: 'Master of grounded hybrid RAG, production LLM evals, and OWASP API security defense.',
+    lore: 'Master of LLM structured gateways, multi-tenant RAG, hardened MCP security, and governed agentic evals.',
   },
 ];
 
@@ -1716,8 +1716,8 @@ export const HeroArmoryModal: React.FC<HeroArmoryModalProps> = ({
                 Hero Companion Evolution &amp; Armory
               </h2>
               <p className="text-xs text-slate-400">
-                Clear all stages in a realm to unlock higher tiers ({hero.completedModules}/12
-                modules cleared).
+                Clear all stages in a realm to unlock higher tiers ({hero.completedModules}/10
+                core modules cleared).
               </p>
             </div>
           </div>

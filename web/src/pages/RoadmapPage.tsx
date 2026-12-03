@@ -36,9 +36,9 @@ interface PhaseSpec {
 }
 
 const GATE_AFTER_MODULE_ID: Record<string, string> = {
-  'module-02': 'proj-01-cli-ledger-reconciler',
-  'module-04': 'proj-02-inventory-audit-service',
-  'module-07': 'proj-03-mini-sidekiq-ai-triage',
+  'module-04': 'proj-01-production-data-streaming-api',
+  'module-06': 'proj-02-hardened-event-gateway',
+  'module-10': 'proj-03-governed-agentic-ai-platform',
 };
 
 const PHASES: PhaseSpec[] = [
@@ -57,8 +57,8 @@ const PHASES: PhaseSpec[] = [
   {
     number: 3,
     title: 'Track 3: AI Systems, MCP & Agentic Backend',
-    subtitle: 'Module 7 · LLM Budgets, Pydantic Repair, Hybrid RAG Guardrails & Evals',
-    moduleRange: [7, 20],
+    subtitle: 'Modules 7–10 · LLM Structured I/O, Multi-Tenant RAG, MCP Security, Agent Orchestration & CI Evals',
+    moduleRange: [7, 10],
   },
 ];
 

@@ -28,7 +28,7 @@ summary:
 
 waves:
   wave-3:
-    status: "pending"
+    status: "completed"
     goal: "Track 2 consolidation & upgrades (M3..M6 to 7 stages each) + Portfolio Gates #1 and #2"
     sharedFilesBeforeWorkers:
       - "curriculum/modules-meta.yaml (update M3-M6 metadata if needed without breaking existing loader)"
@@ -103,7 +103,7 @@ waves:
       - "tests/test_curriculum_smoke.py, src/pyquest/rag/evaluator.py, tests/test_oracle_rag.py (update M3-M6 IDs so full pytest passes)"
 
   wave-4:
-    status: "pending"
+    status: "completed"
     goal: "Track 3 Protagonist (M7..M10, 7 stages each) + Portfolio Gate #3"
     parallelModules:
       - moduleId: "module-07"
@@ -168,7 +168,7 @@ waves:
           - { id: "10-07", mode: "BOSS", kind: "BOSS", xp: 250, scope: "Capstone: Governed Multi-Agent & MCP Triage Orchestrator unindo RAG multi-tenant, MCP endurecido, Supervisor -> Workers, HITL com checkpoint e evals." }
 
   wave-5:
-    status: "pending"
+    status: "completed"
     goal: "Global sync, UI alignment (11 modules / 77 stages / Gates [4, 6, 10]), RAG evals, frontend build & full verification"
     targets:
       - "curriculum/modules-meta.yaml (all 11 modules module-00..module-10 with complete linkedinAngle, bossLinkedinAngle, reflectionPrompts)"

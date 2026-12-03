@@ -56,9 +56,9 @@ def test_curriculum_loads_all_11_modules_77_stages_and_3_gates() -> None:
     assert [p.id for p in loaded.projects] == [
         "proj-01-production-data-streaming-api",
         "proj-02-hardened-event-gateway",
-        "proj-03-mini-sidekiq-ai-triage",
+        "proj-03-governed-agentic-ai-platform",
     ]
-    assert [p.required_modules_completed for p in loaded.projects] == [4, 6, 7]
+    assert [p.required_modules_completed for p in loaded.projects] == [4, 6, 10]
 
     for mod in loaded.modules:
         assert mod.insight is not None, f"{mod.id} missing insight metadata"
@@ -67,8 +67,9 @@ def test_curriculum_loads_all_11_modules_77_stages_and_3_gates() -> None:
         assert mod.insight.boss_linkedin_angle is not None, f"{mod.id} missing bossLinkedinAngle"
         assert len(mod.insight.reflection_prompts) >= 1, f"{mod.id} missing reflectionPrompts"
 
-    assert [threshold for _, threshold, _, _ in HERO_TIERS] == [0, 2, 4, 6, 7]
-    assert compute_hero_status(7, 50, 9000).title == "AI & AppSec Grandmaster"
+    assert [threshold for _, threshold, _, _ in HERO_TIERS] == [0, 2, 4, 6, 10]
+    assert compute_hero_status(7, 50, 6000).title == "Backend Architect"
+    assert compute_hero_status(10, 70, 9000).title == "AI & Agentic Grandmaster"
 
     for lesson in loaded.lessons:
         assert len(lesson.concept_markdown.strip()) >= 400, (

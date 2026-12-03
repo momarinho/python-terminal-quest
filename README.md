@@ -7,9 +7,9 @@
 ![Agentic Hybrid RAG](https://img.shields.io/badge/RAG-Okapi%20BM25%20%2B%20RRF-7C3AED)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F5B942.svg)](LICENSE)
 
-A calm Obsidian 16-bit RPG learning workspace for mastering modern **Python 3.13**, **Data Structures**, **OOP**, **Django/DRF**, **Architecture & Typing**, **Asyncio**, **Raw SQL**, **SQLAlchemy 2.0 & Alembic**, **FastAPI**, **Redis Caching/Rate Limiting**, **Distributed Resilience**, **AI & Production Agentic RAG**, and **Defensive AppSec & OWASP API Security**.
+A calm Obsidian 16-bit RPG learning workspace for mastering modern **Python 3.13**, **Architecture & Typing**, **Asyncio & Runtime Discipline**, **PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops**, **Production FastAPI & SSE Streaming**, **Distributed Resilience**, **Defensive AppSec & OWASP API Security**, **LLM Structured I/O**, **Multi-Tenant RAG**, **MCP (Model Context Protocol) Tool Security**, and **Agent Orchestration, HITL & CI Evals**.
 
-**Complete Curriculum (v2):** 8 modules (`module-00` Optional Python 3.13 Fast-Track + `module-01..module-07` Tracks 1–3) • 75 interactive stages (`BRIEFING`, `PYTEST_TDD`, `BUG_HUNT`, `LEGACY_REFACTOR`, `WRITE_THE_TEST`, `PERF_BUDGET`, `PR_REVIEW`, `TRADE_OFF_QUIZ`, and Boss Fights) • 3 Portfolio Guild PRDs (`CLI Financial Ledger Reconciler`, `High-Concurrency Inventory & Audit Service`, `Mini-Sidekiq Distributed Job Engine + AI Triage & AWS Mapping`).
+**Complete Curriculum (v2):** 11 modules (`module-00` Optional Python 3.13 Fast-Track + `module-01..module-10` across Tracks 1–3) • 77 interactive stages (`BRIEFING`, `PYTEST_TDD`, `FASTAPI`, `AI_SYSTEMS`, `BUG_HUNT`, `PR_REVIEW`, `TRADE_OFF_QUIZ`, `PERF_BUDGET`, `WRITE_THE_TEST`, `LEGACY_REFACTOR`, and 11 Boss Fights) • 3 Portfolio Guild Gates (`Production Data & Streaming API`, `Hardened Multi-Tenant Event Gateway`, `Governed Agentic AI & MCP Platform`).
 
 ---
 
@@ -20,16 +20,17 @@ flowchart LR
     UI["React + TypeScript + Monaco UI"] -->|REST JSON /api/*| API["FastAPI App (src/pyquest/api/app.py)"]
     API --> Loader["CurriculumLoader (YAML + Markdown)"]
     API --> Store["ProgressStore (SQLite WAL)"]
-    API --> Grader["PytestGrader (AST Pre-Check + Isolated Subprocess + JUnit XML + Ruff M6+)"]
+    API --> Grader["PytestGrader (AST Pre-Check + Isolated Subprocess + JUnit XML + Ruff M1+)"]
     API --> Oracle["AgenticRagOracle (BM25 + Vector RRF + AST Inspector + Guardrails)"]
-    Loader --> Disk["curriculum/module-* (75 Stages + 3 Guild PRDs)"]
+    Loader --> Disk["curriculum/module-* (77 Stages + 3 Guild PRDs)"]
 ```
 
 ### Engineering Highlights & Measured RAG Benchmark
 - **Agentic Hybrid RAG Oracle (`src/pyquest/rag/`):** Okapi BM25 + Blake2b dense vectors fused with **Reciprocal Rank Fusion (RRF)**, adaptive query rewriting, zero-spoiler Python `ast` code gap inspection, Second-Brain retrieval across your saved Field Notes, multi-turn token-budgeted history, PII/injection & post-generation spoiler firewalls, transparent reasoning trace, and live `ollama` / `gemini` / `openai_compat` LLM adapters with zero-key `offline-rag` fallback.
-- **Isolated `pytest` Grader (`src/pyquest/runner/grader.py`):** Pre-validates Python syntax via `ast.parse` for clickable line/column diagnostics in Monaco, blocks forbidden `conftest.py` / `tests/` path overrides, isolates environment variables, enforces POSIX CPU/file-size `rlimit`s + wall-clock timeouts, and parses JUnit XML + `stdout`/`stderr`.
-- **SQLite WAL State & Spaced Review (`src/pyquest/persistence/store.py`):** Persists multi-file code drafts, study notes, flagged stages, daily streaks, 5-tier Hero Companion progression, **Cold Clear vs. Assisted (`needsReview`)** status, Portfolio Guild checklists, and full JSON export/import backups (`GET /api/progress/export`, `POST /api/progress/import`, `POST /api/progress/reset`).
-- **Workspace Productivity (`web/src/`):** Split-pane Obsidian Monaco Editor with reference solution diffing, clickable syntax diagnostics, 1-click Battle Log AI diagnosis button, Quick-Action Oracle prompt chips, read-only **`Tests` (`pytest`)** inspector, global `Ctrl+K` command palette, 5-tier Hero Companion 2.0 + Armory + optional AFK mini-game, Boss Gate lock toggle, and Campfire LinkedIn reflection outlines.
+- **Isolated `pytest` Grader (`src/pyquest/runner/grader.py`):** Pre-validates Python syntax via `ast.parse` for clickable line/column diagnostics in Monaco, blocks forbidden `conftest.py` / `tests/` path overrides, isolates environment variables, enforces POSIX CPU/file-size `rlimit`s + wall-clock timeouts, parses JUnit XML + `stdout`/`stderr`, and runs `ruff` static diagnostics across `module-01..module-10`.
+- **Declarative Assessment Engine (`BRIEFING`, `PR_REVIEW`, `TRADE_OFF_QUIZ`):** Server-projected anti-spoiler question payloads (`POST /api/lessons/{id}/assess`) with idempotent XP awards and option-level engineering explanations.
+- **SQLite WAL State & Spaced Review (`src/pyquest/persistence/store.py`):** Persists multi-file code drafts, study notes, flagged stages, daily streaks, 5-tier Hero Companion progression (`[0, 2, 4, 6, 10]` core modules), **Cold Clear vs. Assisted (`needsReview`)** status, Portfolio Guild checklists, and full JSON export/import backups (`GET /api/progress/export`, `POST /api/progress/import`, `POST /api/progress/reset`).
+- **Workspace Productivity (`web/src/`):** Split-pane Obsidian Monaco Editor with reference solution diffing, clickable syntax & `ruff` diagnostics, 1-click Battle Log AI diagnosis button, Quick-Action Oracle prompt chips, read-only **`Tests` (`pytest`)** inspector, global `Ctrl+K` command palette, 5-tier Hero Companion 2.0 + Armory + optional AFK mini-game, Boss Gate lock toggle, and Campfire LinkedIn reflection outlines.
 - **Hardened Container & Demo Mode:** Multi-stage non-root `Dockerfile` (`USER pyquest`) and optional read-only `PYQUEST_DEMO_MODE=true` guard disabling arbitrary code execution and state imports for safe public previews.
 
 #### Architectural Trade-offs & Observed `GET /api/oracle/eval` Results
@@ -37,7 +38,7 @@ flowchart LR
 |---|---|
 | **Hybrid Search (Okapi BM25 + Cosine + RRF)** | Preserves exact Python/SQL symbol matching (`selectinload`, `ROUND_HALF_UP`) alongside semantic vector overlap, eliminating external Elasticsearch/OpenSearch JVM overhead. |
 | **Zero-Leak & Firewall Guarantees** | `SolutionLeakError` blocks `solution/` & `tests/` at index time (**`zeroLeakVerified: true`**), pre-flight filters block injections (**`guardrailBlockRate: 1.0`**), and `enforce_output_spoiler_firewall` strips full-solution code dumps. |
-| **Offline Retrieval Benchmark (15 queries)** | Measured on the 112-stage curriculum corpus: **`recallAtK: 1.0` (`K=4`)**, **`mrrAtK: 1.0`**, **`p50LatencyMs: 12.0 ms`**, **`p95LatencyMs: 13.0 ms`**. |
+| **Offline Retrieval Benchmark (22 queries)** | Measured on the 77-stage `module-00..module-10` corpus (19 retrieval queries + 3 adversarial guardrails): **`recallAtK: 1.0` (`K=4`)**, **`mrrAtK: 1.0`**, **`p50LatencyMs: 10.5 ms`**, **`p95LatencyMs: 11.0 ms`**. |
 | **Zero-Spoiler AST Inspector** | Compares learner draft AST vs. starter/solution ASTs so even zero-key `offline-rag` mode pinpoints unmodified functions, `SyntaxError`s, and missing constructs without leaking answers. |
 
 ---
@@ -45,11 +46,11 @@ flowchart LR
 ## Project Roadmap & Feature Checklist
 
 ### Completed
-- [x] **13-Module, 126-Lesson Curriculum (`01-00a` .. `13-05`):** Starts every module with a 3–4 stage Beginner Warm-Up Reveal pack (`XX-00a..`), ramps through core engineering challenges, and embeds 6 realistic production exercises (`BUG_HUNT`, `LEGACY_REFACTOR`, `WRITE_THE_TEST`, `PERF_BUDGET`) across Modules 6–13 (`ruff` static diagnostics included).
-- [x] **3 Portfolio Guild Projects:** End-to-end PRDs, sprint checklists, code review criteria, and AWS mapping.
-- [x] **Sandboxed `pytest` Grader & AST Diagnostics:** Isolated subprocess runner with POSIX `rlimit`s, forbidden path checks, and Monaco error markers.
-- [x] **Obsidian Workspace UI:** Multi-file Monaco editor, Solution Diff viewer, Read-Only Test Inspector, Battle Log, Review Queue, Campfire LinkedIn cards, and `Ctrl+K` Quick-Jump Palette.
-- [x] **Hero Companion 2.0, Armory & AFK Mini-Game:** 5-tier SVG sprites reacting dynamically to typing, runs, and stage mastery, plus optional Boss Gate progression lock.
+- [x] **11-Module, 77-Stage v2 Curriculum (`00-01` .. `10-07`):** Optional Module 0 Python 3.13 Fast-Track plus 10 core modules (7 stages each) blending `BRIEFING`, `PYTEST_TDD`, `FASTAPI`, `AI_SYSTEMS`, `BUG_HUNT`, `PR_REVIEW`, `TRADE_OFF_QUIZ`, `PERF_BUDGET`, `WRITE_THE_TEST`, `LEGACY_REFACTOR`, and 11 Boss Fights (`ruff` static diagnostics across `M1..M10`).
+- [x] **3 Portfolio Guild Gates:** End-to-end PRDs, sprint checklists, code review criteria, and AWS mapping unlocked at modules `4`, `6`, and `10`.
+- [x] **Sandboxed `pytest` Grader & AST/Ruff Diagnostics:** Isolated subprocess runner with POSIX `rlimit`s, forbidden path checks, and Monaco error markers.
+- [x] **Obsidian Workspace UI:** Multi-file Monaco editor, Solution Diff viewer, Read-Only Test Inspector, Battle Log, Review Queue, Campfire LinkedIn cards, Skill-Tree Roadmap, and `Ctrl+K` Quick-Jump Palette.
+- [x] **Hero Companion 2.0, Armory & AFK Mini-Game:** 5-tier SVG sprites (`[0, 2, 4, 6, 10]` modules) reacting dynamically to typing, runs, and stage mastery, plus optional Boss Gate progression lock.
 - [x] **Live Agentic Hybrid RAG Oracle (`src/pyquest/rag/`):** Zero-leak indexer (`SolutionLeakError`), Okapi BM25 + Vector RRF retrieval, Adaptive Query Rewrite, TTL cache, `ast` code inspector, multi-turn memory, Second-Brain Field Notes retrieval, pre/post guardrails, and dual-mode LLM/offline execution.
 - [x] **Automated RAG Evaluation Endpoint (`GET /api/oracle/eval`):** Measures `Recall@K`, `MRR@K`, `0%` solution leakage, `100%` guardrail block rate, and `p50`/`p95` latency.
 - [x] **Hardened Docker & CI Pipeline:** Non-root multi-stage Dockerfile, read-only `PYQUEST_DEMO_MODE`, and GitHub Actions (`ruff`, `mypy`, `pytest`, `tsc`, Vite build).
@@ -62,23 +63,26 @@ flowchart LR
 
 ---
 
-## Curriculum Map (8 Modules • 75 Stages)
+## Curriculum Map (11 Modules • 77 Stages)
 
 | Module | Topic Focus | Stages | Boss Fight |
 |---|---|---|---|
-| **00** | *Optional Fast-Track:* Python 3.13 Syntax (`Decimal`, `match/case`, `Protocol`, `os.replace`, Footgun PR) | 7 | Fast-Track Ledger Pipeline |
+| **00** | *Optional Fast-Track:* Python 3.13 Syntax (`Decimal`, `match/case`, `Protocol`, `os.replace`, Footgun PR) | 7 | Fast-Track Atomic Decimal Ledger |
 | **01** | Track 1: Architecture, Typing & `pytest` (Ports & Adapters, Pydantic v2, `Protocol` Fakes, Legacy Refactor) | 7 | Multi-Module Billing Core |
 | **02** | Track 1: Concurrency & Runtime Discipline (GIL, pools, `tracemalloc`, `TaskGroup`, `httpx`, Async Pool Bug Hunt) | 7 | Resilient Async Health Aggregator |
-| **03** | Track 2: PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops (`EXPLAIN`, keyset, `selectinload`, Expand-Contract) | 17 | Zero-N+1 Order Repository |
-| **04** | Track 2: FastAPI Production Systems (`Depends`, RFC 7807, PyJWT RBAC, `contextvars`, Redis, Regression Suite) | 10 | Hardened Admin Gateway API |
-| **05** | Track 2: Distributed Resilience (Idempotency SHA-256, Circuit Breaker, Outbox, DLQ, HMAC, `SIGTERM` Drain) | 10 | Resilient Event Relay Engine |
-| **06** | Track 2: Defensive AppSec & OWASP API Security (`scrypt`, BOLA/BOPLA, SSRF redirect/IPv6, PR #418 Security Audit) | 9 | Hardened Webhook & Artifact Vault API |
-| **07** | Track 3: AI Engineering & Production RAG (PII scrubbing, Pydantic repair, hybrid citations, guardrails & evals) | 8 | Socratic RAG Tutor Pipeline |
+| **03** | Track 2: PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops (`EXPLAIN`, keyset, `selectinload`, Expand-Contract) | 7 | Zero-N+1 Order & Reservation Repo |
+| **04** | Track 2: Production FastAPI & Real-Time SSE (RFC 9457, PyJWT RBAC, `contextvars`, Cache/Rate Limit, SSE, Regression Suite) | 7 | Hardened Admin Gateway + Audit SSE |
+| **05** | Track 2: Distributed Resilience (Idempotency SHA-256, Circuit Breaker, Outbox, DLQ, HMAC, `SIGTERM` Drain) | 7 | Resilient Event Relay Engine |
+| **06** | Track 2: Defensive AppSec & OWASP API Security (`scrypt`, BOLA/BOPLA, SSRF redirect/IPv6, PR #418 Security Audit) | 7 | Hardened Webhook & Artifact Vault API |
+| **07** | Track 3: LLM Engineering & Structured I/O (`Decimal` budgets, PII scrubbing, Pydantic v2 repair loop, provider fallback, SSE) | 7 | Resilient Structured LLM Gateway |
+| **08** | Track 3: Production Multi-Tenant RAG (Sentence chunking, BM25 + vector RRF, pre-retrieval ACL, citation verification) | 7 | Multi-Tenant Grounded RAG Engine |
+| **09** | Track 3: MCP & Tool Security (JSON-RPC 2.0 server/client, strict Pydantic schemas, SSRF/path/injection guards) | 7 | Hardened Offline MCP Server Runtime |
+| **10** | Track 3: Agent Orchestration, HITL & CI Evals (`PLAN->ACT->VERIFY`, Supervisor->Workers, SQLite HITL, CI eval gates) | 7 | Governed Multi-Agent Triage Orchestrator |
 
 ### Portfolio Guild Gates (`curriculum/projects.yaml`)
-1. **Gate #1 (After Module 2):** *CLI Financial Ledger Reconciler* (`Decimal`, streaming CSV, atomic reports, CI)
-2. **Gate #2 (After Module 4):** *High-Concurrency Inventory & Audit Service* (PostgreSQL 16, SQLAlchemy 2.0 zero-N+1, optimistic locking, Alembic, FastAPI + RFC 7807)
-3. **Gate #3 (After Module 7):** *Mini-Sidekiq Distributed Job Engine + AI Triage & AppSec* (Outbox, Circuit Breaker, DLQ, RAG triage + evals, SSRF/BOLA hardening, AWS RDS/SQS/S3/ECS mapping)
+1. **Gate #1 (After Module 4):** *Production Data & Streaming API* (PostgreSQL 16, SQLAlchemy 2.0 zero-N+1, optimistic locking, Alembic, FastAPI RFC 9457, PyJWT RBAC, SSE audit stream)
+2. **Gate #2 (After Module 6):** *Hardened Multi-Tenant Event Gateway* (Idempotency SHA-256, Outbox, Circuit Breaker, `SIGTERM` drain, `scrypt` timing parity, BOLA `404`, redirect/IPv6 SSRF guard, symlink vault)
+3. **Gate #3 (After Module 10):** *Governed Agentic AI & MCP Platform* (LLM `Decimal` budgets + repair loop, pre-retrieval ACL RAG, hardened JSON-RPC 2.0 MCP runtime, `Supervisor -> Workers`, SQLite HITL checkpoints, offline CI evals & AWS mapping)
 
 ---
 

@@ -24,7 +24,7 @@ HERO_TIERS: list[tuple[int, int, str, str]] = [
     (2, 2, "Explorer", "Hooded Cloak & Cyan Rune"),
     (3, 4, "Async Knight", "Visor Helm & Concurrency Sparks"),
     (4, 6, "Backend Architect", "Gilded Mantle & Rune Tome"),
-    (5, 7, "AI & AppSec Grandmaster", "Emerald-Gold Crown & Aura"),
+    (5, 10, "AI & Agentic Grandmaster", "Emerald-Gold Crown & Aura"),
 ]
 
 
