@@ -1,0 +1,64 @@
+id: "03-04"
+moduleId: "module-03"
+moduleTitle: "Module 3: PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops"
+title: "Trade-Off Quiz: Production PostgreSQL Scaling & Locking Decisions"
+objective: "Evaluate real production database trade-offs: FOR UPDATE SKIP LOCKED vs Kafka, index write amplification on write-heavy tables, and OFFSET collapse on large datasets."
+mode: TRADE_OFF_QUIZ
+kind: STANDARD
+xp: 75
+tags:
+  - "Trade-Offs"
+  - "SKIP LOCKED"
+  - "Indexing"
+  - "Pagination"
+assessment:
+  scenario: "Your B2B SaaS runs on PostgreSQL 16 and faces three architectural debates during a quarterly scaling review."
+  questions:
+    - id: "q-skip-locked-vs-kafka"
+      prompt: "Decision A: Your invoicing service needs background workers to process ~150 webhook/PDF jobs per second already persisted in an `outbox_jobs` table. A teammate proposes standing up a 3-broker Kafka cluster. What is the strongest engineering choice?"
+      multi_select: false
+      options:
+        - id: "use-skip-locked"
+          label: "Keep jobs in PostgreSQL and claim batches with SELECT ... FOR UPDATE SKIP LOCKED, avoiding Kafka's operational complexity and dual-write failure modes."
+          is_correct: true
+          explanation: "At ~150 jobs/sec, PostgreSQL with FOR UPDATE SKIP LOCKED handles concurrent workers cleanly in one ACID transaction without dual-write drift or extra cluster ops."
+        - id: "deploy-kafka-anyway"
+          label: "Deploy Kafka immediately because PostgreSQL cannot allow two workers to read the same table concurrently."
+          is_correct: false
+          explanation: "FOR UPDATE SKIP LOCKED explicitly allows concurrent workers to lock and process distinct pending rows without waiting on each other."
+        - id: "use-offset-workers"
+          label: "Have each worker poll with LIMIT 10 OFFSET (worker_id * 10) without row locking."
+          is_correct: false
+          explanation: "Unlocked OFFSET polling causes duplicate job execution and missed jobs whenever rows change status."
+    - id: "q-write-heavy-indexes"
+      prompt: "Decision B: An append/update-heavy `telemetry_events` table processes 8,000 writes/sec. Someone adds 9 composite and GIN indexes 'just in case analytics needs them later', and write p99 triples. Which two factors explain this?"
+      multi_select: true
+      options:
+        - id: "write-amplification"
+          label: "Every INSERT/UPDATE must synchronously update all 9 B-tree/GIN index structures and generate extra WAL bytes."
+          is_correct: true
+          explanation: "Index maintenance happens on the write path, multiplying CPU, page splits, and WAL I/O on write-heavy tables."
+        - id: "hot-update-loss"
+          label: "Updating any column covered by an index blocks PostgreSQL HOT (Heap-Only Tuple) updates, forcing new entries in all 9 indexes."
+          is_correct: true
+          explanation: "When indexed columns are modified, PostgreSQL cannot keep the update local to the heap page and must insert new index tuples across every index."
+        - id: "indexes-block-selects"
+          label: "PostgreSQL forbids concurrent SELECT queries whenever a table has more than 3 indexes."
+          is_correct: false
+          explanation: "PostgreSQL has no 3-index limit blocking SELECTs; the latency spike comes from write amplification, WAL pressure, and page contention."
+    - id: "q-offset-large-table"
+      prompt: "Decision C: Customer audit export hits GET /events?page=10000&size=50 on a 40M-row table, using ORDER BY created_at DESC LIMIT 50 OFFSET 500000. CPU hits 100% and exported pages contain duplicate rows. Why, and what replaces it?"
+      multi_select: false
+      options:
+        - id: "switch-to-keyset"
+          label: "OFFSET scans and discards 500,000 rows per call and shifts under concurrent inserts; replace it with keyset pagination over (created_at, id) plus a matching composite index."
+          is_correct: true
+          explanation: "Keyset pagination seeks directly into the composite index at the last seen (created_at, id) tuple in O(log N) time with zero duplicate/skip drift."
+        - id: "raise-work-mem"
+          label: "Keep OFFSET and raise work_mem to 2GB so PostgreSQL caches all 500,000 discarded rows in RAM."
+          is_correct: false
+          explanation: "Raising work_mem does not eliminate O(N) row scanning or prevent page drift when live rows are inserted."
+        - id: "drop-order-by"
+          label: "Remove ORDER BY while keeping OFFSET so PostgreSQL returns arbitrary heap pages faster."
+          is_correct: false
+          explanation: "Pagination without deterministic ORDER BY produces nondeterministic, corrupted exports."

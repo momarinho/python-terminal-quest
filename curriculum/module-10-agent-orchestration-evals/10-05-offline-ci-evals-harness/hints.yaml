@@ -1,0 +1,4 @@
+hints:
+  - "Validate `k < 1` and empty `expected_ids` at the top of `compute_recall_at_k` and `compute_mrr_at_k`; use `set(expected_ids)` so duplicate IDs in golden labels do not skew recall."
+  - "In `compute_groundedness`, return `0.0` immediately if `cited_doc_ids` is empty or contains any doc ID not in `context_snippets`, then measure lexical overlap over `>= 3`-char non-stopword tokens."
+  - "In `evaluate_suite`, align observations by `case_id`, sum costs with `Decimal('0')`, and append exact gate names (`'recall_at_k'`, `'mrr_at_k'`, `'groundedness'`, `'tool_accuracy'`, `'p95_latency_ms'`, `'max_total_cost_usd'`, `'cost_regression'`) to `failed_gates`."

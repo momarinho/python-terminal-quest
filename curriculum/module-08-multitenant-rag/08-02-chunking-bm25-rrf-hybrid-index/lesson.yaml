@@ -1,0 +1,15 @@
+id: "08-02"
+moduleId: "module-08"
+moduleTitle: "Module 8: Production Multi-Tenant RAG"
+title: "Deterministic Sentence Chunking & BM25 + Vector RRF Hybrid Index"
+objective: "Implement sentence-boundary overlapping chunking with contextual prefixes and an offline hybrid retrieval index combining Okapi BM25, cosine similarity, and Reciprocal Rank Fusion (RRF)."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "AI Systems"
+  - "Chunking"
+  - "BM25"
+  - "RRF"
+  - "Hybrid Search"
+entryFile: hybrid_index.py

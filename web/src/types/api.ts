@@ -8,9 +8,18 @@ export type LessonMode =
   | 'WRITE_THE_TEST'
   | 'PERF_BUDGET'
   | 'FASTAPI'
-  | 'AI_SYSTEMS';
+  | 'AI_SYSTEMS'
+  | 'BRIEFING'
+  | 'TRADE_OFF_QUIZ'
+  | 'PR_REVIEW';
 export type LessonKind = 'STANDARD' | 'BOSS';
 export type LessonRuntime = 'STANDARD' | 'WEB_INTEGRATION';
+
+export const ASSESSMENT_MODES = new Set<LessonMode>([
+  'BRIEFING',
+  'TRADE_OFF_QUIZ',
+  'PR_REVIEW',
+]);
 
 export const PRODUCTION_MODE_BADGES: Partial<
   Record<LessonMode, { label: string; className: string }>
@@ -30,6 +39,18 @@ export const PRODUCTION_MODE_BADGES: Partial<
   PERF_BUDGET: {
     label: 'Perf Budget',
     className: 'bg-[#38BDF8]/15 text-[#BAE6FD] border border-[#38BDF8]/30',
+  },
+  BRIEFING: {
+    label: 'Briefing',
+    className: 'bg-[#2DD4A0]/15 text-[#A7F3D0] border border-[#2DD4A0]/30',
+  },
+  TRADE_OFF_QUIZ: {
+    label: 'Trade-Off Quiz',
+    className: 'bg-[#F5B942]/15 text-[#FDE68A] border border-[#F5B942]/30',
+  },
+  PR_REVIEW: {
+    label: 'PR Review',
+    className: 'bg-[#F45D78]/15 text-[#FECDD3] border border-[#F45D78]/30',
   },
 };
 
@@ -96,6 +117,8 @@ export interface ModuleGroup {
   order?: number;
   phase?: number;
   subtitle?: string;
+  track?: string | null;
+  optional?: boolean;
   title: string;
   totalLessons: number;
   completedLessons: number;
@@ -131,6 +154,25 @@ export interface LessonProgress {
   updatedAt: string;
 }
 
+export interface PublicAssessmentOption {
+  id: string;
+  label: string;
+}
+
+export interface PublicAssessmentQuestion {
+  id: string;
+  prompt: string;
+  multiSelect: boolean;
+  options: PublicAssessmentOption[];
+}
+
+export interface PublicLessonAssessment {
+  scenario?: string | null;
+  codeDiff?: string | null;
+  diffFilename?: string | null;
+  questions: PublicAssessmentQuestion[];
+}
+
 export interface LessonDetail {
   id: string;
   moduleId: string;
@@ -146,6 +188,7 @@ export interface LessonDetail {
   conceptMarkdown: string;
   files: Record<string, string>;
   testFiles: Record<string, string>;
+  assessment?: PublicLessonAssessment | null;
   unlockedHints: string[];
   totalHints: number;
   progress: LessonProgress;
@@ -167,6 +210,14 @@ export interface Diagnostic {
   message: string;
 }
 
+export interface LintDiagnostic {
+  file: string;
+  line: number;
+  col: number;
+  code: string;
+  message: string;
+}
+
 export interface GradeResult {
   passed: boolean;
   stage: 'SYNTAX' | 'EXECUTION' | 'TEST' | 'PASSED';
@@ -175,12 +226,42 @@ export interface GradeResult {
   stderr: string;
   testCases: TestCaseResult[];
   diagnostics: Diagnostic[];
-  lintDiagnostics?: string[];
+  lintDiagnostics?: LintDiagnostic[];
   summary: string;
 }
 
 export interface RunResponse {
   result: GradeResult;
+  progress: LessonProgress;
+  hero: HeroStatus;
+}
+
+export interface AssessmentSubmission {
+  answers: Record<string, string[]>;
+}
+
+export interface AssessmentOptionFeedback {
+  id: string;
+  label: string;
+  isCorrect: boolean;
+  selected: boolean;
+  explanation: string;
+}
+
+export interface AssessmentQuestionFeedback {
+  questionId: string;
+  correct: boolean;
+  selectedOptionIds: string[];
+  correctOptionIds: string[];
+  options: AssessmentOptionFeedback[];
+}
+
+export interface AssessmentResult {
+  passed: boolean;
+  score: number;
+  total: number;
+  xpAwarded: number;
+  questions: AssessmentQuestionFeedback[];
   progress: LessonProgress;
   hero: HeroStatus;
 }

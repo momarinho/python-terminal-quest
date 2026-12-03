@@ -1,0 +1,15 @@
+id: "04-06"
+moduleId: "module-04"
+moduleTitle: "Module 4: Production FastAPI & Real-Time SSE Streaming"
+title: "Write the Test: Catching contextvars & RFC 9457 Regressions"
+objective: "Write FastAPI TestClient regression tests that fail on buggy trace-ID leakage and malformed RFC 9457 error handlers while passing cleanly on the fixed production app."
+mode: WRITE_THE_TEST
+kind: STANDARD
+runtime: WEB_INTEGRATION
+xp: 175
+tags:
+  - "Write the Test"
+  - "FastAPI"
+  - "RFC 9457"
+  - "contextvars"
+entryFile: test_regression.py

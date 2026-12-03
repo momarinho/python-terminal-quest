@@ -1,4 +1,0 @@
-hints:
-  - "Pair DRF `ModelSerializer` field validation with `.select_related(...)` inside `APIView` endpoints to prevent 1 + N queries while enforcing strict payload rules."
-  - "Complete `BookSerializer` (`author_name` + `author_id` are already declared) with `validate_price_cents` and `validate_isbn` in `serializers.py`, and implement `get`/`post` in `BookListCreateView` (`views.py`)."
-  - "Edge cases: `validate_isbn` must strip `'-'` and whitespace (`cleaned = value.replace('-', '').strip()`), reject `< 10` chars with `serializers.ValidationError`, and return `cleaned`; `get` must call `.select_related('author').order_by('id')` and `post` returns `201` or `400`."

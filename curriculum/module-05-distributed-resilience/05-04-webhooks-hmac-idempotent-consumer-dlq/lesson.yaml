@@ -1,0 +1,15 @@
+id: "05-04"
+moduleId: "module-05"
+moduleTitle: "Module 5: Distributed Resilience, Workers & Graceful Shutdown"
+title: "HMAC-SHA256 Webhooks, Anti-Replay & Idempotent DLQ Consumer"
+objective: "Verify inbound webhooks with constant-time HMAC-SHA256 and an anti-replay timestamp window, then route events through an idempotent consumer with bounded exponential backoff and DLQ quarantine."
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 100
+tags:
+  - "Webhooks"
+  - "HMAC-SHA256"
+  - "Idempotent Consumer"
+  - "Backoff"
+  - "DLQ"
+entryFile: "webhook.py"

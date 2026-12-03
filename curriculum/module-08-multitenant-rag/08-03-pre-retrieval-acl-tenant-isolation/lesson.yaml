@@ -1,0 +1,15 @@
+id: "08-03"
+moduleId: "module-08"
+moduleTitle: "Module 8: Production Multi-Tenant RAG"
+title: "Pre-Retrieval Multi-Tenant ACL Isolation"
+objective: "Enforce fail-closed tenant, role, and visibility ACL filtering before BM25 IDF/TF, vector ranking, and RRF fusion so unauthorized tenants cause zero recall starvation or statistical leakage."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "AI Systems"
+  - "Multi-Tenant"
+  - "ACL"
+  - "Security"
+  - "RAG"
+entryFile: acl_retriever.py

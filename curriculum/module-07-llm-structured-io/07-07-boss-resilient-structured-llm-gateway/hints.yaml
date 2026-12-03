@@ -1,0 +1,4 @@
+hints:
+  - "Keep responsibilities separated: sanitizer.py owns PII scrubbing, token trimming, and Decimal math; router.py owns ProviderCircuitBreaker and SSE framing; gateway.py composes them for structured repair and streaming."
+  - "In complete_structured, meter every provider call's actual cost into both request_cost and ledger_total_usd even when Pydantic validation fails, and abort with BudgetExceededError before issuing another repair call once max_request_cost_usd is reached."
+  - "In stream_sse, pull the first token inside the endpoint-selection loop so pre-token errors cascade cleanly, then wrap streaming in try/except GeneratorExit/finally to bill emitted tokens into ledger_total_usd, notify on_cancel, and close the upstream iterator."

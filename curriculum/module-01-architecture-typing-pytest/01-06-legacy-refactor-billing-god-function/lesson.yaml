@@ -1,0 +1,16 @@
+id: 01-06
+moduleId: module-01
+moduleTitle: 'Module 1: Architecture, Typing & pytest'
+title: 'Legacy Refactor: Decoupling a Billing God-Function'
+objective: Lock down legacy behavior with characterization tests, then eliminate module-level
+  mutable globals and hardcoded clocks using Protocol dependency injection without
+  breaking callers.
+mode: LEGACY_REFACTOR
+kind: STANDARD
+xp: 175
+tags:
+- Legacy Refactor
+- Dependency Injection
+- Protocol
+- Characterization Tests
+entryFile: legacy_billing.py

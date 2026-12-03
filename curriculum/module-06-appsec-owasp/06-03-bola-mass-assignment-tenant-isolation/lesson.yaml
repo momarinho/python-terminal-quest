@@ -1,0 +1,16 @@
+id: 06-03
+moduleId: module-06
+moduleTitle: 'Module 6: Defensive AppSec & OWASP API Security'
+title: 'OWASP API1 & API3: BOLA, Mass Assignment & Tenant Isolation'
+objective: Prevent Broken Object Level Authorization (BOLA) and Mass Assignment (BOPLA)
+  in a multi-tenant FastAPI notes service.
+mode: FASTAPI
+kind: STANDARD
+xp: 100
+entryFile: app.py
+tags:
+- AppSec
+- OWASP API1
+- OWASP API3
+- FastAPI
+runtime: WEB_INTEGRATION

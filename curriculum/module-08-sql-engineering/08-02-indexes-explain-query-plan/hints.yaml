@@ -1,4 +1,0 @@
-hints:
-  - "Follow the equality-first, sort-column-last rule when designing composite B-tree indexes, then verify index usage programmatically via SQLite `EXPLAIN QUERY PLAN`."
-  - "Create the `(tenant_id, severity, created_at DESC)` index on `audit_events`, share the parameterized `SELECT ... WHERE tenant_id = ? AND severity = ? ORDER BY created_at DESC LIMIT ?` query across data/plan helpers, and inspect plan strings in `audit_index_health`."
-  - "Edge cases: SQLite `EXPLAIN QUERY PLAN` returns 4-tuples—extract `str(row[3])`; check case-insensitive `'USING INDEX'` for `uses_index` and `'SCAN '` for `has_full_scan`."

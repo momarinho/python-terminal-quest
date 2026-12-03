@@ -1,0 +1,4 @@
+hints:
+  - "Compare `incident.log` against `orchestrator.py`: `_call_llm_with_retry` skips `budget.charge(...)` when `json.loads` fails, `build_handoff` dumps all raw `transcript` and `tool_outputs`, and `run()` never counts repeated `(tool_name, canonical_args)` calls."
+  - "In `_call_llm_with_retry`, call `self.budget.charge(resp.tokens_used, resp.cost_usd)` immediately after `self.llm.complete(...)` returns—before parsing `resp.content`—so failed retries still consume tokens and USD."
+  - "In `build_handoff`, slice only the newest `max_handoff_items` compact summaries capped at `160` chars; in `run()`, increment a `Counter` on `(tool_name, json.dumps(args, sort_keys=True))` and halt with `HALTED_LOOP` when `count > max_duplicate_tool_calls`."

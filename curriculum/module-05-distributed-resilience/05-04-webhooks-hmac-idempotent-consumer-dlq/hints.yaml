@@ -1,0 +1,4 @@
+hints:
+  - "Sign over `f'{timestamp}.'.encode() + raw_body` with `hmac.new(secret, msg, hashlib.sha256).hexdigest()` and compare using `hmac.compare_digest` after checking `abs(self._clock() - ts) <= self._max_age_seconds`."
+  - "In `EventConsumer.consume`, only add `event_id` to `self.processed_ids` *after* `self._handler(event_id, payload)` succeeds, and record `compute_backoff_seconds(attempts - 1, self._base_backoff, self._cap_backoff)` when returning `'RETRY'`."
+  - "In `WebhookIngress.handle_delivery`, verify and parse via `self._verifier.verify_and_parse(...)`, validate `payload.get('event_id')` is a non-empty `str`, and delegate to `self._consumer.consume(event_id, payload)`."

@@ -1,4 +1,0 @@
-hints:
-  - "Protect read paths with cache-aside TTL storage (pre-provided `InMemoryRedisCache`) + explicit write invalidation (`DEL`), paired with a sliding-window timestamp `deque` rate limiter (`429 Retry-After`)."
-  - "Implement `SlidingWindowRateLimiter.allow` (`rate_limiter.py`) pruning `<= now - window_seconds` and computing `math.ceil` cooldown when over limit, then wire `GET /products/{sku}` and `PUT /products/{sku}` in `app.py`."
-  - "Edge cases: read `X-Client-ID` defaulting to `'anon'`; return `HTTPException(429, headers={'Retry-After': str(max(1, retry_after))})`; inject `response: Response` on `GET /products/{sku}` setting `X-Cache: HIT|MISS` (`404` if missing); invalidate `cache.delete(f'product:{sku}')` on `PUT`."

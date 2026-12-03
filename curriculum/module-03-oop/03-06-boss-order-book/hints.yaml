@@ -1,4 +1,0 @@
-hints:
-  - "Isolate immutable order models (`models.py`), pluggable `MatchingStrategy` policies (`strategies.py`), and book state (`book.py`) cleanly so matching logic swaps without rewriting `OrderBook`."
-  - "Enforce invariants in `Order.__post_init__`, implement price-time crossing match/sort/partial-fill rebuilding (using pre-provided `Order.with_qty`), share matching between `PriceTimeStrategy` and `ImmediateOrCancelStrategy`, and wire `OrderBook` (`__len__`/`__iter__` are already provided)."
-  - "Edge cases: execute fills at the resting order's price; sort SELL counter-orders `(price, seq)` for BUY incoming and `(-price, seq)` for SELL incoming; reject duplicate active `order_id`s in `submit()` with `ValueError`; return `None` remainder in IOC."

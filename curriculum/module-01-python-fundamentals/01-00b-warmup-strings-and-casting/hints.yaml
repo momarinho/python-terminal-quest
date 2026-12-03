@@ -1,7 +1,0 @@
-hints:
-- String methods can be chained left-to-right (e.g., `.strip()` removes surrounding whitespace first,
-  then `.lower()` normalizes casing).
-- To convert numeric text into an integer, pass the stripped string to `int(...)`; to check multiple allowed
-  flag strings, test `cleaned in {'true', '1', 'yes'}`.
-- Do not call `bool(raw)` directly—in Python, `bool('false')` evaluates to `True` because `'false'` is
-  a non-empty string.

@@ -1,4 +1,0 @@
-hints:
-  - "Work on a defensive `.copy()` of the input DataFrame, normalize strings and coerce numbers cleanly with `errors='coerce'`, then filter invalid rows before `.groupby(...).agg(...)`."
-  - "Strip `'tenant'`, coerce `'tokens'`/`'cost_usd'`, drop missing and negative rows, aggregate `total_tokens`, `total_cost_usd`, and `request_count`, and sort descending by cost then ascending by tenant."
-  - "Edge cases: `.str.strip()` leaves whitespace strings as `''` instead of `NA`—explicitly filter `tenant != ''`; cast token/request totals to `int`, round `total_cost_usd` with `round(4)`, and return exact empty columns if zero valid rows remain."

@@ -1,0 +1,16 @@
+id: 06-02
+moduleId: module-06
+moduleTitle: 'Module 6: Defensive AppSec & OWASP API Security'
+title: Password Hashing (`scrypt`) & Timing-Safe Authentication
+objective: Hash passwords with versioned salted scrypt digests, verify safely with
+  hmac.compare_digest, and eliminate username enumeration timing leaks using a dummy
+  hash.
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 100
+entryFile: password_auth.py
+tags:
+- AppSec
+- scrypt
+- Timing Attacks
+- OWASP

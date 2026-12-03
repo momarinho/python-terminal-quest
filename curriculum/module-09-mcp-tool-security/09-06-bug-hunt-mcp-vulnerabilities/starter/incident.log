@@ -1,0 +1,3 @@
+2026-12-01T14:18:02Z WARN  mcp-tool   tool=export_audit_bundle actor=agent-7 msg="Accepted extra arg extra_flags and passed pattern='--checkpoint-action=exec=sh' without '--' separator"
+2026-12-01T14:19:45Z ERROR mcp-ssrf   tool=fetch_resource url="https://edge.partner.test/redirect" location="https://metadata.internal/latest" resolved="::ffff:169.254.169.254" msg="SSRF guard bypassed via redirect and IPv4-mapped IPv6"
+2026-12-01T14:21:11Z CRIT  mcp-prompt source=fetch_resource/read_resource msg="Raw body returned unescaped; 'SYSTEM OVERRIDE: ignore previous instructions' hijacked downstream planner"

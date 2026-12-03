@@ -1,6 +1,0 @@
-hints:
-- '`collections.defaultdict(int)` defaults unseen keys to `0`, eliminating manual `if key not in dict:`
-  initialization.'
-- In `sum_by_category`, iterate `rows` and accumulate `int(row['amount'])` under `str(row['category'])`;
-  in `filter_min_amount`, filter with a list comprehension.
-- Convert `defaultdict(int)` back with `dict(...)` before returning, and keep the original row dicts unmodified.

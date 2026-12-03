@@ -1,0 +1,180 @@
+version: 2
+title: "Python Terminal Quest v2 — AI Systems & Agentic Backend Engineering"
+targetBranch: "v2-ai-agentic-platform"
+baseMainCommit: "1589ae4"
+wave2Commit: "a7bf32c"
+
+summary:
+  totalModules: 11 # module-00 (optional) + module-01..module-10
+  totalStages: 77 # 7 per module
+  portfolioGates: 3 # after module-04, module-06, module-10
+  distribution:
+    track1PythonRuntime: "20% (M1-M2)"
+    track2BackendDataAppSec: "40% (M3-M6)"
+    track3AiRagMcpAgents: "40% (M7-M10)"
+  modeCounts:
+    codingCore: 37 # PYTEST_TDD / FASTAPI / AI_SYSTEMS
+    BRIEFING: 11
+    BOSS: 11
+    BUG_HUNT: 5
+    PR_REVIEW: 4
+    TRADE_OFF_QUIZ: 4
+    PERF_BUDGET: 2
+    WRITE_THE_TEST: 2
+    LEGACY_REFACTOR: 1
+  runnerRules:
+    ruffMinModuleOrder: 1 # Active on M1..M10; skipped on optional M0
+    testsOfflineDeterministic: true
+
+waves:
+  wave-3:
+    status: "completed"
+    goal: "Track 2 consolidation & upgrades (M3..M6 to 7 stages each) + Portfolio Gates #1 and #2"
+    sharedFilesBeforeWorkers:
+      - "curriculum/modules-meta.yaml (update M3-M6 metadata if needed without breaking existing loader)"
+    parallelModules:
+      - moduleId: "module-03"
+        dir: "curriculum/module-03-postgres-sqlalchemy-ops"
+        order: 3
+        phase: 2
+        track: "Track 2: Production Backend, Data & AppSec"
+        title: "Module 3: PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops"
+        notes: "Consolidate existing 17 legacy stages into exactly 7 v2 stages (03-01..03-07), preserving/upgrading high-value content."
+        stages:
+          - { id: "03-01", mode: "BRIEFING", xp: 50, scope: "MVCC, EXPLAIN, keyset vs OFFSET, FOR UPDATE SKIP LOCKED e migrações Expand-and-Contract." }
+          - { id: "03-02", mode: "PYTEST_TDD", xp: 100, scope: "SQL analítico (JOIN, CTE, NOT EXISTS), índices compostos + EXPLAIN QUERY PLAN e paginação keyset via cursor base64." }
+          - { id: "03-03", mode: "PYTEST_TDD", xp: 100, scope: "SQLAlchemy 2.0 (Mapped, Unit of Work, session.flush() -> DTO) e eliminação de N+1 (selectinload + before_cursor_execute)." }
+          - { id: "03-04", mode: "TRADE_OFF_QUIZ", xp: 75, scope: "Decisões de banco em produção: quando FOR UPDATE SKIP LOCKED dispensa Kafka, índices bloqueando escrita e OFFSET em tabelas grandes." }
+          - { id: "03-05", mode: "PYTEST_TDD", xp: 100, scope: "Transações ACID, begin_nested (savepoints), Optimistic Locking (version_id_col / StaleDataError) e migrações Alembic (upgrade/downgrade)." }
+          - { id: "03-06", mode: "PERF_BUDGET", xp: 175, scope: "Migração Expand-and-Contract mantendo leitores pod v1 e pod v2 convivendo + backfill em lotes limitados validados por contador SQL." }
+          - { id: "03-07", mode: "BOSS", kind: "BOSS", xp: 250, scope: "Repositório de pedidos e reserva de estoque Zero-N+1 com travamento otimista e orçamento rígido de queries." }
+
+      - moduleId: "module-04"
+        dir: "curriculum/module-04-fastapi-production-sse"
+        order: 4
+        phase: 2
+        track: "Track 2: Production Backend, Data & AppSec"
+        title: "Module 4: FastAPI de Produção & Streaming Real-Time"
+        notes: "Consolidate existing 10 stages into 7 v2 stages (04-01..04-07), adding RFC 9457 & SSE streaming."
+        stages:
+          - { id: "04-01", mode: "BRIEFING", xp: 50, scope: "Arquitetura em camadas no FastAPI, RFC 9457 (Problem Details), contextvars e anatomia de Server-Sent Events (SSE)." }
+          - { id: "04-02", mode: "FASTAPI", xp: 100, scope: "Monólito modular (api -> service -> domain -> repo) + handlers globais RFC 9457 (application/problem+json)." }
+          - { id: "04-03", mode: "FASTAPI", xp: 100, scope: "Autenticação JWT (PyJWT), RBAC (401 vs 403) e middleware de observabilidade com contextvars (X-Request-ID)." }
+          - { id: "04-04", mode: "FASTAPI", xp: 100, scope: "Cache-Aside com TTL/invalidação e Rate Limiting em janela deslizante (429 + Retry-After)." }
+          - { id: "04-05", mode: "FASTAPI", xp: 100, scope: "Streaming SSE em tempo real (text/event-stream), framing event:/data:, heartbeats e cancelamento limpo ao desconectar cliente." }
+          - { id: "04-06", mode: "WRITE_THE_TEST", xp: 175, scope: "Escrever suíte test_regression.py (TestClient) validada por mutação pegando leak de contextvars e quebra da RFC 9457." }
+          - { id: "04-07", mode: "BOSS", kind: "BOSS", xp: 250, scope: "Admin Gateway endurecido combinando RBAC, RFC 9457, contextvars, rate limit e endpoint SSE de auditoria." }
+
+      - moduleId: "module-05"
+        dir: "curriculum/module-05-distributed-resilience"
+        order: 5
+        phase: 2
+        track: "Track 2: Production Backend, Data & AppSec"
+        title: "Module 5: Resiliência Distribuída & Ciclo de Processo"
+        notes: "Consolidate existing 10 stages into 7 v2 stages (05-01..05-07)."
+        stages:
+          - { id: "05-01", mode: "BRIEFING", xp: 50, scope: "AWS Builders' Library (retries com jitter, idempotência), Transactional Outbox, Circuit Breakers e Fator IX (Disposability / SIGTERM)." }
+          - { id: "05-02", mode: "PYTEST_TDD", xp: 100, scope: "Chaves de idempotência com fingerprint SHA-256 e Transactional Outbox atômico (estado + evento na mesma transação)." }
+          - { id: "05-03", mode: "PYTEST_TDD", xp: 100, scope: "Máquina de estados de Circuit Breaker thread-safe (CLOSED -> OPEN -> HALF_OPEN) liberando lock antes de I/O." }
+          - { id: "05-04", mode: "PYTEST_TDD", xp: 100, scope: "Webhooks com assinatura HMAC-SHA256 + janela anti-replay e consumidor idempotente com backoff limitado e DLQ." }
+          - { id: "05-05", mode: "TRADE_OFF_QUIZ", xp: 75, scope: "Contenção arquitetural: quando NÃO adicionar Redis, Celery, microsserviços ou Circuit Breakers, e análise de blast radius." }
+          - { id: "05-06", mode: "BUG_HUNT", xp: 175, scope: "Worker completo + incident.log (sem # TODO) perdendo jobs in-flight em rolling deploy; exigir dreno gracioso de SIGTERM, requeue seguro e close() garantido." }
+          - { id: "05-07", mode: "BOSS", kind: "BOSS", xp: 250, scope: "Event Relay Engine resiliente integrando idempotência, Outbox, Circuit Breaker (sem queimar orçamento de retry da DLQ) e shutdown limpo." }
+
+      - moduleId: "module-06"
+        dir: "curriculum/module-06-appsec-owasp"
+        order: 6
+        phase: 2
+        track: "Track 2: Production Backend, Data & AppSec"
+        title: "Module 6: Defensive AppSec & OWASP API Security"
+        notes: "Consolidate existing 9 stages into 7 v2 stages (06-01..06-07)."
+        stages:
+          - { id: "06-01", mode: "BRIEFING", xp: 50, scope: "OWASP API Security Top 10 (API1 BOLA, API3 BOPLA, API7 SSRF), armazenamento seguro de senhas e superfície de ataque de sistemas de IA." }
+          - { id: "06-02", mode: "PYTEST_TDD", xp: 100, scope: "Hashing com hashlib.scrypt + salt aleatório, formato PHC versionado, hmac.compare_digest e dummy verify contra enumeração por tempo." }
+          - { id: "06-03", mode: "FASTAPI", xp: 100, scope: "BOLA/IDOR e Mass Assignment: isolamento estrito por tenant_id (404 anti-enumeração), ConfigDict(extra='forbid') e projeção pública de DTOs." }
+          - { id: "06-04", mode: "PYTEST_TDD", xp: 100, scope: "Defesa de SSRF com DNS resolver injetável: bloqueio de esquemas, credenciais na URL, metadata 169.254.169.254, IPv4-mapped IPv6 e revalidação de redirects." }
+          - { id: "06-05", mode: "PYTEST_TDD", xp: 100, scope: "Confinamento de arquivos contra path traversal e symlinks (resolve().is_relative_to), yaml.safe_load com limite de profundidade, shell=False e allowlist SQL." }
+          - { id: "06-06", mode: "BUG_HUNT", xp: 175, scope: "PR #418 pronto para merge (pr_notes.md + código sem # TODO) com 3 falhas silenciosas: BOLA em rota secundária, bypass de SSRF em redirect e escape por symlink." }
+          - { id: "06-07", mode: "BOSS", kind: "BOSS", xp: 250, scope: "Hardened Multi-Tenant Webhook & Artifact Vault API unindo scrypt, anti-BOLA, SSRF guard, cofre seguro e headers (nosniff, DENY, no-store)." }
+
+    sharedFilesAfterWorkers:
+      - "curriculum/modules-meta.yaml (sync M3-M6 insights/reflectionPrompts)"
+      - "curriculum/projects.yaml (align Gate #1 at module-04 'Production Data & Streaming API' and Gate #2 at module-06 'Hardened Multi-Tenant Event Gateway')"
+      - "tests/test_curriculum_smoke.py, src/pyquest/rag/evaluator.py, tests/test_oracle_rag.py (update M3-M6 IDs so full pytest passes)"
+
+  wave-4:
+    status: "completed"
+    goal: "Track 3 Protagonist (M7..M10, 7 stages each) + Portfolio Gate #3"
+    parallelModules:
+      - moduleId: "module-07"
+        dir: "curriculum/module-07-llm-structured-io"
+        legacyDirToMigrateOrReplace: "curriculum/module-07-llm-rag-engineering"
+        order: 7
+        phase: 3
+        track: "Track 3: AI Systems, RAG, MCP & Agentic Backend"
+        title: "Module 7: Engenharia de LLM & I/O Estruturado"
+        stages:
+          - { id: "07-01", mode: "BRIEFING", xp: 50, scope: "Economia de tokens/latência, modos de falha de LLMs em produção, Structured Outputs e arquitetura de gateway sem frameworks mágicos." }
+          - { id: "07-02", mode: "AI_SYSTEMS", xp: 100, scope: "Orçamento rígido de tokens/USD, corte determinístico de histórico e redação de PII/segredos em system, histórico e query." }
+          - { id: "07-03", mode: "AI_SYSTEMS", xp: 100, scope: "Saídas estruturadas com Pydantic v2, limpeza de cercas Markdown e validation repair loop injetando ValidationError no retry limitado." }
+          - { id: "07-04", mode: "AI_SYSTEMS", xp: 100, scope: "Roteamento entre provedores com fallback em cascata, circuit breaker de modelo e streaming SSE de tokens com cancelamento." }
+          - { id: "07-05", mode: "PR_REVIEW", xp: 75, scope: "Diff de integração LLM com 3 falhas reais: PII vazando no system_prompt, retry infinito sem teto de USD e coerção silenciosa de schema." }
+          - { id: "07-06", mode: "PERF_BUDGET", xp: 175, scope: "Gateway funcional que estoura orçamento de custo (USD) e latência p95 sob falhas intermitentes; otimizar cache, trimming e política de fallback." }
+          - { id: "07-07", mode: "BOSS", kind: "BOSS", xp: 250, scope: "Resilient Structured LLM Gateway combinando scrubbing, repair loop tipado, fallback entre provedores, streaming SSE e contabilidade exata em Decimal." }
+
+      - moduleId: "module-08"
+        dir: "curriculum/module-08-multitenant-rag"
+        order: 8
+        phase: 3
+        track: "Track 3: AI Systems, RAG, MCP & Agentic Backend"
+        title: "Module 8: RAG Multi-Tenant de Produção"
+        stages:
+          - { id: "08-01", mode: "BRIEFING", xp: 50, scope: "Contextual Retrieval, busca híbrida (Okapi BM25 + vetores + RRF), por que ACL pós-busca vaza dados e verificação de grounding." }
+          - { id: "08-02", mode: "AI_SYSTEMS", xp: 100, scope: "Chunking por sentença com overlap determinístico (doc_id:idx) e índice híbrido combinando Okapi BM25, vetores e Reciprocal Rank Fusion (RRF)." }
+          - { id: "08-03", mode: "AI_SYSTEMS", xp: 100, scope: "Isolamento multi-tenant com filtro ACL pré-recuperação (tenant + role + visibilidade) garantindo zero vazamento no ranking e no contexto." }
+          - { id: "08-04", mode: "AI_SYSTEMS", xp: 100, scope: "Citações verificadas ([doc_id:idx]), detecção de afirmações sem lastro lexical e fallback seguro (abstention)." }
+          - { id: "08-05", mode: "TRADE_OFF_QUIZ", xp: 75, scope: "Quando NÃO subir um Vector DB dedicado (PostgreSQL + pgvector + FTS), trade-offs de tamanho de chunk e estratégias de reranking." }
+          - { id: "08-06", mode: "WRITE_THE_TEST", xp: 175, scope: "Suíte de regressão validada por mutação provando bloqueio de vazamento cross-tenant no RAG e rejeição de citações alucinadas." }
+          - { id: "08-07", mode: "BOSS", kind: "BOSS", xp: 250, scope: "Multi-Tenant Grounded RAG Engine completo com ACL pré-busca, fusão híbrida BM25+RRF, citações verificadas e fallback offline." }
+
+      - moduleId: "module-09"
+        dir: "curriculum/module-09-mcp-tool-security"
+        order: 9
+        phase: 3
+        track: "Track 3: AI Systems, RAG, MCP & Agentic Backend"
+        title: "Module 9: MCP (Model Context Protocol) & Segurança de Tools"
+        stages:
+          - { id: "09-01", mode: "BRIEFING", xp: 50, scope: "Especificação oficial MCP, enquadramento JSON-RPC 2.0 (tools, resources, prompts), Excessive Agency e Indirect Prompt Injection." }
+          - { id: "09-02", mode: "AI_SYSTEMS", xp: 100, scope: "Servidor e cliente MCP em Python puro via JSON-RPC 2.0 offline: initialize, tools/list, tools/call, resources/read e códigos de erro padrão." }
+          - { id: "09-03", mode: "AI_SYSTEMS", xp: 100, scope: "Registro de ferramentas com schemas Pydantic estritos (extra='forbid'), políticas read-only vs efeito colateral e escopo por tenant." }
+          - { id: "09-04", mode: "AI_SYSTEMS", xp: 100, scope: "Blindagem de tools MCP (M6): guarda SSRF em tool HTTP, confinamento de path em tool de arquivo e sanitização de indirect prompt injection." }
+          - { id: "09-05", mode: "PR_REVIEW", xp: 75, scope: "Diff de servidor MCP expondo tool destrutiva sem aprovação, erro Confused Deputy (credencial global vs tenant) e payload sem limite." }
+          - { id: "09-06", mode: "BUG_HUNT", xp: 175, scope: "Servidor MCP funcional + incident.log (sem # TODO) com 3 vulnerabilidades ocultas: injeção de argumento, SSRF em fetch_resource e retorno sobrescrevendo instruções." }
+          - { id: "09-07", mode: "BOSS", kind: "BOSS", xp: 250, scope: "Hardened Offline MCP Server & Client Runtime multi-tenant com JSON-RPC 2.0, validação estrita, isolamento de recursos e trilha de auditoria." }
+
+      - moduleId: "module-10"
+        dir: "curriculum/module-10-agent-orchestration-evals"
+        order: 10
+        phase: 3
+        track: "Track 3: AI Systems, RAG, MCP & Agentic Backend"
+        title: "Module 10: Orquestração de Agentes, HITL & CI Evals"
+        stages:
+          - { id: "10-01", mode: "BRIEFING", xp: 50, scope: "Building Effective Agents (workflows determinísticos vs agentes), Supervisor -> Workers, checkpointing e quando NÃO usar multi-agentes." }
+          - { id: "10-02", mode: "AI_SYSTEMS", xp: 100, scope: "Máquina de estados determinística (PLAN -> ACT -> VERIFY -> DONE) com orçamento global (passos, tokens, USD) e encerramento controlado." }
+          - { id: "10-03", mode: "AI_SYSTEMS", xp: 100, scope: "Orquestrador Supervisor -> Workers com roteamento tipado, handoff mínimo por DTO (isolamento de contexto) e detecção de ping-pong." }
+          - { id: "10-04", mode: "AI_SYSTEMS", xp: 100, scope: "Checkpointing persistente e Human-in-the-Loop (HITL): pausar antes de ações de alto impacto, gravar snapshot e retomar idempotentemente." }
+          - { id: "10-05", mode: "AI_SYSTEMS", xp: 100, scope: "Harness de Evals offline para CI: golden datasets, Recall@K, MRR@K, groundedness, precisão de escolha de tool, p95 e gate de regressão de custo." }
+          - { id: "10-06", mode: "BUG_HUNT", xp: 175, scope: "Agente orquestrador completo + incident.log (sem # TODO) com loop infinito de tool calls, explosão de contexto no handoff e bypass do orçamento em retries." }
+          - { id: "10-07", mode: "BOSS", kind: "BOSS", xp: 250, scope: "Capstone: Governed Multi-Agent & MCP Triage Orchestrator unindo RAG multi-tenant, MCP endurecido, Supervisor -> Workers, HITL com checkpoint e evals." }
+
+  wave-5:
+    status: "completed"
+    goal: "Global sync, UI alignment (11 modules / 77 stages / Gates [4, 6, 10]), RAG evals, frontend build & full verification"
+    targets:
+      - "curriculum/modules-meta.yaml (all 11 modules module-00..module-10 with complete linkedinAngle, bossLinkedinAngle, reflectionPrompts)"
+      - "curriculum/projects.yaml (3 gates at requiredModulesCompleted: [4, 6, 10])"
+      - "src/pyquest/persistence/store.py & web/src/components/HeroCompanion.tsx (HERO_TIERS / HERO_TIER_CATALOG aligned to 10 core modules)"
+      - "web/src/pages/RoadmapPage.tsx (GATE_AFTER_MODULE_ID mapped to module-04, module-06, module-10)"
+      - "src/pyquest/rag/evaluator.py & src/pyquest/rag/pipeline.py (benchmark cases & citations updated for M0..M10)"
+      - "tests/test_curriculum_smoke.py, tests/test_oracle_rag.py, tests/test_api.py, tests/test_grader_diagnostics.py, README.md"
+      - "web/dist/ rebuilt via Docker node:22-alpine (npx tsc --noEmit && npm run build)"

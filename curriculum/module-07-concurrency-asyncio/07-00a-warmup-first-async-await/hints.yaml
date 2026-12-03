@@ -1,7 +1,0 @@
-hints:
-- Coroutines defined with `async def` must be `await`ed inside async code or driven from sync code using
-  `asyncio.run(...)`.
-- In `double_async`, yield once to the event loop with `await asyncio.sleep(0)` before returning `x *
-  2`; in `run_double`, pass `double_async(x)` to `asyncio.run(...)`.
-- Never call `double_async(x)` without `await` or `asyncio.run(...)`—calling an `async def` alone returns
-  an unexecuted coroutine object.

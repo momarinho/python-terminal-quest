@@ -1,4 +1,0 @@
-hints:
-  - "Model channel specialization via base-class severity comparison plus polymorphic subclass formatting, leaving orchestration inside `AlertDispatcher` without `isinstance` chains."
-  - "Implement case-insensitive severity ranking in `NotificationChannel.supports`, fill each subclass's `format_payload` (`super().__init__` is already wired), and dispatch across supporting channels."
-  - "Edge cases: always validate `severity` in `AlertDispatcher` raising `ValueError` on unknown levels even when no channels exist, and render `[SEVERITY]` tags using `severity.upper()`."

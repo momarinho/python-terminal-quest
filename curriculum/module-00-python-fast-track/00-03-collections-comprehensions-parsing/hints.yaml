@@ -1,0 +1,4 @@
+hints:
+  - "Parse each log token cleanly with `dict(part.split('=', 1) for part in line.split() if '=' in part)`."
+  - "Use a `set` comprehension for distinct services (`sorted(unique_services)`) and `Counter` for `ERROR` frequencies."
+  - "Back `RollingLatencyWindow` with `deque(maxlen=maxlen)` so evictions happen automatically in O(1) without calling `pop(0)`."

@@ -1,7 +1,0 @@
-hints:
-- 'Replace the placeholder `if False: yield ...` stub with `yield` or `yield from` so the function returns
-  a lazy `Iterator` rather than a `list`.'
-- In `iter_evens`, `range(0, limit + 1, 2)` produces every even integer up to `limit` inclusive; in `iter_non_empty`,
-  strip each string before checking truthiness.
-- Make sure `iter_evens(6)` includes `6` (`stop` in `range` is exclusive, so use `limit + 1`) and whitespace-only
-  strings `'   '` are skipped after `.strip()`.

@@ -1,4 +1,0 @@
-hints:
-  - "Protect invariants with `@property` descriptors over internal `_` attributes and use `typing.Protocol` for structural duck-typed sinks requiring zero base-class inheritance."
-  - "Complete `TokenBucket` validation (`__init__` routing `refill_rate` through its setter), implement `consume` and `refill`, implement `MemoryMetricsSink.emit`, and call `sink.emit(...)` inside `record_bucket_metrics` (`MetricsSink(Protocol)` and property getters are already provided)."
-  - "Edge cases: raise `ValueError` for `capacity <= 0`, `refill_rate <= 0`, `consume(count)` with `count <= 0`, or `refill(elapsed_seconds)` with `elapsed_seconds < 0`; clamp refilled tokens to `_capacity` and leave `_tokens` untouched when `consume` returns `False`."

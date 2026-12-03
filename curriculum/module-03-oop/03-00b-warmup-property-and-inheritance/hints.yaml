@@ -1,7 +1,0 @@
-hints:
-- Use `@property` for computed attributes accessed without parentheses, and override `label(self)` in
-  the subclass inheriting `self.name`.
-- In `Rectangle.area`, multiply `self.width` and `self.height`; in `AdminBadge`, `UserBadge.__init__`
-  already stores `self.name`.
-- 'Check the exact prefix in `AdminBadge.label()`: `''[ADMIN] ''` (with brackets and a single space) before
-  `{self.name}`.'

@@ -1,0 +1,64 @@
+id: "08-05"
+moduleId: "module-08"
+moduleTitle: "Module 8: Production Multi-Tenant RAG"
+title: "Trade-Off Quiz: Vector DBs vs pgvector, Chunk Sizing & Reranking"
+objective: "Evaluate production RAG infrastructure trade-offs: when PostgreSQL + pgvector + FTS beats a dedicated Vector DB, chunk size effects, and two-stage reranking."
+mode: TRADE_OFF_QUIZ
+kind: STANDARD
+xp: 75
+tags:
+  - "Trade-Offs"
+  - "pgvector"
+  - "Chunking"
+  - "Reranking"
+assessment:
+  scenario: "Your platform team is reviewing the architecture of a multi-tenant B2B RAG system storing 400,000 document chunks alongside PostgreSQL billing and RBAC tables."
+  questions:
+    - id: "q-pgvector-vs-dedicated"
+      prompt: "Decision A: Your SaaS already runs PostgreSQL 16 with strict tenant_id and role tables, and expects ~400,000 chunks over the next year. A colleague proposes deploying a separate managed Vector DB cluster. What is the strongest engineering decision?"
+      multi_select: false
+      options:
+        - id: "stay-on-postgres"
+          label: "Use PostgreSQL + pgvector (HNSW) + native tsvector/GIN FTS inside the existing database so pre-retrieval ACL joins and chunk updates stay ACID-consistent without dual-write drift."
+          is_correct: true
+          explanation: "At ~400k chunks, pgvector + tsvector in PostgreSQL provides hybrid search with transactional ACL consistency and zero cross-system sync pipelines."
+        - id: "separate-vectordb-always"
+          label: "Always deploy a dedicated Vector DB even at 400k chunks because PostgreSQL cannot filter rows by tenant_id before vector search."
+          is_correct: false
+          explanation: "PostgreSQL natively supports relational WHERE tenant_id = ... AND role IN (...) filters alongside pgvector and GIN FTS indexes in one query plan."
+        - id: "drop-acl-sync"
+          label: "Move chunks to a separate Vector DB without storing tenant metadata, and filter permissions in Python after fetching top-100 vectors."
+          is_correct: false
+          explanation: "Post-retrieval filtering risks top-K starvation and cross-tenant data leakage."
+    - id: "q-chunk-size-tradeoff"
+      prompt: "Decision B: Engineers debate chunk sizes for technical runbooks. Which two trade-offs accurately describe going too small (40 tokens) vs too large (2,000 tokens)?"
+      multi_select: true
+      options:
+        - id: "too-small-fragments"
+          label: "Overly tiny chunks fragment procedures and conditions across boundaries, forcing retrieval to pull many disconnected fragments to reconstruct one rule."
+          is_correct: true
+          explanation: "When a rule spans 3-4 sentences, tiny chunks split preconditions from actions and reduce self-contained evidence."
+        - id: "too-large-dilutes"
+          label: "Overly huge chunks dilute embedding specificity and inject irrelevant paragraphs into the prompt, increasing token cost and 'lost-in-the-middle' distraction."
+          is_correct: true
+          explanation: "Large chunks blend unrelated topics into one vector and waste context budget on off-topic text."
+        - id: "larger-always-higher-precision"
+          label: "Larger chunks always improve precision@K and citation granularity because the LLM receives entire manuals per chunk."
+          is_correct: false
+          explanation: "Coarse 2,000-token chunks worsen citation precision and bury the relevant sentence inside noisy surrounding text."
+    - id: "q-reranking-strategy"
+      prompt: "Decision C: Top-5 recall looks good in candidate generation (top-50 hybrid BM25+RRF), but irrelevant chunks still sneak into positions 1-3. How should you integrate a cross-encoder reranker without blowing p95 latency?"
+      multi_select: false
+      options:
+        - id: "two-stage-rerank"
+          label: "Keep fast hybrid BM25+vector RRF as stage 1 to fetch top-K candidates (e.g. top-30 to top-50), and run the cross-encoder reranker only on those candidates to pick the final top-5."
+          is_correct: true
+          explanation: "Two-stage retrieval bounds expensive query-document cross-attention to a small candidate set while dramatically improving top-5 ordering."
+        - id: "rerank-full-corpus"
+          label: "Score all 400,000 chunks directly with the cross-encoder on every user query and remove BM25 and embeddings."
+          is_correct: false
+          explanation: "Cross-encoders require running a transformer forward pass per (query, chunk) pair, making full-corpus scoring orders of magnitude too slow."
+        - id: "rerank-before-acl"
+          label: "Run the cross-encoder over all tenants' chunks first, then apply ACL checks to the top-5 reranked outputs."
+          is_correct: false
+          explanation: "Reranking before ACL filtering wastes compute on unauthorized chunks and suffers from top-K starvation."

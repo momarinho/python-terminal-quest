@@ -1,4 +1,0 @@
-hints:
-  - "Use `zip(..., strict=True)` to lock parallel sequences together, `enumerate(..., start=1)` for 1-based positions, and a `while` loop when iteration stops dynamically on a shrinking budget."
-  - "Iterate node/latency pairs into `'node:latencyms'` strings, scan error rates returning on first exceedance, and grow `delay` geometrically from `initial_delay_ms` while updating remaining budget on each simulated attempt."
-  - "Edge cases: remember the trailing `'ms'` suffix (e.g. `'n1:12ms'`), return `None` if no rate exceeds `threshold`, and guard `initial_delay_ms <= 0`, `budget_ms <= 0`, or `max_attempts <= 0` returning `[]`."

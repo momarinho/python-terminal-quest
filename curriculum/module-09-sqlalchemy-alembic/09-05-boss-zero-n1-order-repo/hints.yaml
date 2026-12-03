@@ -1,4 +1,0 @@
-hints:
-  - "Unify SQLAlchemy 2.0 `version_id_col` optimistic locking, zero-N+1 `selectinload`, and pre-scaffolded `ConfigDict(from_attributes=True)` DTOs (`schemas.py`) so repository callers never leak ORM instances or trigger query storms."
-  - "Configure `Product` (`version_id_col`), bidirectional `Order.lines`, stock validation + `StaleDataError -> OrderConflictError` handling in `place_order`, and `.options(selectinload(Order.lines))` in `list_orders_dto`."
-  - "Edge cases: reject blank `customer_email`, empty `items`, or `qty <= 0`; raise `InsufficientStockError` when stock is too low; call `session.flush()` inside `try ... except StaleDataError` before `OrderDTO.model_validate(order)`; enforce `<= 2` SQL queries in `list_orders_dto`."

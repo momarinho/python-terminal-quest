@@ -1,0 +1,14 @@
+id: "03-05"
+moduleId: "module-03"
+moduleTitle: "Module 3: PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops"
+title: "ACID Savepoints, Optimistic Locking & Alembic Migrations"
+objective: "Isolate partial failures with session.begin_nested() savepoints, prevent lost updates via SQLAlchemy version_id_col + StaleDataError, and write reversible Alembic upgrade/downgrade migrations."
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 100
+tags:
+  - "ACID & Savepoints"
+  - "Optimistic Locking"
+  - "StaleDataError"
+  - "Alembic"
+entryFile: service.py

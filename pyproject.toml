@@ -53,6 +53,7 @@ filterwarnings = [
 target-version = "py313"
 line-length = 100
 src = ["src", "tests"]
+extend-exclude = [".agents/workflows"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

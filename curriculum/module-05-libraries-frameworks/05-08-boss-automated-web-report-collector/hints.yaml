@@ -1,4 +1,0 @@
-hints:
-  - "Compose the pipeline across three focused modules: resilient HTTP fetching (`fetcher.py`), HTML table extraction (`parser.py`), and Pandas + headless `Agg` chart/Markdown reporting (`reporter.py`)."
-  - "Wrap `requests.RequestException` into `FetchError` in `fetch_html`, parse `table#metrics tbody tr` into row dicts in `parse_metrics_table`, and group/sort by region before saving PNG + Markdown outputs."
-  - "Edge cases: skip HTML rows with `< 3` cells or non-int latencies; sort summary by `avg_latency_ms` desc then `region` asc; round `avg_latency_ms` to 2 decimals (`:.2f` in Markdown); close the Matplotlib figure in `finally:`."

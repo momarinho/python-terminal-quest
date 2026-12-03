@@ -1,0 +1,4 @@
+hints:
+  - "Make `stream_parsed_amounts` a true generator function using `yield (account_id, amount)`—avoid building and returning a `list`."
+  - "Creating temp files inside `/tmp` and calling `os.replace` across mounts fails with `EXDEV`; always pass `dir=target.parent` to `NamedTemporaryFile`."
+  - "Wrap the temp-file write + `os.replace` inside `try/except:` so any write failure deletes the temporary file (`Path(tmp_name).unlink(missing_ok=True)`) before re-raising."

@@ -1,0 +1,4 @@
+hints:
+  - "Start with `knowledge.py` and `mcp_tools.py`: apply ACL filtering before scoring chunks, and check both `caller_tenant_id` equality and `scan_prompt_injection(...)` on tool inputs and outputs."
+  - "In `checkpoint.py` and `orchestrator.py`, persist `TriageSnapshot` before calling any `high_impact=True` MCP tool (`WAITING_APPROVAL`), and check `action_id in snapshot.executed_action_ids` in `resume()` for strict idempotency."
+  - "In `orchestrator.py`, charge every `PlannerResponse` to the budget immediately, enforce `max_ping_pong` on alternating `(prev_worker, next_worker)` edges, and reuse `compute_recall_at_k` / `compute_mrr_at_k` / `nearest_rank_percentile` logic inside `evaluate_triage_suite`."

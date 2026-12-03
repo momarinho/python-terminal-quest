@@ -1,9 +1,0 @@
-hints:
-- Lock request DTOs against unexpected properties using `model_config = ConfigDict(extra='forbid')`,
-  and use a separate public response schema excluding internal audit/risk keys.
-- Validate `X-Tenant-ID` and `X-User-ID` inside an `Annotated[..., Header()]` dependency
-  returning `HTTPException(401)` on blank headers, then verify `note['tenant_id']
-  == actor.tenant_id and note['owner_id'] == actor.user_id`.
-- Always return HTTP `404` (never `403` and never mutating state) when a note ID belongs
-  to another tenant or owner, and strip whitespace safely on `NoteCreateRequest` /
-  `NoteUpdateRequest`.

@@ -1,4 +1,0 @@
-hints:
-  - "Decouple interchangeable algorithms behind `Protocol` contracts (`PricingStrategy`, `InvoiceRepository`) and construct concrete strategies from string names in a factory function."
-  - "Implement discount strategies (`NoDiscount`, `FlatDiscount`, `PercentDiscount`) and `create_pricing_strategy` in `patterns.py`, `InMemoryInvoiceRepository` storage, and `BillingService.create_invoice` in `service.py`."
-  - "Edge cases: clamp `FlatDiscount` at `Decimal('0.00')`; quantize `PercentDiscount` with `ROUND_HALF_UP`; reject blank `invoice_id`, negative `subtotal`, or unknown strategy kinds with `ValueError`; return/save `{'id', 'subtotal', 'total'}`."

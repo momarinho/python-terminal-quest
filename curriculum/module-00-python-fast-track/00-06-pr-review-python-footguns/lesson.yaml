@@ -1,0 +1,51 @@
+id: "00-06"
+moduleId: "module-00"
+moduleTitle: "Module 0: Python 3.13 Syntax Fast-Track"
+title: "PR Review: Spotting Classic Python Footguns"
+objective: "Inspect a 30-line helper PR diff and identify mutable default state sharing, float money drift, and bare except hazards."
+mode: PR_REVIEW
+kind: STANDARD
+xp: 75
+tags:
+  - "Fast-Track"
+  - "PR Review"
+  - "Python Footguns"
+assessment:
+  scenario: "A teammate opened PR #104 adding an invoice accumulator helper for nightly billing."
+  diffFilename: "billing_helper.py"
+  codeDiff: |
+    @@ -1,14 +1,19 @@
+    -def accumulate_batch(charges: list[str]) -> float:
+    -    return sum(float(c) for c in charges)
+    +def accumulate_batch(
+    +    charges: list[str],
+    +    audit_log: list[str] = [],
+    +) -> tuple[float, list[str]]:
+    +    total = 0.0
+    +    for raw in charges:
+    +        try:
+    +            total += round(float(raw), 2)
+    +        except:
+    +            audit_log.append(f"skipped:{raw}")
+    +    return round(total, 2), audit_log
+  questions:
+    - id: "q-footguns"
+      prompt: "Which defects in PR #104 would break production correctness or reliability?"
+      multi_select: true
+      options:
+        - id: "mutable-default"
+          label: "audit_log: list[str] = [] creates one shared list across all calls that omit audit_log."
+          is_correct: true
+          explanation: "Default values are evaluated once when def runs; every subsequent batch appends to and inherits previous errors."
+        - id: "float-money"
+          label: "Using float(raw) + round(total, 2) introduces binary IEEE-754 drift instead of exact Decimal."
+          is_correct: true
+          explanation: "Binary floats cannot represent tenths cleanly, causing cent-level reconciliation mismatches at scale."
+        - id: "bare-except"
+          label: "Bare except: catches BaseException (including KeyboardInterrupt/CancelledError) and masks bugs."
+          is_correct: true
+          explanation: "Always catch specific expected exceptions like (InvalidOperation, ValueError) rather than bare except."
+        - id: "tuple-return"
+          label: "Returning tuple[float, list[str]] triggers a SyntaxError in Python 3.13."
+          is_correct: false
+          explanation: "Built-in generic annotations like tuple[float, list[str]] are valid PEP 585 syntax in Python 3.9+."

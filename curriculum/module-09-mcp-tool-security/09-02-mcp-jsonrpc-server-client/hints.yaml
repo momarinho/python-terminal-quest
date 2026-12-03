@@ -1,0 +1,4 @@
+hints:
+  - "In `MCPServer.handle_raw`, catch `json.JSONDecodeError` first to return `-32700`, and only serialize a reply when `handle_request` returns a non-`None` dict."
+  - "Enforce `self._initialized` before dispatching `tools/list`, `tools/call`, or `resources/read`, returning `INVALID_REQUEST` (-32600) if `initialize` has not run yet."
+  - "In `MCPClient._request`, increment a sequential integer `id`, raise `MCPRPCError` whenever `'error'` is in the parsed response, and use a separate notification helper (without `'id'`) for `notifications/initialized`."

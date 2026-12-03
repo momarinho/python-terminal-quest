@@ -1,7 +1,0 @@
-hints:
-- Dataclass field defaults are declared right on the field annotation; never use `[]` as a default argument
-  in functions (`None` + local copy instead).
-- Update `Badge.points` default to `10`, format `badge.name` and `badge.points` with an f-string in `format_badge`,
-  and initialize a fresh list in `add_tag` when `tags is None`.
-- In `add_tag`, copy `list(tags)` when `tags is not None` so the caller's original list is never mutated,
-  then append `'verified'`.

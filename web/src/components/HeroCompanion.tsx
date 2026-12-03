@@ -192,31 +192,31 @@ export const HERO_TIER_CATALOG: HeroTierMeta[] = [
   },
   {
     tier: 2,
-    requiredModules: 3,
+    requiredModules: 2,
     title: 'Explorer',
     gearLabel: 'Hooded Cloak & Cyan Rune',
-    lore: 'Cloaked in structural protocols, O(1) deques, and lazy generator streams.',
+    lore: 'Earned after conquering Track 1 (Architecture, Concurrency & Runtime).',
   },
   {
     tier: 3,
-    requiredModules: 6,
+    requiredModules: 4,
     title: 'Async Knight',
     gearLabel: 'Visor Helm & Concurrency Sparks',
-    lore: 'Forged in TaskGroups, process pools, and zero-N+1 SQL execution plans.',
+    lore: 'Forged in PostgreSQL, SQLAlchemy 2.0, and Production FastAPI systems.',
   },
   {
     tier: 4,
-    requiredModules: 10,
+    requiredModules: 6,
     title: 'Backend Architect',
     gearLabel: 'Gilded Mantle & Rune Tome',
-    lore: 'Commanding FastAPI gateways, RFC 7807 contracts, Outbox relays, and Circuit Breakers.',
+    lore: 'Commanding FastAPI gateways, Distributed Resilience, and OWASP AppSec.',
   },
   {
     tier: 5,
-    requiredModules: 13,
-    title: 'AI & AppSec Grandmaster',
+    requiredModules: 10,
+    title: 'AI & Agentic Grandmaster',
     gearLabel: 'Emerald-Gold Crown & Aura',
-    lore: 'Master of grounded hybrid RAG, production LLM evals, and OWASP API security defense.',
+    lore: 'Master of LLM structured gateways, multi-tenant RAG, hardened MCP security, and governed agentic evals.',
   },
 ];
 
@@ -1716,8 +1716,8 @@ export const HeroArmoryModal: React.FC<HeroArmoryModalProps> = ({
                 Hero Companion Evolution &amp; Armory
               </h2>
               <p className="text-xs text-slate-400">
-                Clear all stages in a realm to unlock higher tiers ({hero.completedModules}/12
-                modules cleared).
+                Clear all stages in a realm to unlock higher tiers ({hero.completedModules}/10
+                core modules cleared).
               </p>
             </div>
           </div>

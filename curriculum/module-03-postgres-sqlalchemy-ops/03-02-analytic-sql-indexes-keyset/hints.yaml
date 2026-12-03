@@ -1,0 +1,4 @@
+hints:
+  - "For NULL-safe anti-joins, prefer WHERE NOT EXISTS (SELECT 1 FROM refunds r WHERE r.customer_id = c.id) because NOT IN returns empty results whenever any subquery row is NULL."
+  - "In create_audit_index, put equality predicates before the ORDER BY column: (tenant_id, severity, created_at DESC). Check row[3] of EXPLAIN QUERY PLAN for 'USING INDEX' vs 'SCAN '."
+  - "For keyset pagination, fetch limit + 1 rows to compute has_more without a COUNT(*), slice [:limit], and filter next pages with WHERE (created_at < ?) OR (created_at = ? AND id < ?)."

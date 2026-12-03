@@ -1,7 +1,0 @@
-hints:
-- Any class implementing a matching method signature satisfies a `Protocol` structurally without inheriting
-  from it.
-- In `MemoryNotifier.send`, append the `(recipient, msg)` tuple to `self.sent`; in `welcome_user`, invoke
-  `notifier.send(...)` before returning the status string.
-- 'Verify exact spelling: `''Welcome!''` (capital W and exclamation mark) passed to `notifier.send`, and
-  `''welcomed:<email>''` returned.'

@@ -1,4 +1,0 @@
-hints:
-  - "Measure Python memory and hot call paths safely by respecting any pre-existing `tracemalloc` state and wrapping profiler start/stop inside `try ... finally:`."
-  - "Check `tracemalloc.is_tracing()` before calling `start()` or `reset_peak()` in `profile_memory_peak`; in `profile_top_functions`, profile under `cProfile.Profile()` and transform `pstats.Stats(pr).stats` items sorted by `(-cumtime, func_name)`."
-  - "Edge cases: never call `tracemalloc.stop()` if `tracemalloc` was already active when called; validate `limit >= 1` raising `ValueError`; unpack 5-tuples `(cc, nc, tt, ct, callers)` cleanly."

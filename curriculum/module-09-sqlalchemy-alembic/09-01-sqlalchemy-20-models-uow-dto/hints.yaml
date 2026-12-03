@@ -1,4 +1,0 @@
-hints:
-  - "Define typed SQLAlchemy 2.0 `Mapped`/`mapped_column` relationships (`models.py`) and convert ORM objects into Pydantic `from_attributes=True` DTOs (`schemas.py` is pre-scaffolded) before closing `Session`."
-  - "Wire bidirectional `Customer.subscriptions <-> Subscription.customer` in `models.py`; in `service.py`, run writes inside `with Session(engine) as session, session.begin():` and read summaries with `selectinload(Customer.subscriptions)`."
-  - "Edge cases: normalize `email` and `plan` via `.strip().lower()` rejecting blank strings with `ValueError`; call `session.flush()` after `session.add(customer)` so `id` is populated BEFORE `CustomerDTO.model_validate(customer)`!"

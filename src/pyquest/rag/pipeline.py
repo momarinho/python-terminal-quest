@@ -41,7 +41,7 @@ _VAGUE_QUERY_PATTERNS = (
 
 
 class _ExactMatchTtlCache:
-    """Bounded exact-match TTL cache (Week 6 pattern) for repeated Oracle queries."""
+    """Bounded exact-match TTL cache (Module 4 pattern) for repeated Oracle queries."""
 
     def __init__(self, *, max_entries: int = 256, ttl_seconds: float = 300.0) -> None:
         self._max_entries = max_entries
@@ -305,7 +305,7 @@ class AgenticRagOracle(RagPipeline):
         system_prompt = (
             "You are the Socratic Staff Python Mentor inside Python Terminal Quest.\n"
             "Rules:\n"
-            "1. Ground every explanation in the retrieved lesson context and cite lesson IDs like [09-02].\n"
+            "1. Ground every explanation in the retrieved lesson context and cite lesson IDs like [03-07] or [08-07].\n"
             "2. Diagnose the learner's active code, AST gaps, and latest pytest failure concisely.\n"
             "3. NEVER provide a full copy-paste solution to the exercise; guide with targeted hints or tiny 2-4 line illustrative snippets."
         )
@@ -386,7 +386,7 @@ class AgenticRagOracle(RagPipeline):
 
         matched_notes = self._search_learner_notes(lesson.id, query_seed, learner_notes)
 
-        # Week 6 Optimization: Exact-match TTL cache lookup
+        # Module 4 Optimization: Exact-match TTL cache lookup
         cache_key = self._build_cache_key(
             lesson.id,
             scrubbed_question,
@@ -423,7 +423,7 @@ class AgenticRagOracle(RagPipeline):
             f"hybrid_retrieve: Okapi BM25 + dense vector RRF top-{len(hits) or 0}"
         )
 
-        # Node 3 & 4: Document Grader + Adaptive Query Rewriter (Week 7 Agentic pattern)
+        # Node 3 & 4: Document Grader + Adaptive Query Rewriter (Modules 8-10 Agentic pattern)
         rewrote_query = False
         if _needs_adaptive_rewrite(scrubbed_question, hits, scrubbed_diagnostics):
             rewritten_query = self._rewrite_query(

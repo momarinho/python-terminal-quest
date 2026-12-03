@@ -1,4 +1,0 @@
-hints:
-  - "Look at `incident.log`: after SIGTERM arrived, the worker either dropped `job-2` in `PROCESSING` state, kept claiming `job-3`, or skipped `resource.close()`."
-  - "Use two `threading.Event`s: `_shutdown_event` for `SIGTERM`/`request_shutdown()`, and a per-job `done_event` inside a `daemon=True` thread so `run()` can wait up to `drain_timeout_sec` once shutdown starts."
-  - "Always call `queue.requeue(job_id)` when `done_event` times out after `drain_timeout_sec` (or on handler error), and guarantee `self._resource.close()` runs once inside `finally:`."

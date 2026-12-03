@@ -1,4 +1,0 @@
-hints:
-  - "Centralize RFC 7807 `application/problem+json` error formatting inside FastAPI exception handlers so both domain errors and `422` validation failures share a consistent JSON envelope."
-  - "Use the pre-defined `DomainProblemError` subclasses in `errors.py`, register `@app.exception_handler(DomainProblemError)` and `@app.exception_handler(RequestValidationError)` in `register_problem_handlers(app)`, and mount `/orders` routes in `app.py`."
-  - "Edge cases: set `media_type='application/problem+json'`; return `type='urn:problem:validation-error'` on `RequestValidationError` (`422`) with JSON-safe `[{'loc': list(...), 'msg': str(...), 'type': str(...)}]` entries and `instance=request.url.path`."

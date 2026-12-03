@@ -1,0 +1,4 @@
+hints:
+  - "Fetch all Products in reserve_order and cancel_order with a single session.scalars(select(Product).where(Product.sku.in_(skus))).all() mapped into a {sku: product} dict."
+  - "Wrap session.flush() in try ... except StaleDataError as exc: raise ReservationConflictError(...) from exc so stale concurrent stock mutations never silently overwrite."
+  - "In list_orders_dto, attach .options(selectinload(Order.lines)) so fetching 25+ orders with all line items runs in at most 2 SQL statements."

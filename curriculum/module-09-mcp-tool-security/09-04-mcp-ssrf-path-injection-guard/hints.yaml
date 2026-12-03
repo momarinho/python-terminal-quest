@@ -1,0 +1,4 @@
+hints:
+  - "In `sanitize_tool_output`, strip zero-width chars (`\\u200b`, `\\u200c`, `\\u200d`, `\\ufeff`) and non-printable control characters first so attackers cannot split keywords like `sys\\u200btem override`."
+  - "In `validate_http_target`, unwrap `addr = ip.ipv4_mapped or ip` for every IP returned by `resolver(hostname)`, and in `safe_http_fetch` call `validate_http_target(urljoin(current.url, location), ...)` before fetching the redirected hop."
+  - "In `read_confined_file`, iterate over `rel.parts` from `base_dir` checking `cursor.is_symlink()` on each segment before calling `resolve().is_relative_to(base_dir.resolve())`, and pass the read text through `sanitize_tool_output`."

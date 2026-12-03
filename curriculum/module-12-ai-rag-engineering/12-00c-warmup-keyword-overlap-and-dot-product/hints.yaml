@@ -1,6 +1,0 @@
-hints:
-- Extract lowercase alphanumeric tokens via `re.findall(r'[a-z0-9]+', text.lower())` into sets, and pair
-  vector elements with `zip(a, b, strict=True)`.
-- In `keyword_overlap`, divide `len(q_words & d_words)` by `len(q_words)`; in `dot_product`, sum `x *
-  y` across paired floats.
-- Always return `0.0` when `query` yields zero words to avoid `ZeroDivisionError`.

@@ -1,0 +1,4 @@
+hints:
+  - "Keep `errors.py` as the single source of truth for `REQUEST_ID_CTX`, `GatewayProblemError` subclasses (including `RateLimitError` with `Retry-After`), and `register_problem_handlers(app)`."
+  - "In `security.py`, raise `UnauthorizedError` (`401`) for missing/invalid/expired JWTs and `ForbiddenError` (`403`) in `require_roles`; in `middleware.py`, wrap `await call_next(request)` in `try ... finally:` so `REQUEST_ID_CTX.reset(token)` always runs."
+  - "In `app.py`, enforce `rate_limiter.allow(x_client_id)` on `/admin/*`, publish `'policy.created'` events to `AuditEventBroker` inside `POST /admin/policies`, and stream `text/event-stream` frames + `: heartbeat` comments in `GET /admin/audit/stream` with `finally: broker.unsubscribe(queue)`."

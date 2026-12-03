@@ -1,7 +1,0 @@
-hints:
-- Use `if / elif / else` ordered from the highest threshold (`>= 30`) downward, and use `is None` (never
-  truthiness) when `0` is a valid numeric input.
-- In `classify_temp`, check `celsius >= 30` first, `elif celsius >= 15:` second, and `else:` for `'COLD'`.
-  In `normalize_retries`, branch explicitly on `retries is None`.
-- 'Watch boundary values: `15` must return `''WARM''` (inclusive `>= 15`), and `normalize_retries(0)`
-  must return `0`, not `3`.'

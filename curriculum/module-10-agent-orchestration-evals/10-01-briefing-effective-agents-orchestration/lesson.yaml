@@ -1,0 +1,65 @@
+id: "10-01"
+moduleId: "module-10"
+moduleTitle: "Module 10: Agent Orchestration, HITL & CI Evals"
+title: "Briefing: Effective Agents, Supervisor -> Workers & Checkpointing"
+objective: "Master Anthropic's Building Effective Agents principles: choosing deterministic workflows over open-ended agents, designing Supervisor -> Workers with isolated DTO handoffs, enforcing HITL checkpoints, and knowing when NOT to use multi-agent systems."
+mode: BRIEFING
+kind: STANDARD
+xp: 50
+tags:
+  - "Briefing"
+  - "Agent Orchestration"
+  - "Supervisor Workers"
+  - "HITL"
+  - "Evals"
+assessment:
+  scenario: "You are architecting an AI Incident Triage and Remediation service for an internal platform team. Stakeholders want an autonomous multi-agent swarm, while production SREs demand deterministic costs, zero leaked tenant context, and human sign-off before any destructive mutation."
+  questions:
+    - id: "q1-workflows-vs-agents"
+      prompt: "Following 'Building Effective Agents' guidance, when should you choose a deterministic workflow (explicit state machine or pipeline) instead of an open-ended autonomous agent loop?"
+      multi_select: false
+      options:
+        - id: "predictable-control-flow"
+          label: "When the task decomposes into well-understood steps with predictable control flow—deterministic workflows keep latency, USD cost, and failure modes bounded, reserving autonomous tool loops only for open-ended exploration."
+          is_correct: true
+          explanation: "Deterministic workflows (prompt chaining, routing, evaluator-optimizer loops) minimize variance, cost, and debugging surface. Autonomous agent loops are justified only when step count and tool sequences cannot be predetermined."
+        - id: "always-autonomous-swarm"
+          label: "Always prefer an autonomous multi-agent loop even for fixed ETL or classification tasks because dynamic planning eliminates the need for schemas."
+          is_correct: false
+          explanation: "Unbounded loops add unnecessary token cost, nondeterministic latency, and failure surface without improving predictable workflows."
+        - id: "no-budgets-needed"
+          label: "Only when the LLM provider offers unlimited rate limits, since workflows do not require step or USD budgets."
+          is_correct: false
+          explanation: "Production workflows still enforce token, latency, and USD budgets alongside deterministic state transitions."
+    - id: "q2-supervisor-workers-handoff"
+      prompt: "In a Supervisor -> Workers architecture, why must the supervisor hand off a minimal typed WorkerTaskDTO instead of passing the full conversation transcript and raw tool logs?"
+      multi_select: false
+      options:
+        - id: "context-isolation-and-cost"
+          label: "Minimal typed DTOs isolate worker context (preventing prompt-injection bleed, quadratic token growth, and irrelevant history noise) while keeping routing decisions and allowed tools explicitly validated."
+          is_correct: true
+          explanation: "Passing entire transcripts causes context bloat, degrades attention across irrelevant turns, and risks leaking cross-task or untrusted text into downstream workers."
+        - id: "workers-need-all-logs"
+          label: "Workers actually require the entire raw transcript so they can freely call any tool registered on the supervisor."
+          is_correct: false
+          explanation: "Granting every worker full history and unrestricted tools violates least privilege and causes context explosion."
+        - id: "dtos-bypass-ping-pong"
+          label: "DTOs automatically eliminate ping-pong loops between Worker A and Worker B without needing cycle detection or hop caps."
+          is_correct: false
+          explanation: "Minimal DTOs control context scope, not routing cycles; the supervisor still needs explicit hop caps and ping-pong detection."
+    - id: "q3-hitl-and-when-not-multiagent"
+      prompt: "Which two architectural decisions protect production reliability and engineering simplicity in agentic backends?"
+      multi_select: true
+      options:
+        - id: "checkpoint-before-high-impact"
+          label: "Persist a durable state snapshot BEFORE executing high-impact/mutating actions (e.g., refunds, key rotation) and require idempotent Human-in-the-Loop (HITL) resume so retries never double-execute side effects."
+          is_correct: true
+          explanation: "Pausing and persisting a checkpoint before irreversible tools guarantees humans approve blast radius, and idempotent action keys prevent duplicate mutations when approvals are retried."
+        - id: "avoid-unneeded-multiagent"
+          label: "Avoid multi-agent orchestration when a single well-prompted model with typed read-only tools and a deterministic evaluator satisfies latency and accuracy targets in offline CI evals."
+          is_correct: true
+          explanation: "Multi-agent coordination introduces handoff latency, routing errors, and ping-pong risk. Start with the simplest composable workflow that passes your CI eval gates."
+        - id: "skip-ci-evals"
+          label: "Deploy prompt and tool-routing changes straight to production and replace offline golden eval suites with ad-hoc manual chat spot-checks."
+          is_correct: false
+          explanation: "Without automated offline CI evals (Recall@K, MRR@K, groundedness, tool accuracy, p95, and USD gates), regressions silently ship to production."

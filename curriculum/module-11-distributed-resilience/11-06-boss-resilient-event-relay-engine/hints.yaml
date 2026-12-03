@@ -1,4 +1,0 @@
-hints:
-  - "Unify SHA-256 idempotent command ingestion, SQLite `PENDING` outbox persistence, injectable-clock `CircuitBreaker` protection, and DLQ quarantine so downstream outages don't burn retry budgets."
-  - "Persist canonical `idempotency_keys` + `outbox_events` atomically in `submit_command`, and relay `PENDING` rows through `breaker.call(...)` inside `dispatch_pending`, handling `CircuitOpenError` separately from transport exceptions."
-  - "Edge cases: derive `event_id = f'evt-{idempotency_key.strip()}'`; on `CircuitOpenError`, increment `skipped_circuit_open` leaving row `'PENDING'` and `attempts` UNCHANGED; on transport errors, increment `attempts` and quarantine to `'DEAD_LETTER'` at `attempts >= max_attempts`."

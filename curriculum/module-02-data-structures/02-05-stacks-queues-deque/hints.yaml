@@ -1,4 +1,0 @@
-hints:
-  - "Use a LIFO `list` stack for balanced delimiter matching and a bounded `collections.deque` ring buffer for O(1) FIFO enqueues, evictions, and selective draining."
-  - "Verify closing brackets against expected openers on the stack; in `BoundedEventQueue`, track evictions before pushing into a full `deque` and cycle non-matching items cleanly when draining by prefix."
-  - "Edge cases: reject `maxlen < 1` with `ValueError`, count each manual/automatic overflow in `_evicted`, verify the stack is empty at string end, and preserve FIFO order of non-drained events."

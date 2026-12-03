@@ -8,7 +8,9 @@ from typing import Any
 import yaml
 
 from pyquest.domain.models import (
+    ASSESSMENT_MODES,
     ChecklistItemSpec,
+    LessonAssessment,
     LessonKind,
     LessonMode,
     LessonRuntime,
@@ -202,6 +204,8 @@ class CurriculumLoader:
                         title=str(entry["title"]),
                         phase=int(entry.get("phase", 1)),
                         subtitle=str(entry.get("subtitle", "")),
+                        track=str(entry["track"]) if entry.get("track") is not None else None,
+                        optional=bool(entry.get("optional", False)),
                         insight=insight,
                     )
                 )
@@ -242,27 +246,44 @@ class CurriculumLoader:
         concept_markdown = concept_path.read_text(encoding="utf-8")
 
         hints_path = lesson_dir / "hints.yaml"
-        if not hints_path.exists():
+        if hints_path.exists():
+            hints_raw = yaml.safe_load(hints_path.read_text(encoding="utf-8")) or {}
+            hints = [str(h).strip() for h in hints_raw.get("hints", []) if str(h).strip()]
+        elif mode in ASSESSMENT_MODES:
+            hints = []
+        else:
             raise FileNotFoundError(f"Missing hints.yaml for lesson {lesson_id}")
-        hints_raw = yaml.safe_load(hints_path.read_text(encoding="utf-8")) or {}
-        hints = [str(h).strip() for h in hints_raw.get("hints", []) if str(h).strip()]
 
-        starter_files = _read_tree(lesson_dir / "starter")
-        solution_files = _read_tree(lesson_dir / "solution")
-        test_files = _read_tree(lesson_dir / "tests")
+        assessment: LessonAssessment | None = None
+        if data.get("assessment") is not None:
+            assessment = self._parse_and_validate_assessment(lesson_id, data["assessment"])
 
-        if not starter_files:
-            raise ValueError(f"Lesson {lesson_id} has empty starter/ directory")
-        if not solution_files:
-            raise ValueError(f"Lesson {lesson_id} has empty solution/ directory")
-        if not test_files:
-            raise ValueError(f"Lesson {lesson_id} has empty tests/ directory")
+        if mode in ASSESSMENT_MODES:
+            if assessment is None:
+                raise ValueError(
+                    f"Lesson {lesson_id} with mode {mode} requires an 'assessment' block in lesson.yaml"
+                )
+            starter_files: dict[str, str] = {}
+            solution_files: dict[str, str] = {}
+            test_files: dict[str, str] = {}
+            entry_file = str(data.get("entryFile") or "")
+        else:
+            starter_files = _read_tree(lesson_dir / "starter")
+            solution_files = _read_tree(lesson_dir / "solution")
+            test_files = _read_tree(lesson_dir / "tests")
 
-        entry_file = str(data.get("entryFile") or next(iter(starter_files)))
-        if entry_file not in starter_files:
-            raise ValueError(f"Lesson {lesson_id}: entryFile '{entry_file}' not found in starter/")
-        if entry_file not in solution_files:
-            raise ValueError(f"Lesson {lesson_id}: entryFile '{entry_file}' not found in solution/")
+            if not starter_files:
+                raise ValueError(f"Lesson {lesson_id} has empty starter/ directory")
+            if not solution_files:
+                raise ValueError(f"Lesson {lesson_id} has empty solution/ directory")
+            if not test_files:
+                raise ValueError(f"Lesson {lesson_id} has empty tests/ directory")
+
+            entry_file = str(data.get("entryFile") or next(iter(starter_files)))
+            if entry_file not in starter_files:
+                raise ValueError(f"Lesson {lesson_id}: entryFile '{entry_file}' not found in starter/")
+            if entry_file not in solution_files:
+                raise ValueError(f"Lesson {lesson_id}: entryFile '{entry_file}' not found in solution/")
 
         tags = [str(t) for t in data.get("tags", [])]
 
@@ -283,8 +304,42 @@ class CurriculumLoader:
             starter_files=starter_files,
             solution_files=solution_files,
             test_files=test_files,
+            assessment=assessment,
             timeout_seconds=data.get("timeoutSeconds"),
         )
+
+    def _parse_and_validate_assessment(
+        self,
+        lesson_id: str,
+        raw_assessment: Any,
+    ) -> LessonAssessment:
+        if not isinstance(raw_assessment, dict):
+            raise ValueError(f"Lesson {lesson_id}: 'assessment' must be a mapping")
+        assessment = LessonAssessment.model_validate(raw_assessment)
+        if not assessment.questions:
+            raise ValueError(f"Lesson {lesson_id}: assessment must define at least 1 question")
+
+        seen_q_ids: set[str] = set()
+        for question in assessment.questions:
+            if not question.id.strip() or question.id in seen_q_ids:
+                raise ValueError(f"Lesson {lesson_id}: duplicate or empty question id '{question.id}'")
+            seen_q_ids.add(question.id)
+            if len(question.options) < 2:
+                raise ValueError(
+                    f"Lesson {lesson_id}: question '{question.id}' must have at least 2 options"
+                )
+            seen_opt_ids: set[str] = set()
+            for opt in question.options:
+                if not opt.id.strip() or opt.id in seen_opt_ids:
+                    raise ValueError(
+                        f"Lesson {lesson_id}: question '{question.id}' has invalid/duplicate option id '{opt.id}'"
+                    )
+                seen_opt_ids.add(opt.id)
+            if not any(opt.is_correct for opt in question.options):
+                raise ValueError(
+                    f"Lesson {lesson_id}: question '{question.id}' must have at least 1 correct option"
+                )
+        return assessment
 
     def _load_projects(self) -> list[ProjectTemplate]:
         projects_path = self.curriculum_dir / "projects.yaml"

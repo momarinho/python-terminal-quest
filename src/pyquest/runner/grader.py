@@ -16,7 +16,13 @@ try:
 except ImportError:  # pragma: no cover - non-POSIX platforms
     resource = None  # type: ignore[assignment]
 
-from pyquest.domain.models import Diagnostic, GradeResult, LessonSpec, TestCaseResult
+from pyquest.domain.models import (
+    Diagnostic,
+    GradeResult,
+    LessonSpec,
+    LintDiagnostic,
+    TestCaseResult,
+)
 
 SYNTAX_TRACE_RE = re.compile(
     r'File "([^"]+)", line (\d+).*?\n(?:\s*[^\n]*\n)?(?:\s*\^+\n)?((?:SyntaxError|IndentationError|TabError):\s*[^\n]+)',
@@ -142,6 +148,9 @@ def parse_junit_xml(junit_path: Path) -> list[TestCaseResult]:
     return results
 
 
+RUFF_MIN_MODULE_ORDER = 1
+
+
 def _extract_module_order(module_id: str) -> int:
     """Extract numeric module index (e.g. 'module-06' -> 6)."""
     digits = "".join(ch for ch in module_id if ch.isdigit())
@@ -152,9 +161,11 @@ def run_ruff_diagnostics(
     workdir: Path,
     lesson: LessonSpec,
     submitted_files: dict[str, str],
-) -> list[str]:
-    """Run non-blocking static ruff checks for Modules 6+ against learner Python files."""
-    if _extract_module_order(lesson.module_id) < 6:
+    *,
+    min_module_order: int = RUFF_MIN_MODULE_ORDER,
+) -> list[LintDiagnostic]:
+    """Run non-blocking static ruff checks for Modules >= min_module_order on .py files."""
+    if _extract_module_order(lesson.module_id) < min_module_order:
         return []
 
     candidate_paths = sorted(
@@ -202,8 +213,8 @@ def run_ruff_diagnostics(
     if not isinstance(items, list):
         return []
 
-    diagnostics: list[str] = []
-    seen: set[str] = set()
+    diagnostics: list[LintDiagnostic] = []
+    seen: set[tuple[str, int, int, str]] = set()
     for item in items:
         if not isinstance(item, dict):
             continue
@@ -213,14 +224,22 @@ def run_ruff_diagnostics(
         except ValueError:
             rel_file = Path(raw_filename).name or "solution.py"
         loc = item.get("location") or {}
-        row = loc.get("row", 1)
-        col = loc.get("column", 1)
+        row = max(1, int(loc.get("row", 1)))
+        col = max(1, int(loc.get("column", 1)))
         code = str(item.get("code") or "RUFF")
         message = str(item.get("message") or "").strip()
-        formatted = f"{rel_file}:{row}:{col} [{code}] {message}"
-        if formatted not in seen:
-            seen.add(formatted)
-            diagnostics.append(formatted)
+        dedupe_key = (rel_file, row, col, code)
+        if dedupe_key not in seen:
+            seen.add(dedupe_key)
+            diagnostics.append(
+                LintDiagnostic(
+                    file=rel_file,
+                    line=row,
+                    col=col,
+                    code=code,
+                    message=message,
+                )
+            )
         if len(diagnostics) >= 25:
             break
     return diagnostics

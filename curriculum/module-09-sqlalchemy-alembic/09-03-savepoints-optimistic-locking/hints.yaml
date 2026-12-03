@@ -1,4 +1,0 @@
-hints:
-  - "Isolate optional writes with savepoints (`session.begin_nested()`) so nested failures don't abort the outer transaction, and enable optimistic locking via SQLAlchemy's `version_id_col` mapper setting."
-  - "Configure `__mapper_args__ = {'version_id_col': version}` on `Wallet`, wrap optional `AuditEntry` flushes inside `try: with session.begin_nested(): ... except IntegrityError: ...`, and catch `StaleDataError` in `update_wallet_stale_safe`."
-  - "Edge cases: flush inside `begin_nested()` so database constraint violations raise immediately inside the savepoint block rather than deferring to outer commit; translate `StaleDataError` into `WalletConflictError(...) from exc`."

@@ -1,0 +1,4 @@
+hints:
+  - "Keep FastAPI out of `service.py`: raise `ConflictError`, `NotFoundError`, or `ForbiddenError` from `TicketService` and translate them once in `errors.register_problem_handlers(app)`."
+  - "In `errors.py`, return `JSONResponse(..., media_type='application/problem+json')` for both `DomainProblemError` and `RequestValidationError`, populating `type`, `title`, `status`, `detail`, `instance` (and `errors` for 422)."
+  - "In `app.py`, wire `get_repo` -> `get_service` via `Depends(...)` so `app.dependency_overrides[get_repo]` swaps the repository cleanly in tests."

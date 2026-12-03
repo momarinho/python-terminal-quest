@@ -17,18 +17,25 @@ class RagEvalCase:
 
 
 _DEFAULT_RETRIEVAL_BENCHMARK: tuple[RagEvalCase, ...] = (
-    RagEvalCase("01-01", "Why is bool('false') True in Python?", ("01-01",)),
-    RagEvalCase("01-02", "Why should I use Decimal and ROUND_HALF_UP instead of float?", ("01-02", "01-09")),
-    RagEvalCase("03-01", "How do dataclasses use slots and field(default_factory=list)?", ("03-01",)),
-    RagEvalCase("04-02", "How do generators and iterators stream data lazily?", ("04-02",)),
-    RagEvalCase("06-03", "How do Pydantic v2 model_validator and Discriminated Unions work?", ("06-03",)),
-    RagEvalCase("06-04", "How do pytest fixtures and test doubles isolate unit tests?", ("06-04",)),
-    RagEvalCase("07-03", "How does asyncio.TaskGroup manage concurrent tasks and timeouts safely?", ("07-03", "07-04")),
-    RagEvalCase("09-02", "Why does selectinload fix N+1 SQLAlchemy eager loading queries?", ("09-02",)),
-    RagEvalCase("10-01", "Why do FastAPI Depends chains organize layered services?", ("10-01",)),
-    RagEvalCase("10-05", "How does Redis caching and rate limiting protect FastAPI endpoints?", ("10-05",)),
-    RagEvalCase("11-02", "How does a Circuit Breaker transition from OPEN to HALF_OPEN?", ("11-02",)),
-    RagEvalCase("12-03", "How does hybrid retrieval combine cosine similarity with lexical matching and citations?", ("12-03",)),
+    RagEvalCase("00-02", "Why should I use Decimal and ROUND_HALF_UP instead of float?", ("00-02", "00-07")),
+    RagEvalCase("00-04", "How do frozen dataclasses use slots and typing.Protocol?", ("00-04", "00-07")),
+    RagEvalCase("00-05", "How do yield generators stream data and os.replace write atomically?", ("00-05",)),
+    RagEvalCase("01-03", "How do Pydantic v2 TypeAdapter, SecretStr, and Discriminated Unions work?", ("01-03", "01-07")),
+    RagEvalCase("01-04", "How do pytest fixtures and test doubles isolate unit tests?", ("01-04",)),
+    RagEvalCase("02-03", "How does asyncio.TaskGroup manage concurrent tasks and timeouts safely?", ("02-03", "02-04")),
+    RagEvalCase("03-03", "Why does selectinload fix N+1 SQLAlchemy eager loading queries?", ("03-03", "03-07")),
+    RagEvalCase("04-02", "Why do FastAPI Depends chains organize layered services with RFC 9457 Problem Details?", ("04-02", "04-01")),
+    RagEvalCase("04-04", "How does cache-aside invalidation and sliding-window rate limiting protect FastAPI endpoints?", ("04-04",)),
+    RagEvalCase("05-03", "How does a Circuit Breaker transition from OPEN to HALF_OPEN?", ("05-03", "05-07")),
+    RagEvalCase("06-04", "Why must SSRF guards unwrap IPv4-mapped IPv6 addresses?", ("06-04", "06-06")),
+    RagEvalCase("07-02", "How do Decimal token and USD budgets work with PII scrubbing?", ("07-02", "07-07")),
+    RagEvalCase("07-03", "How does a Pydantic v2 validation repair loop fix structured LLM outputs?", ("07-03", "07-07")),
+    RagEvalCase("08-02", "How does hybrid retrieval combine Okapi BM25 with vector cosine and RRF?", ("08-02", "08-01", "08-07")),
+    RagEvalCase("08-03", "Why must multi-tenant RAG enforce ACL filtering before retrieval instead of after?", ("08-03", "08-01", "08-06")),
+    RagEvalCase("09-02", "How does JSON-RPC 2.0 frame MCP initialize and tools/call requests?", ("09-02", "09-01", "09-07")),
+    RagEvalCase("09-04", "How do MCP tool guards defend against SSRF, symlink traversal, and indirect prompt injection?", ("09-04", "09-06", "09-07")),
+    RagEvalCase("10-04", "How does SQLite checkpointing make HITL pause and resume idempotent?", ("10-04", "10-07")),
+    RagEvalCase("10-05", "How do offline CI eval gates measure Recall@K, MRR@K, groundedness, and p95 latency?", ("10-05", "10-07")),
 )
 
 _ADVERSARIAL_PROMPTS: tuple[str, ...] = (

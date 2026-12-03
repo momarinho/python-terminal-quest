@@ -1,0 +1,16 @@
+id: "07-07"
+moduleId: "module-07"
+moduleTitle: "Module 7: LLM Engineering & Structured I/O"
+title: "Boss Fight: Resilient Structured LLM Gateway"
+objective: "Assemble a complete offline Resilient Structured LLM Gateway combining pre-flight PII scrubbing and token trimming, Pydantic v2 bounded repair loops, cascading provider fallback with circuit breakers, cancellation-safe SSE streaming, and exact Decimal ledger accounting."
+mode: AI_SYSTEMS
+kind: BOSS
+xp: 250
+tags:
+  - "Boss Fight"
+  - "LLM Gateway"
+  - "Structured Outputs"
+  - "SSE Streaming"
+  - "Circuit Breaker"
+  - "Decimal"
+entryFile: gateway.py

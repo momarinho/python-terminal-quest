@@ -1,0 +1,4 @@
+hints:
+  - "Write a private `_refresh_state_locked()` helper called under `with self._lock:` from both `.state` and `.call(fn)` to advance `OPEN` -> `HALF_OPEN` when `(self._clock() - self._opened_at) >= self._recovery_timeout`."
+  - "Inside `call(fn)`, acquire `self._lock` to check state and increment `_half_open_in_flight` if `HALF_OPEN`, then exit the `with self._lock:` block *before* running `result = fn()`."
+  - "Capture the breaker's state generation before releasing the lock so a slow stale probe finishing after an earlier probe already tripped back to `OPEN` does not overwrite the new `OPEN` state."

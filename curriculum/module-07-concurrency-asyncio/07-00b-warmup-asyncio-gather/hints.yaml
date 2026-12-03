@@ -1,6 +1,0 @@
-hints:
-- '`asyncio.gather` takes unpacked awaitables (`*aws`) and awaits them concurrently, returning a list/sequence
-  in original input order.'
-- Use a generator expression unpacked with `*` inside `await asyncio.gather(...)` calling `fetch_tag(n)`
-  for each item in `names`.
-- Wrap the `gather(...)` result with `list(...)` so the return type strictly matches `list[str]`.

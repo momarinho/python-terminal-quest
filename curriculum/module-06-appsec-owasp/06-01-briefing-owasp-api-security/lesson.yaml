@@ -1,0 +1,64 @@
+id: "06-01"
+moduleId: "module-06"
+moduleTitle: "Module 6: Defensive AppSec & OWASP API Security"
+title: "Briefing: OWASP API Top 10, Password Timing & AI Attack Surfaces"
+objective: "Master OWASP API1 (BOLA), API3 (BOPLA), API7 (SSRF), scrypt timing parity, and how LLM/agentic tool pipelines inherit and amplify backend security boundaries."
+mode: BRIEFING
+kind: STANDARD
+xp: 50
+tags:
+  - "Briefing"
+  - "OWASP API"
+  - "AppSec"
+  - "AI Security"
+assessment:
+  scenario: "You are reviewing the threat model for a multi-tenant FastAPI SaaS platform that exposes notes, artifact exports, outbound webhooks, and an AI assistant with tool access."
+  questions:
+    - id: "q1"
+      prompt: "Which two controls properly mitigate OWASP API1 (BOLA) and API3 (BOPLA / Mass Assignment) on multi-tenant endpoints?"
+      multi_select: true
+      options:
+        - id: "tenant-404"
+          label: "Verify both tenant_id and owner_id on primary and secondary routes (e.g., /export), returning HTTP 404 when unauthorized."
+          is_correct: true
+          explanation: "Consistent ownership checks across every route prevent cross-tenant leaks, and returning 404 avoids confirming whether an object ID exists."
+        - id: "forbid-and-dto"
+          label: "Set ConfigDict(extra='forbid') on input schemas and serialize outputs through a dedicated public response DTO."
+          is_correct: true
+          explanation: "Forbidding extra keys stops attackers from injecting role or tenant_id fields, while a public response model prevents internal fields from leaking."
+        - id: "trust-403-patch"
+          label: "Check tenant_id only on GET endpoints and return 403 Forbidden if a cross-tenant PATCH is attempted."
+          is_correct: false
+          explanation: "Leaving secondary/write routes unchecked exposes BOLA, and 403 responses allow attackers to enumerate valid foreign IDs."
+    - id: "q2"
+      prompt: "Why do production authentication and webhook guards combine dummy scrypt verification with DNS-resolved IP unwrapping?"
+      multi_select: false
+      options:
+        - id: "timing-and-ssrf"
+          label: "Dummy verification equalizes login latency for unknown users, while unwrapping ipv4_mapped after DNS resolution blocks SSRF via ::ffff:169.254.169.254 and redirect hops."
+          is_correct: true
+          explanation: "Skipping hashing for absent accounts creates a measurable timing oracle, and naive IP/hostname checks miss IPv4-mapped IPv6 addresses and 302 redirects into internal networks."
+        - id: "sha256-hostname"
+          label: "Comparing SHA-256 hashes with == and checking 'localhost' not in url stops both timing leaks and metadata SSRF."
+          is_correct: false
+          explanation: "Fast hashes like SHA-256 are trivial to brute-force, == short-circuits on the first mismatch byte, and hostname string checks are bypassed by DNS aliases and IPv6-mapped addresses."
+        - id: "redirect-trust"
+          label: "Validating only the initial webhook URL is enough because HTTP 302 redirects automatically stay on the same origin."
+          is_correct: false
+          explanation: "A public HTTPS endpoint can return a 302 Location pointing straight to 169.254.169.254 or 10.0.0.0/8 unless every hop is re-validated."
+    - id: "q3"
+      prompt: "How does an AI agent or RAG pipeline expand the attack surface of backend APIs?"
+      multi_select: false
+      options:
+        - id: "confused-deputy"
+          label: "Indirect Prompt Injection in retrieved data can trick the model into passing attacker-chosen URLs, paths, or IDs to backend tools—turning missing SSRF, symlink, or tenant ACL checks into Confused Deputy breaches."
+          is_correct: true
+          explanation: "LLMs cannot reliably separate untrusted content from instructions, so deterministic backend enforcement (SSRF guards, Path.resolve confinement, and pre-retrieval tenant ACLs) remains the real security boundary."
+        - id: "prompt-firewall"
+          label: "Adding 'never access internal URLs' to the system prompt eliminates the need for SSRF or path-traversal validation in Python."
+          is_correct: false
+          explanation: "System prompts are probabilistic instructions, not security boundaries; deterministic validation inside tool implementations is mandatory."
+        - id: "no-appsec-needed"
+          label: "Because LLM frameworks run server-side, OWASP API1 and API7 no longer apply to agentic endpoints."
+          is_correct: false
+          explanation: "Server-side execution is precisely why SSRF (API7) and multi-tenant BOLA (API1) are even more dangerous when triggered by autonomous tools."

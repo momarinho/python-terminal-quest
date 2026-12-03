@@ -1,4 +1,0 @@
-hints:
-  - "Read `app_reference.py` carefully: notice how `fault_mode='context_leak'` skips `_request_id_ctx.reset(token)` in `finally:`, causing the next headerless request to inherit the stale request ID."
-  - "Use `TestClient(app_factory(), raise_server_exceptions=False)` so HTTP 500 error responses return normally as `Response` objects instead of raising inside pytest."
-  - "Verify both invariants cleanly: (1) fresh `X-Request-ID` on `/orders/ok` after `/orders/crash` with `X-Request-ID: req-leak-42`, and (2) `application/problem+json` content-type + RFC 7807 keys (`type`, `title`, `status`, `detail`) + zero `'postgres://'` secret leaks on `GET /orders/crash`."

@@ -1,0 +1,14 @@
+id: "10-03"
+moduleId: "module-10"
+moduleTitle: "Module 10: Agent Orchestration, HITL & CI Evals"
+title: "Supervisor -> Workers Routing, DTO Isolation & Ping-Pong Detection"
+objective: "Build a Supervisor -> Workers orchestrator with strict Pydantic routing decisions, minimal WorkerTaskDTO context isolation, and cycle detection against A <-> B ping-pong loops."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "AI Systems"
+  - "Supervisor Workers"
+  - "Context Isolation"
+  - "Ping-Pong Detection"
+entryFile: "orchestrator.py"

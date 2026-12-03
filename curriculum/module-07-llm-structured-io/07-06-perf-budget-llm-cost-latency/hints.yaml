@@ -1,0 +1,4 @@
+hints:
+  - "The baseline blows its USD and p95 latency budgets for three reasons: no history trimming, no tenant-isolated TTL cache, and blind per-request retries on a degraded primary backend."
+  - "Trim history newest-to-oldest within req.max_input_tokens first, then check a cache keyed by (tenant_id, system_prompt, trimmed_history, query, max_output_tokens) with clock()-based TTL expiration."
+  - "Replace the retry loop on primary with a CLOSED -> OPEN -> HALF_OPEN circuit breaker: try primary once when allowed, immediately fail over to fallback on TransientBackendError, and skip primary entirely while OPEN."

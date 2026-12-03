@@ -1,0 +1,15 @@
+id: "04-05"
+moduleId: "module-04"
+moduleTitle: "Module 4: Production FastAPI & Real-Time SSE Streaming"
+title: "Real-Time SSE Streaming (text/event-stream, Heartbeats & Cancellation)"
+objective: "Implement a Server-Sent Events (SSE) broker and StreamingResponse endpoint with proper event:/data:/id: framing, idle heartbeats, and clean disconnect cleanup."
+mode: FASTAPI
+kind: STANDARD
+runtime: WEB_INTEGRATION
+xp: 100
+tags:
+  - "SSE"
+  - "StreamingResponse"
+  - "AsyncIO"
+  - "FastAPI"
+entryFile: sse.py

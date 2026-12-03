@@ -1,4 +1,0 @@
-hints:
-  - "Manage `isolation_level=None` transactions explicitly (`BEGIN IMMEDIATE` -> `commit()` / `rollback()`) so failed multi-step writes leave zero partial changes, and guard updates with `WHERE id = ? AND version = ?`."
-  - "Check sender balance before debiting and verify receiver `rowcount == 1` inside one `BEGIN IMMEDIATE` `try ... except:` block in `transfer_balance_atomic`; check `cur.rowcount == 1` on `UPDATE accounts SET tier = ?, version = version + 1 WHERE id = ? AND version = ?` in `update_tier_optimistic`."
-  - "Edge cases: validate `amount_cents > 0`, raise `ValueError` if sender/receiver IDs are missing (rolling back sender debit cleanly!), raise `InsufficientFundsError` on low balance, and raise `OptimisticConflictError` on stale version."

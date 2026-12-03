@@ -1,0 +1,15 @@
+id: "10-05"
+moduleId: "module-10"
+moduleTitle: "Module 10: Agent Orchestration, HITL & CI Evals"
+title: "Offline CI Evals Harness: Retrieval, Groundedness, p95 & Cost Gates"
+objective: "Build a deterministic offline CI evaluation harness computing Recall@K, MRR@K, citation groundedness, tool selection accuracy, p95 latency, and USD cost regression gates."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "AI Systems"
+  - "CI Evals"
+  - "Recall@K"
+  - "MRR@K"
+  - "Regression Gate"
+entryFile: "eval_harness.py"

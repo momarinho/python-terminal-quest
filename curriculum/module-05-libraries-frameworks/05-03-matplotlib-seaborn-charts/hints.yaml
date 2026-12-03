@@ -1,4 +1,0 @@
-hints:
-  - "Configure Matplotlib's headless `'Agg'` backend before importing `pyplot`/`seaborn`, validate inputs early, and close every figure in `finally:`."
-  - "Check non-empty equal-length inputs, create `fig, ax = plt.subplots(...)`, draw `sns.barplot`, label axes/title, ensure parent dirs exist, and save PNG inside `try ... finally: plt.close(fig)`."
-  - "Edge cases: raise `ValueError` when `services` is empty or `len(services) != len(p95_ms)`, and call `output_path.parent.mkdir(parents=True, exist_ok=True)` before `savefig`."

@@ -1,0 +1,4 @@
+hints:
+  - "Always scrub system_prompt, every history turn, and current_query BEFORE computing token counts or USD costs so redacted placeholders never cause budget surprises or data leaks."
+  - "Use Decimal with quantize(Decimal('0.000001'), rounding=ROUND_HALF_UP) in estimate_request_cost_usd, and reserve capacity for scrubbed system_prompt + current_query before walking history newest-to-oldest."
+  - "In prepare_budgeted_prompt, raise ValueError for negative budgets or missing pricing when max_cost_usd is set, and raise BudgetExceededError if the mandatory base prompt alone exceeds max_tokens or max_cost_usd."

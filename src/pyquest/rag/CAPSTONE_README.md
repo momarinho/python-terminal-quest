@@ -1,6 +1,6 @@
 # Socratic Agentic Hybrid RAG Oracle (`src/pyquest/rag/`)
 
-The live AI Oracle backing `POST /api/oracle/ask` is powered by `AgenticRagOracle`, combining Module 12's security and retrieval invariants with production hybrid + agentic RAG patterns.
+The live AI Oracle backing `POST /api/oracle/ask` is powered by `AgenticRagOracle`, combining Modules 6–10's security, RAG, and agentic invariants with production hybrid + agentic RAG patterns.
 
 ## 1. Architecture Overview
 

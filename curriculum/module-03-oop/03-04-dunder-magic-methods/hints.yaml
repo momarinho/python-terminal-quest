@@ -1,4 +1,0 @@
-hints:
-  - "Implementing comparison, hashing, and container dunder methods lets custom domain classes work seamlessly with `==`, `<`, `set`/`dict`, `sorted()`, `len()`, `in`, and `for` loops."
-  - "Implement `SemVer` validation, `@classmethod def parse(cls, raw)`, `bump(part)`, value dunders (`__eq__`, `__hash__`, `__lt__`, `__repr__`, `__str__`), and `ReleaseQueue` container methods (`add`, `__len__`, `__iter__`, `__contains__`)."
-  - "Edge cases: return `NotImplemented` for non-`SemVer` comparisons; reset lower parts to `0` on `bump('major'|'minor')`; match `SemVer(1, 2, 0)` repr / `1.10.0` str; check `isinstance(item, SemVer)` in `__contains__` and return `iter(sorted(self._versions))` (or `yield from`) in `__iter__`."

@@ -1,0 +1,4 @@
+hints:
+  - "Implement is_chunk_authorized fail-closed: enforce non-blank matching tenant_id first, then branch cleanly on public, internal, and restricted visibility rules."
+  - "In MultiTenantRetriever.search, filter the corpus with authorized_chunks(principal) BEFORE computing BM25 doc lengths, avgdl, df, or RRF ranks so another tenant's chunks cannot alter scores or fill top_k."
+  - "In build_context_window, check max_chars <= 0 -> ValueError, accumulate '[chunk_id] text' blocks separated by '\\n\\n', and slice the first block to max_chars if it alone exceeds the budget."

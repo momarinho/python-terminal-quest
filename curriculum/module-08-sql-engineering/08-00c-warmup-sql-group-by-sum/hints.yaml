@@ -1,7 +1,0 @@
-hints:
-- Use `GROUP BY` alongside the SQL `SUM(...)` aggregate function so SQLite returns one `(group_key, total)`
-  row per warehouse.
-- Select `warehouse, SUM(qty)` from `stock` grouped by `warehouse`, call `.fetchall()`, and map each `(row[0],
-  row[1])` pair into a dictionary.
-- Every non-aggregated column in `SELECT` must appear in `GROUP BY`; on an empty `stock` table, `.fetchall()`
-  returns `[]` so your dict comprehension naturally yields `{}`.

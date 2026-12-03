@@ -1,0 +1,65 @@
+id: "04-01"
+moduleId: "module-04"
+moduleTitle: "Module 4: Production FastAPI & Real-Time SSE Streaming"
+title: "Briefing: Layered FastAPI, RFC 9457, contextvars & SSE Anatomy"
+objective: "Master layered FastAPI architecture (api -> service -> domain -> repo), RFC 9457 Problem Details, async-safe contextvars propagation, and Server-Sent Events (SSE) wire anatomy."
+mode: BRIEFING
+kind: STANDARD
+xp: 50
+tags:
+  - "Briefing"
+  - "FastAPI"
+  - "RFC 9457"
+  - "contextvars"
+  - "SSE"
+assessment:
+  scenario: "You are designing a production FastAPI gateway serving REST mutations, RFC 9457 error responses, correlated audit logs, and real-time Server-Sent Events streams."
+  questions:
+    - id: "q1"
+      prompt: "In a layered FastAPI monolith (api -> service -> domain -> repo), why should domain and service modules raise domain exceptions instead of fastapi.HTTPException?"
+      multi_select: false
+      options:
+        - id: "decoupled-problem"
+          label: "Domain exceptions keep business rules HTTP-agnostic while centralized FastAPI exception handlers map them uniformly to RFC 9457 application/problem+json responses."
+          is_correct: true
+          explanation: "Separating domain errors from HTTP transport lets services stay reusable in workers/CLI and guarantees every API error emits consistent RFC 9457 fields."
+        - id: "faster-json"
+          label: "FastAPI cannot serialize HTTPException inside async route handlers."
+          is_correct: false
+          explanation: "FastAPI serializes HTTPException normally, but scattering HTTPException across domain/service layers couples business logic to HTTP status codes and bypasses uniform RFC 9457 formatting."
+        - id: "skip-validation"
+          label: "Custom domain exceptions disable Pydantic RequestValidationError checks."
+          is_correct: false
+          explanation: "Pydantic request validation continues to run at the API boundary and should also be mapped via an exception handler to application/problem+json."
+    - id: "q2"
+      prompt: "What happens if HTTP correlation middleware sets a contextvars.ContextVar for X-Request-ID without calling .reset(token) inside a finally block?"
+      multi_select: false
+      options:
+        - id: "stale-leak"
+          label: "When an exception bypasses normal return paths or context is reused, the previous request's X-Request-ID can leak into subsequent requests and logs."
+          is_correct: true
+          explanation: "Always capture token = ctx.set(req_id) and call ctx.reset(token) in finally so failed requests never poison future correlation IDs."
+        - id: "gc-crash"
+          label: "Python raises ContextVarAlreadySetError on the second request."
+          is_correct: false
+          explanation: "ContextVar.set() never raises on overwrite; instead, un-reset state silently lingers in the active context."
+        - id: "header-stripped"
+          label: "FastAPI automatically deletes all response headers if ContextVar.reset() is omitted."
+          is_correct: false
+          explanation: "FastAPI does not enforce ContextVar cleanup—request IDs silently leak unless reset in finally."
+    - id: "q3"
+      prompt: "Which practices are essential when implementing a production Server-Sent Events (SSE) endpoint in FastAPI?"
+      multi_select: true
+      options:
+        - id: "sse-framing"
+          label: "Stream with media_type='text/event-stream', frame messages with event:/data:/id: lines terminated by a blank line (\\n\\n), and emit periodic ': heartbeat' comments."
+          is_correct: true
+          explanation: "SSE uses text/event-stream framing with \\n\\n event boundaries, and comment lines (: ...) keep proxies and load balancers from closing idle streams."
+        - id: "clean-cancel"
+          label: "Check request.is_disconnected() and unsubscribe/clean up broker queues inside try/finally when the client disconnects or asyncio.CancelledError fires."
+          is_correct: true
+          explanation: "Without finally cleanup and disconnect checks, abandoned SSE clients leak memory and dead asyncio.Queue subscribers indefinitely."
+        - id: "buffer-all"
+          label: "Buffer the entire stream in a Python list before returning JSONResponse so clients receive all events at once."
+          is_correct: false
+          explanation: "SSE is an incremental streaming protocol; buffering everything defeats real-time delivery and exhausts memory."

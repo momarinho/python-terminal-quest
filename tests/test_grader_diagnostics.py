@@ -8,9 +8,9 @@ CURRICULUM_DIR = REPO_ROOT / "curriculum"
 
 
 def test_syntax_error_extracts_file_line_and_column() -> None:
-    diags = check_python_syntax({"config_parser.py": "def broken(:\n    return 1\n"})
+    diags = check_python_syntax({"pricing.py": "def broken(:\n    return 1\n"})
     assert len(diags) == 1
-    assert diags[0].file == "config_parser.py"
+    assert diags[0].file == "pricing.py"
     assert diags[0].line == 1
     assert diags[0].column is not None and diags[0].column >= 1
     assert "SyntaxError" in diags[0].message
@@ -18,17 +18,17 @@ def test_syntax_error_extracts_file_line_and_column() -> None:
 
 def test_indentation_error_extracts_exact_line() -> None:
     loaded = CurriculumLoader(CURRICULUM_DIR).load()
-    lesson = loaded.lessons_by_id["01-01"]
+    lesson = loaded.lessons_by_id["00-02"]
     grader = PytestGrader()
 
     result = grader.grade(
         lesson,
-        {"config_parser.py": "def parse_service_config():\nreturn {}\n"},
+        {"pricing.py": "def resolve_tier_rate(rule):\nreturn 1\n"},
     )
     assert result.passed is False
     assert result.stage == "SYNTAX"
     assert len(result.diagnostics) == 1
-    assert result.diagnostics[0].file == "config_parser.py"
+    assert result.diagnostics[0].file == "pricing.py"
     assert result.diagnostics[0].line == 2
     assert "IndentationError" in result.diagnostics[0].message
 
@@ -48,7 +48,7 @@ E        +  where Decimal('0.31') = compute_invoice_total('0.10', 3)
 
 def test_grader_reports_assertion_failure_on_lesson() -> None:
     loaded = CurriculumLoader(CURRICULUM_DIR).load()
-    lesson = loaded.lessons_by_id["01-01"]
+    lesson = loaded.lessons_by_id["00-02"]
     grader = PytestGrader()
     res = grader.grade(lesson, lesson.starter_files)
     assert res.passed is False
@@ -58,7 +58,7 @@ def test_grader_reports_assertion_failure_on_lesson() -> None:
 
 def test_grader_rejects_forbidden_submission_paths() -> None:
     loaded = CurriculumLoader(CURRICULUM_DIR).load()
-    lesson = loaded.lessons_by_id["01-01"]
+    lesson = loaded.lessons_by_id["00-02"]
     grader = PytestGrader()
 
     for bad_path in ("conftest.py", "sub/conftest.py", "tests/test_hack.py", "../escape.py"):
@@ -68,24 +68,34 @@ def test_grader_rejects_forbidden_submission_paths() -> None:
         assert "Forbidden file path" in res.summary
 
 
-def test_ruff_diagnostics_run_only_for_module_6_and_above() -> None:
+def test_ruff_diagnostics_run_for_module_1_plus_and_skip_module_0() -> None:
     loaded = CurriculumLoader(CURRICULUM_DIR).load()
     grader = PytestGrader()
 
-    m6_lesson = loaded.lessons_by_id["06-00a"]
-    m6_dirty = {
-        k: ("import sys\n" + v if k.endswith(".py") else v)
-        for k, v in m6_lesson.solution_files.items()
-    }
-    m6_res = grader.grade(m6_lesson, m6_dirty)
-    assert m6_res.passed is True
-    assert any("[F401]" in item for item in m6_res.lint_diagnostics)
-
-    m1_lesson = loaded.lessons_by_id["01-01"]
+    m1_lesson = loaded.lessons_by_id["01-02"]
     m1_dirty = {
-        k: ("import sys\n" + v if k.endswith(".py") else v)
+        k: (v + "\nimport sys\n" if k.endswith(".py") else v)
         for k, v in m1_lesson.solution_files.items()
     }
     m1_res = grader.grade(m1_lesson, m1_dirty)
     assert m1_res.passed is True
-    assert m1_res.lint_diagnostics == []
+    assert any(
+        d.code == "F401" and d.file.endswith(".py") and d.line >= 1 and d.col >= 1
+        for d in m1_res.lint_diagnostics
+    )
+
+    # Non-.py reference files (like incident.log) must never cause ruff errors
+    m2_lesson = loaded.lessons_by_id["02-06"]
+    m2_res = grader.grade(m2_lesson, m2_lesson.solution_files)
+    assert m2_res.passed is True
+    assert m2_res.lint_diagnostics == []
+
+    # Optional Module 0 skips ruff static diagnostics cleanly
+    m0_lesson = loaded.lessons_by_id["00-02"]
+    m0_dirty = {
+        k: (v + "\nimport sys\n" if k.endswith(".py") else v)
+        for k, v in m0_lesson.solution_files.items()
+    }
+    m0_res = grader.grade(m0_lesson, m0_dirty)
+    assert m0_res.passed is True
+    assert m0_res.lint_diagnostics == []
