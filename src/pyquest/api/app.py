@@ -7,11 +7,17 @@ from fastapi.staticfiles import StaticFiles
 from pyquest.config import Settings
 from pyquest.curriculum.loader import CurriculumLoader, LoadedCurriculum
 from pyquest.domain.models import (
+    ASSESSMENT_MODES,
+    AssessmentOptionFeedback,
+    AssessmentQuestionFeedback,
+    AssessmentResult,
+    AssessmentSubmission,
     ChecklistUpdateRequest,
     CurriculumResponse,
     FilesRequest,
     FlagRequest,
     HintResponse,
+    LessonAssessment,
     LessonDetail,
     LessonProgress,
     LessonSpec,
@@ -23,6 +29,9 @@ from pyquest.domain.models import (
     PortfolioProject,
     ProgressBackupPayload,
     ProjectsResponse,
+    PublicAssessmentOption,
+    PublicAssessmentQuestion,
+    PublicLessonAssessment,
     RagEvalReport,
     RepoUpdateRequest,
     RunResponse,
@@ -32,6 +41,28 @@ from pyquest.rag.evaluator import evaluate_rag_oracle
 from pyquest.rag.interfaces import RagPipeline
 from pyquest.rag.pipeline import AgenticRagOracle, build_rag_oracle
 from pyquest.runner.grader import PytestGrader
+
+
+def _project_public_assessment(
+    assessment: LessonAssessment | None,
+) -> PublicLessonAssessment | None:
+    """Strip is_correct and explanation fields before sending assessment metadata to clients."""
+    if assessment is None:
+        return None
+    return PublicLessonAssessment(
+        scenario=assessment.scenario,
+        code_diff=assessment.code_diff,
+        diff_filename=assessment.diff_filename,
+        questions=[
+            PublicAssessmentQuestion(
+                id=q.id,
+                prompt=q.prompt,
+                multi_select=q.multi_select,
+                options=[PublicAssessmentOption(id=opt.id, label=opt.label) for opt in q.options],
+            )
+            for q in assessment.questions
+        ],
+    )
 
 
 def _build_lesson_summary(
@@ -90,6 +121,8 @@ def _build_module_groups(
                 order=mod.order,
                 phase=mod.phase,
                 subtitle=mod.subtitle,
+                track=mod.track,
+                optional=mod.optional,
                 title=mod.title,
                 total_lessons=len(mod_lessons),
                 completed_lessons=completed,
@@ -204,6 +237,7 @@ def create_app(
             concept_markdown=lesson.concept_markdown,
             files=files,
             test_files=dict(lesson.test_files),
+            assessment=_project_public_assessment(lesson.assessment),
             unlocked_hints=unlocked,
             total_hints=len(lesson.hints),
             progress=progress,
@@ -220,6 +254,11 @@ def create_app(
     @app.post("/api/lessons/{lesson_id}/run", response_model=RunResponse)
     def run_lesson(lesson_id: str, body: FilesRequest) -> RunResponse:
         lesson = _require_lesson(lesson_id)
+        if lesson.mode in ASSESSMENT_MODES or lesson.assessment is not None:
+            raise HTTPException(
+                status_code=400,
+                detail="Assessment stages must be submitted via POST /api/lessons/{lesson_id}/assess.",
+            )
         if cfg.demo_mode and body.files != lesson.solution_files:
             raise HTTPException(
                 status_code=403,
@@ -234,6 +273,66 @@ def create_app(
         progress = store.record_run_attempt(lesson_id, result.passed, diag_text)
         state = store.get_progress_state(curriculum.lessons)
         return RunResponse(result=result, progress=progress, hero=state.hero)
+
+    @app.post("/api/lessons/{lesson_id}/assess", response_model=AssessmentResult)
+    def assess_lesson(lesson_id: str, body: AssessmentSubmission) -> AssessmentResult:
+        lesson = _require_lesson(lesson_id)
+        if lesson.assessment is None:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Lesson '{lesson_id}' does not have an interactive assessment.",
+            )
+
+        was_completed = store.get_lesson_progress(lesson_id).status == "COMPLETED"
+        feedback_questions: list[AssessmentQuestionFeedback] = []
+        score = 0
+
+        for question in lesson.assessment.questions:
+            raw_selected = body.answers.get(question.id, [])
+            valid_option_ids = {opt.id for opt in question.options}
+            selected_set = {opt_id for opt_id in raw_selected if opt_id in valid_option_ids}
+            correct_ids = [opt.id for opt in question.options if opt.is_correct]
+            is_correct = selected_set == set(correct_ids)
+            if is_correct:
+                score += 1
+
+            feedback_questions.append(
+                AssessmentQuestionFeedback(
+                    question_id=question.id,
+                    correct=is_correct,
+                    selected_option_ids=[
+                        opt.id for opt in question.options if opt.id in selected_set
+                    ],
+                    correct_option_ids=correct_ids,
+                    options=[
+                        AssessmentOptionFeedback(
+                            id=opt.id,
+                            label=opt.label,
+                            is_correct=opt.is_correct,
+                            selected=opt.id in selected_set,
+                            explanation=opt.explanation,
+                        )
+                        for opt in question.options
+                    ],
+                )
+            )
+
+        total = len(lesson.assessment.questions)
+        passed = score == total
+        summary = f"Assessment {score}/{total} passed" if passed else f"Assessment {score}/{total} failed"
+        progress = store.record_run_attempt(lesson_id, passed, summary)
+        state = store.get_progress_state(curriculum.lessons)
+        xp_awarded = lesson.xp if (passed and not was_completed) else 0
+
+        return AssessmentResult(
+            passed=passed,
+            score=score,
+            total=total,
+            xp_awarded=xp_awarded,
+            questions=feedback_questions,
+            progress=progress,
+            hero=state.hero,
+        )
 
     @app.post("/api/lessons/{lesson_id}/notes", response_model=LessonProgress)
     def save_notes(lesson_id: str, body: NotesRequest) -> LessonProgress:

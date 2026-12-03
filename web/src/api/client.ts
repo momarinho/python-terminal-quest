@@ -1,4 +1,5 @@
 import type {
+  AssessmentResult,
   CurriculumResponse,
   HintResponse,
   LessonDetail,
@@ -69,6 +70,13 @@ export const api = {
     return requestJson<RunResponse>(`/api/lessons/${encodeURIComponent(id)}/run`, {
       method: 'POST',
       body: JSON.stringify({ files }),
+    });
+  },
+
+  assessLesson(id: string, answers: Record<string, string[]>): Promise<AssessmentResult> {
+    return requestJson<AssessmentResult>(`/api/lessons/${encodeURIComponent(id)}/assess`, {
+      method: 'POST',
+      body: JSON.stringify({ answers }),
     });
   },
 

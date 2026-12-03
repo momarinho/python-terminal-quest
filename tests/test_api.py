@@ -199,7 +199,10 @@ def test_ruff_diagnostics_and_incident_log_workspace_in_api(tmp_path: Path) -> N
     assert m6_run.status_code == 200
     m6_result = m6_run.json()["result"]
     assert m6_result["passed"] is True
-    assert any("F401" in msg for msg in m6_result["lintDiagnostics"])
+    assert any(
+        d["code"] == "F401" and d["file"].endswith(".py") and d["line"] >= 1 and d["col"] >= 1
+        for d in m6_result["lintDiagnostics"]
+    )
 
     m1_sol = client.get("/api/lessons/01-01/solution").json()["files"]
     m1_with_unused = {
@@ -209,3 +212,7 @@ def test_ruff_diagnostics_and_incident_log_workspace_in_api(tmp_path: Path) -> N
     m1_run = client.post("/api/lessons/01-01/run", json={"files": m1_with_unused})
     assert m1_run.status_code == 200
     assert m1_run.json()["result"]["lintDiagnostics"] == []
+
+    # Submitting /assess on a coding stage rejects cleanly with 400
+    bad_assess = client.post("/api/lessons/01-01/assess", json={"answers": {}})
+    assert bad_assess.status_code == 400

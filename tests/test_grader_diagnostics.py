@@ -79,7 +79,16 @@ def test_ruff_diagnostics_run_only_for_module_6_and_above() -> None:
     }
     m6_res = grader.grade(m6_lesson, m6_dirty)
     assert m6_res.passed is True
-    assert any("[F401]" in item for item in m6_res.lint_diagnostics)
+    assert any(
+        d.code == "F401" and d.file.endswith(".py") and d.line == 1 and d.col >= 1
+        for d in m6_res.lint_diagnostics
+    )
+
+    # Non-.py reference files (like incident.log) must never cause ruff errors
+    m7_lesson = loaded.lessons_by_id["07-04b"]
+    m7_res = grader.grade(m7_lesson, m7_lesson.solution_files)
+    assert m7_res.passed is True
+    assert m7_res.lint_diagnostics == []
 
     m1_lesson = loaded.lessons_by_id["01-01"]
     m1_dirty = {

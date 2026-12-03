@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from pyquest.curriculum.loader import CurriculumLoader
+from pyquest.domain.models import ASSESSMENT_MODES
 from pyquest.persistence.store import HERO_TIERS, compute_hero_status
 from pyquest.runner.grader import PytestGrader
 
@@ -67,14 +68,17 @@ def test_curriculum_loads_all_13_modules_126_lessons_and_3_gates() -> None:
 
     # Pedagogical hygiene: concept depth, hints, and valid file sets
     for lesson in loaded.lessons:
-        assert len(lesson.hints) == 3, f"{lesson.id} must have exactly 3 hints"
-        assert all(h.strip() for h in lesson.hints), f"{lesson.id} contains blank hint"
-        assert len(set(lesson.hints)) == 3, f"{lesson.id} hints must be distinct"
         assert len(lesson.concept_markdown.strip()) >= 400, (
             f"{lesson.id} concept.md too short ({len(lesson.concept_markdown.strip())} chars)"
         )
-        assert lesson.entry_file in lesson.starter_files
-        assert lesson.entry_file in lesson.solution_files
+        if lesson.mode in ASSESSMENT_MODES:
+            assert lesson.assessment is not None
+        else:
+            assert len(lesson.hints) == 3, f"{lesson.id} must have exactly 3 hints"
+            assert all(h.strip() for h in lesson.hints), f"{lesson.id} contains blank hint"
+            assert len(set(lesson.hints)) == 3, f"{lesson.id} hints must be distinct"
+            assert lesson.entry_file in lesson.starter_files
+            assert lesson.entry_file in lesson.solution_files
 
 
 @pytest.mark.parametrize(

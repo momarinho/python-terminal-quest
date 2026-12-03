@@ -26,7 +26,11 @@ LessonMode = Literal[
     "PERF_BUDGET",
     "FASTAPI",
     "AI_SYSTEMS",
+    "BRIEFING",
+    "TRADE_OFF_QUIZ",
+    "PR_REVIEW",
 ]
+ASSESSMENT_MODES: tuple[str, ...] = ("BRIEFING", "TRADE_OFF_QUIZ", "PR_REVIEW")
 LessonKind = Literal["STANDARD", "BOSS"]
 LessonRuntime = Literal["STANDARD", "WEB_INTEGRATION"]
 GradeStage = Literal["SYNTAX", "EXECUTION", "TEST", "PASSED"]
@@ -55,7 +59,49 @@ class ModuleMeta(CamelModel):
     title: str
     phase: int = 1
     subtitle: str = ""
+    track: str | None = None
+    optional: bool = False
     insight: ModuleInsight | None = None
+
+
+class AssessmentOption(CamelModel):
+    id: str
+    label: str
+    is_correct: bool
+    explanation: str
+
+
+class AssessmentQuestion(CamelModel):
+    id: str
+    prompt: str
+    multi_select: bool = False
+    options: list[AssessmentOption] = Field(default_factory=list)
+
+
+class LessonAssessment(CamelModel):
+    scenario: str | None = None
+    code_diff: str | None = None
+    diff_filename: str | None = None
+    questions: list[AssessmentQuestion] = Field(default_factory=list)
+
+
+class PublicAssessmentOption(CamelModel):
+    id: str
+    label: str
+
+
+class PublicAssessmentQuestion(CamelModel):
+    id: str
+    prompt: str
+    multi_select: bool = False
+    options: list[PublicAssessmentOption] = Field(default_factory=list)
+
+
+class PublicLessonAssessment(CamelModel):
+    scenario: str | None = None
+    code_diff: str | None = None
+    diff_filename: str | None = None
+    questions: list[PublicAssessmentQuestion] = Field(default_factory=list)
 
 
 class LessonSpec(CamelModel):
@@ -69,12 +115,13 @@ class LessonSpec(CamelModel):
     runtime: LessonRuntime = "STANDARD"
     xp: int = 100
     tags: list[str] = Field(default_factory=list)
-    entry_file: str
+    entry_file: str = ""
     concept_markdown: str
     hints: list[str] = Field(default_factory=list)
     starter_files: dict[str, str] = Field(default_factory=dict)
     solution_files: dict[str, str] = Field(default_factory=dict)
     test_files: dict[str, str] = Field(default_factory=dict)
+    assessment: LessonAssessment | None = None
     timeout_seconds: int | None = None
 
 
@@ -129,6 +176,7 @@ class LessonDetail(CamelModel):
     concept_markdown: str
     files: dict[str, str]
     test_files: dict[str, str] = Field(default_factory=dict)
+    assessment: PublicLessonAssessment | None = None
     unlocked_hints: list[str]
     total_hints: int
     progress: LessonProgress
@@ -141,6 +189,14 @@ class Diagnostic(CamelModel):
     line: int
     column: int | None = None
     severity: str = "error"
+    message: str
+
+
+class LintDiagnostic(CamelModel):
+    file: str
+    line: int
+    col: int
+    code: str
     message: str
 
 
@@ -158,7 +214,7 @@ class GradeResult(CamelModel):
     stderr: str = ""
     test_cases: list[TestCaseResult] = Field(default_factory=list)
     diagnostics: list[Diagnostic] = Field(default_factory=list)
-    lint_diagnostics: list[str] = Field(default_factory=list)
+    lint_diagnostics: list[LintDiagnostic] = Field(default_factory=list)
     summary: str = ""
 
 
@@ -194,6 +250,8 @@ class ModuleGroup(CamelModel):
     order: int = 0
     phase: int = 1
     subtitle: str = ""
+    track: str | None = None
+    optional: bool = False
     title: str
     total_lessons: int
     completed_lessons: int
@@ -262,6 +320,36 @@ class ProjectsResponse(CamelModel):
 
 class RunResponse(CamelModel):
     result: GradeResult
+    progress: LessonProgress
+    hero: HeroStatus
+
+
+class AssessmentSubmission(CamelModel):
+    answers: dict[str, list[str]] = Field(default_factory=dict)
+
+
+class AssessmentOptionFeedback(CamelModel):
+    id: str
+    label: str
+    is_correct: bool
+    selected: bool
+    explanation: str
+
+
+class AssessmentQuestionFeedback(CamelModel):
+    question_id: str
+    correct: bool
+    selected_option_ids: list[str] = Field(default_factory=list)
+    correct_option_ids: list[str] = Field(default_factory=list)
+    options: list[AssessmentOptionFeedback] = Field(default_factory=list)
+
+
+class AssessmentResult(CamelModel):
+    passed: bool
+    score: int
+    total: int
+    xp_awarded: int
+    questions: list[AssessmentQuestionFeedback] = Field(default_factory=list)
     progress: LessonProgress
     hero: HeroStatus
 

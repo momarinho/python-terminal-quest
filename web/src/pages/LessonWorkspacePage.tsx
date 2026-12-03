@@ -19,6 +19,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { AssessmentWorkspace } from '../components/AssessmentWorkspace';
 import {
   type CompanionCodeEvent,
   type CompanionMood,
@@ -43,7 +44,9 @@ import {
   PixelTrophyIcon,
 } from '../components/PixelIcons';
 import {
+  ASSESSMENT_MODES,
   PRODUCTION_MODE_BADGES,
+  type AssessmentResult,
   type Diagnostic,
   type GradeResult,
   type HeroStatus,
@@ -202,6 +205,8 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
   const [runningTests, setRunningTests] = useState<boolean>(false);
   const [saveState, setSaveState] = useState<SaveState>('SAVED');
   const [gradeResult, setGradeResult] = useState<GradeResult | null>(null);
+  const [assessmentResult, setAssessmentResult] = useState<AssessmentResult | null>(null);
+  const [lintCollapsed, setLintCollapsed] = useState<boolean>(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [companionMood, setCompanionMood] = useState<CompanionMood>('idle');
   const [companionCodeEvent, setCompanionCodeEvent] = useState<CompanionCodeEvent | null>(null);
@@ -277,6 +282,8 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
     let cancelled = false;
     setLoading(true);
     setGradeResult(null);
+    setAssessmentResult(null);
+    setLintCollapsed(false);
     setErrorBanner(null);
     setSolutionFiles(null);
     setShowSolutionConfirm(false);
@@ -329,7 +336,7 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
 
   const handleSave = useCallback(async () => {
     const currentLesson = lessonRef.current;
-    if (!currentLesson) return;
+    if (!currentLesson || ASSESSMENT_MODES.has(currentLesson.mode)) return;
     if (autoSaveTimerRef.current) {
       window.clearTimeout(autoSaveTimerRef.current);
       autoSaveTimerRef.current = null;
@@ -347,7 +354,7 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
 
   const handleRunTests = useCallback(async () => {
     const currentLesson = lessonRef.current;
-    if (!currentLesson || runningTestsRef.current) return;
+    if (!currentLesson || runningTestsRef.current || ASSESSMENT_MODES.has(currentLesson.mode)) return;
     if (autoSaveTimerRef.current) {
       window.clearTimeout(autoSaveTimerRef.current);
       autoSaveTimerRef.current = null;
@@ -802,12 +809,17 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
   const fileList = Object.keys(files);
   const isBossLesson = lesson.kind === 'BOSS';
   const isWebLesson = lesson.runtime === 'WEB_INTEGRATION';
+  const isAssessmentLesson = ASSESSMENT_MODES.has(lesson.mode);
   const isCleared = lesson.progress.status === 'COMPLETED';
   const isFlagged = lesson.progress.flagged;
 
   let companionSpeech: string | null = null;
   if (runningTests) {
     companionSpeech = 'Running isolated pytest suite...';
+  } else if (assessmentResult) {
+    companionSpeech = assessmentResult.passed
+      ? `Decisions verified (${assessmentResult.score}/${assessmentResult.total}) — stage cleared!`
+      : `Scored ${assessmentResult.score}/${assessmentResult.total}. Inspect the per-option explanations and retry.`;
   } else if (gradeResult) {
     if (gradeResult.passed) {
       if (isBossLesson) {
@@ -943,56 +955,60 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
             <span className="hidden xl:inline">{isFlagged ? 'Flagged' : 'Flag'}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleToggleSolution}
-            disabled={loadingSolution}
-            title="Compare or inspect reference solution"
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium cursor-pointer transition ${
-              editorMode !== 'CODE'
-                ? 'bg-[#F5B942]/15 text-[#F5B942]'
-                : 'text-slate-300 hover:text-white hover:bg-[#1C2230]'
-            }`}
-          >
-            <Eye className="w-3.5 h-3.5" />
-            <span className="hidden xl:inline">
-              {editorMode !== 'CODE' ? 'Back to Code' : 'Solution'}
-            </span>
-          </button>
+          {!isAssessmentLesson && (
+            <>
+              <button
+                type="button"
+                onClick={handleToggleSolution}
+                disabled={loadingSolution}
+                title="Compare or inspect reference solution"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium cursor-pointer transition ${
+                  editorMode !== 'CODE'
+                    ? 'bg-[#F5B942]/15 text-[#F5B942]'
+                    : 'text-slate-300 hover:text-white hover:bg-[#1C2230]'
+                }`}
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span className="hidden xl:inline">
+                  {editorMode !== 'CODE' ? 'Back to Code' : 'Solution'}
+                </span>
+              </button>
 
-          <button
-            type="button"
-            onClick={handleReset}
-            title="Reset starter files"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-[#1C2230] text-xs font-medium cursor-pointer transition"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span className="hidden xl:inline">Reset</span>
-          </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                title="Reset starter files"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-[#1C2230] text-xs font-medium cursor-pointer transition"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span className="hidden xl:inline">Reset</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={handleSave}
-            title="Save draft (Ctrl+S)"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-[#1C2230] text-xs font-medium cursor-pointer transition"
-          >
-            <Save className="w-3.5 h-3.5" />
-            <span className="hidden xl:inline">Save</span>
-          </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                title="Save draft (Ctrl+S)"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-slate-300 hover:text-white hover:bg-[#1C2230] text-xs font-medium cursor-pointer transition"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span className="hidden xl:inline">Save</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={handleRunTests}
-            disabled={runningTests}
-            className="ml-1 inline-flex items-center gap-1.5 px-4 py-1.5 disabled:opacity-50 text-xs font-semibold cursor-pointer rpg-btn-emerald"
-          >
-            {runningTests ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <PixelSwordIcon className="w-3.5 h-3.5" />
-            )}
-            <span>{runningTests ? 'Grading...' : 'Run & Grade'}</span>
-          </button>
+              <button
+                type="button"
+                onClick={handleRunTests}
+                disabled={runningTests}
+                className="ml-1 inline-flex items-center gap-1.5 px-4 py-1.5 disabled:opacity-50 text-xs font-semibold cursor-pointer rpg-btn-emerald"
+              >
+                {runningTests ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <PixelSwordIcon className="w-3.5 h-3.5" />
+                )}
+                <span>{runningTests ? 'Grading...' : 'Run & Grade'}</span>
+              </button>
+            </>
+          )}
         </div>
       </header>
 
@@ -1101,8 +1117,29 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
         </div>
       )}
 
-      {/* Mobile / Half-Screen Pane Toggle (< 1024px) */}
-      <div className="lg:hidden shrink-0 border-b border-white/[0.08] bg-[#121620] px-3 py-2 flex items-center gap-2">
+      {isAssessmentLesson && lesson.assessment ? (
+        <AssessmentWorkspace
+          lesson={lesson}
+          onSubmitted={(res) => {
+            setAssessmentResult(res);
+            setCompanionMood(res.passed ? 'victory' : 'fail');
+            const prevTier = liveHeroRef.current?.tier ?? 1;
+            if (res.hero && res.hero.tier > prevTier) {
+              setTierUpModal({ previousTier: prevTier, nextHero: res.hero });
+            }
+            if (res.hero) {
+              setLiveHero(res.hero);
+            }
+            setLesson((prev) => (prev ? { ...prev, progress: res.progress } : prev));
+            onProgressUpdated();
+          }}
+          onNavigateNext={() => lesson.nextLessonId && onNavigateLesson(lesson.nextLessonId)}
+          onBackToModule={onBackToModule}
+        />
+      ) : (
+        <>
+          {/* Mobile / Half-Screen Pane Toggle (< 1024px) */}
+          <div className="lg:hidden shrink-0 border-b border-white/[0.08] bg-[#121620] px-3 py-2 flex items-center gap-2">
         <button
           type="button"
           onClick={() => setMobilePane('guide')}
@@ -2016,18 +2053,49 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
                   )}
 
                   {gradeResult.lintDiagnostics && gradeResult.lintDiagnostics.length > 0 && (
-                    <div className="space-y-1.5">
-                      <div className="text-xs font-sans font-semibold text-[#F5B942]">
-                        Static Check (ruff) — {gradeResult.lintDiagnostics.length} advisory note
-                        {gradeResult.lintDiagnostics.length === 1 ? '' : 's'}
-                      </div>
-                      <div className="p-3 rounded-lg bg-[#1F1A10] border border-[#F5B942]/35 space-y-1 text-[12px] text-[#FDE68A]">
-                        {gradeResult.lintDiagnostics.map((lintLine, idx) => (
-                          <div key={idx} className="whitespace-pre-wrap break-words">
-                            {lintLine}
-                          </div>
-                        ))}
-                      </div>
+                    <div className="rounded-lg border border-[#F5B942]/35 bg-[#1F1A10] overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => setLintCollapsed((prev) => !prev)}
+                        className="w-full px-3 py-2 flex items-center justify-between gap-2 text-xs font-sans font-semibold text-[#F5B942] hover:bg-white/[0.03] cursor-pointer transition"
+                      >
+                        <span>
+                          Static Check (ruff) — {gradeResult.lintDiagnostics.length} advisory note
+                          {gradeResult.lintDiagnostics.length === 1 ? '' : 's'}
+                        </span>
+                        {lintCollapsed ? (
+                          <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                        ) : (
+                          <ChevronUp className="w-3.5 h-3.5 shrink-0" />
+                        )}
+                      </button>
+                      {!lintCollapsed && (
+                        <div className="px-3 pb-3 pt-1 border-t border-[#F5B942]/20 space-y-1.5 text-[12px] text-[#FDE68A]">
+                          {gradeResult.lintDiagnostics.map((lint, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() =>
+                                jumpToDiagnostic({
+                                  file: lint.file,
+                                  line: lint.line,
+                                  column: lint.col,
+                                  severity: 'warning',
+                                  message: `[${lint.code}] ${lint.message}`,
+                                })
+                              }
+                              className="w-full text-left flex items-start justify-between gap-3 rounded px-2 py-1 hover:bg-white/[0.05] cursor-pointer transition"
+                            >
+                              <span className="whitespace-pre-wrap break-words">
+                                {lint.file}:{lint.line}:{lint.col} [{lint.code}] {lint.message}
+                              </span>
+                              <span className="font-sans text-[11px] font-medium text-[#F5B942] shrink-0">
+                                Jump →
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -2059,6 +2127,8 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
           </div>
         </div>
       </div>
+        </>
+      )}
 
       {/* Collapsible Floating 5-Tier Hero Companion */}
       <HeroCompanionFloating
