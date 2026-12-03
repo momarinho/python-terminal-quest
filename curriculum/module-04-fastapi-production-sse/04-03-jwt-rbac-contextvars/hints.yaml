@@ -1,0 +1,4 @@
+hints:
+  - "In `security.py`, verify HS256 JWTs with `algorithms=['HS256']` and `options={'require': ['exp', 'sub', 'role']}`, raising `HTTPException(401)` on any missing header, bad scheme, or `jwt.PyJWTError`, and `HTTPException(403)` in `require_roles`."
+  - "In `observability.py`, store `token = REQUEST_ID_CTX.set(req_id)` before `await call_next(request)` and always call `REQUEST_ID_CTX.reset(token)` inside `finally:`."
+  - "Edge cases: strip incoming `X-Request-ID` (fall back to `uuid.uuid4()` if blank), default `status_code = 500` before `try:` so unhandled exceptions still record `errors_total` and emit a structured log entry."

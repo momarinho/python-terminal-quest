@@ -14,10 +14,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CURRICULUM_DIR = REPO_ROOT / "curriculum"
 
 
-def test_curriculum_loads_all_8_v2_modules_75_stages_and_3_gates() -> None:
+def test_curriculum_loads_all_8_modules_57_stages_and_3_gates() -> None:
     loaded = CurriculumLoader(CURRICULUM_DIR).load()
     assert len(loaded.modules) == 8
-    assert len(loaded.lessons) == 75
+    assert len(loaded.lessons) == 57
     assert loaded.modules[0].id == "module-00"
     assert loaded.modules[0].optional is True
     assert loaded.modules[0].track == "Optional Fast-Track"
@@ -26,10 +26,10 @@ def test_curriculum_loads_all_8_v2_modules_75_stages_and_3_gates() -> None:
     for stage_id, boss_id in (
         ("01-06", "01-07"),
         ("02-06", "02-07"),
-        ("03-10", "03-11"),
-        ("04-05b", "04-06"),
-        ("05-05b", "05-06"),
-        ("06-04b", "06-05"),
+        ("03-06", "03-07"),
+        ("04-06", "04-07"),
+        ("05-06", "05-07"),
+        ("06-06", "06-07"),
     ):
         assert ids.index(stage_id) + 1 == ids.index(boss_id)
 
@@ -38,20 +38,20 @@ def test_curriculum_loads_all_8_v2_modules_75_stages_and_3_gates() -> None:
         "00-07",
         "01-07",
         "02-07",
-        "03-11",
-        "04-06",
-        "05-06",
-        "06-05",
+        "03-07",
+        "04-07",
+        "05-07",
+        "06-07",
         "07-05",
     ]
 
     assert len(loaded.projects) == 3
     assert [p.id for p in loaded.projects] == [
-        "proj-01-cli-ledger-reconciler",
-        "proj-02-inventory-audit-service",
+        "proj-01-production-data-streaming-api",
+        "proj-02-hardened-event-gateway",
         "proj-03-mini-sidekiq-ai-triage",
     ]
-    assert [p.required_modules_completed for p in loaded.projects] == [2, 4, 7]
+    assert [p.required_modules_completed for p in loaded.projects] == [4, 6, 7]
 
     for mod in loaded.modules:
         assert mod.insight is not None, f"{mod.id} missing insight metadata"
@@ -116,6 +116,12 @@ def test_all_assessment_stages_anti_spoiler_and_grading(tmp_path: Path) -> None:
         "01-05",
         "02-01",
         "02-05",
+        "03-01",
+        "03-04",
+        "04-01",
+        "05-01",
+        "05-05",
+        "06-01",
     ]
 
     client = TestClient(

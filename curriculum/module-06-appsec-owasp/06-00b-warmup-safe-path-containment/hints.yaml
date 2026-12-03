@@ -1,7 +1,0 @@
-hints:
-- Reject dangerous raw characters (`\x00`, blank strings, and absolute paths) before
-  constructing the combined `Path`.
-- Canonicalize both the sandbox directory and the joined path with `.resolve()`, then
-  enforce strict containment with `.is_relative_to(...)`.
-- Remember inputs like `'.'` resolve to `base_dir` itself—reject `candidate == resolved_base`
-  as well as external parent escapes with `ValueError`.

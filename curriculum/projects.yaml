@@ -1,94 +1,8 @@
 projects:
-  - id: "proj-01-cli-ledger-reconciler"
+  - id: "proj-01-production-data-streaming-api"
     order: 1
-    title: "CLI Financial Ledger Reconciler"
-    milestoneLabel: "Gate #1 // After Module 2 (Track 1 Modern Python & Runtime Capstone)"
-    requiredModulesCompleted: 2
-    prerequisiteModuleIds:
-      - "module-01"
-      - "module-02"
-    techStack:
-      - "Python 3.13"
-      - "uv"
-      - "Decimal & Dataclasses"
-      - "Streaming csv.DictReader & Pathlib"
-      - "pytest & Ruff"
-      - "GitHub Actions CI"
-    businessContext: |
-      Payment engineering teams reconcile internal gateway exports against acquiring bank settlement
-      CSVs every night. A single $0.01 IEEE-754 float rounding bug, half-written report, or missed
-      refund silently breaks financial audits. Build a deterministic CLI reconciler in pure Python 3.13
-      + `uv` that streams both CSV ledgers with `Decimal` arithmetic, isolates exact matches, cent-level
-      amount mismatches, and orphan entries, writes an atomic JSON/Markdown audit report (plus an
-      optional headless `Agg` discrepancy chart), and verifies everything with `pytest`, `ruff`, and
-      GitHub Actions CI.
-
-      Quickstart Note (`uv`, `pytest`, `argparse` & CI — formally covered in Module 6):
-      Bootstrap with `uv init --package cli-ledger-reconciler && uv add --dev pytest ruff` (plus
-      `matplotlib` if adding the optional chart), expose CLI flags via stdlib `argparse.ArgumentParser`,
-      and reuse `.github/workflows/ci.yml` (`astral-sh/setup-uv@v5` -> `uv run ruff check . && uv run pytest`).
-    packageLayout: |
-      cli-ledger-reconciler/
-      ├── .github/workflows/ci.yml        # Runs `uv run ruff check .` and `uv run pytest`
-      ├── pyproject.toml                  # Python 3.13 + uv dependencies (pytest, ruff, matplotlib)
-      ├── fixtures/
-      │   ├── gateway_export.csv          # Realistic transactions with exact + drifted cents
-      │   └── bank_settlement.csv         # Missing rows, fee variance, duplicate IDs
-      ├── src/reconciler/
-      │   ├── __init__.py
-      │   ├── cli.py                      # argparse entrypoint & exit-code handling
-      │   ├── models.py                   # @dataclass(frozen=True) LedgerEntry, DiscrepancyKind, AuditSummary
-      │   ├── parser.py                   # Streaming csv.DictReader + Decimal parsing & validation
-      │   ├── engine.py                   # Pure reconciliation engine + set/dict O(1) matching
-      │   └── report.py                   # Atomic os.replace JSON/Markdown report + Agg chart
-      └── tests/
-          ├── test_parser.py
-          └── test_reconciler.py          # Exactness (0.10 + 0.20 == 0.30), duplicates, orphans, atomic output
-    sprints:
-      - id: "sprint-1"
-        title: "Sprint 1: uv Package Layout & GitHub Actions CI"
-        items:
-          - id: "s1-1"
-            text: "Bootstrap a `src/` layout repository with `pyproject.toml`, `uv`, `ruff`, `pytest`, and realistic `gateway_export.csv` / `bank_settlement.csv` fixtures."
-          - id: "s1-2"
-            text: "Add `.github/workflows/ci.yml` using `astral-sh/setup-uv@v5` on Python 3.13 to run `uv run ruff check .` and `uv run pytest` on every push and PR."
-      - id: "sprint-2"
-        title: "Sprint 2: Exact Decimal Models & Streaming CSV Parser"
-        items:
-          - id: "s2-1"
-            text: "Model immutable `@dataclass(frozen=True)` `LedgerEntry` records parsing amounts exclusively via `Decimal(str_val)` (`ROUND_HALF_UP`) with zero `float` usage."
-          - id: "s2-2"
-            text: "Stream CSV rows with `csv.DictReader`, rejecting blank IDs, malformed decimals, or duplicate transaction IDs with custom domain exceptions (`raise ... from exc`)."
-      - id: "sprint-3"
-        title: "Sprint 3: Reconciliation Engine & Atomic Reporting"
-        items:
-          - id: "s3-1"
-            text: "Reconcile ledgers in O(N) using dicts/sets into `EXACT_MATCH`, `AMOUNT_MISMATCH` (signed cent variance), `GATEWAY_ONLY`, and `BANK_ONLY`."
-          - id: "s3-2"
-            text: "Emit an atomic Markdown + JSON audit report (`tempfile.mkstemp` + `os.replace`) and an optional headless `Agg` PNG summary chart."
-      - id: "sprint-4"
-        title: "Sprint 4: CLI Polish, Edge-Case Tests & Showcase"
-        items:
-          - id: "s4-1"
-            text: "Write `pytest` tests verifying `Decimal('0.10') + Decimal('0.20') == Decimal('0.30')`, empty CSVs, duplicate IDs, and atomic cleanup."
-          - id: "s4-2"
-            text: "Publish a concise README showing sample CLI discrepancy output and a passing GitHub Actions badge."
-    reviewCriteria:
-      - "Monetary exactness: zero `float` values anywhere in price, fee, or variance paths; uses `Decimal` constructed from strings."
-      - "Clean architecture: CSV I/O and `argparse` stay outside `engine.py`, making core reconciliation 100% pure and fast to unit-test."
-      - "Safety invariants: atomic temp-file + `os.replace` writes for outputs; headless `Agg` backend + `plt.close(fig)` if rendering charts."
-      - "CI hygiene: `uv run ruff check .` and `uv run pytest` pass cleanly on a fresh checkout."
-    showcaseTips:
-      - "Put a real terminal discrepancy table (`Gateway vs Bank vs Variance`) at the top of your README."
-      - "Optional LinkedIn angle: 'Nightly settlement CSVs break silently from partial writes and cent-level rounding drift. Here is how I built a zero-float CLI ledger reconciler using Decimal(str), O(N) diffing, and os.replace atomic audit reports.'"
-    aiReviewPrompts:
-      - "Review my `src/reconciler/` modules (`models.py`, `parser.py`, `engine.py`, `report.py`) for floating-point leaks, mutable default traps, non-atomic file writes, and duplicated validation. List risks first before suggesting edits."
-      - "Critique my `pytest` suite for `CLI Financial Ledger Reconciler`: what boundary cases (empty CSVs, duplicate IDs across both ledgers, $0.01 rounding drift, malformed decimal strings, negative refunds) am I missing?"
-
-  - id: "proj-02-inventory-audit-service"
-    order: 2
-    title: "High-Concurrency Inventory & Audit Service"
-    milestoneLabel: "Gate #2 // After Module 4 (PostgreSQL, SQLAlchemy 2.0 & Production FastAPI Capstone)"
+    title: "Production Data & Streaming API"
+    milestoneLabel: "Gate #1 // After Module 4 (Track 2 Data, SQLAlchemy 2.0 & FastAPI SSE Capstone)"
     requiredModulesCompleted: 4
     prerequisiteModuleIds:
       - "module-01"
@@ -100,69 +14,153 @@ projects:
       - "PostgreSQL 16"
       - "SQLAlchemy 2.0"
       - "Alembic"
-      - "FastAPI"
-      - "Docker Compose"
+      - "FastAPI & RFC 9457"
+      - "PyJWT & SSE Streaming"
     businessContext: |
-      Flash-sale inventory checkouts fail catastrophically when concurrent requests read stale stock
-      counts and oversell SKUs—or when order listings trigger N+1 SQL storms under load. Build a
-      production-grade Inventory & Audit microservice backed by PostgreSQL 16 (via Docker Compose),
-      SQLAlchemy 2.0 (`Mapped`/`mapped_column`, `selectinload` zero-N+1 queries, `version_id_col`
-      optimistic locking), reversible Alembic migrations, and FastAPI endpoints—verified with
-      concurrency tests proving zero oversell and strict query-count budgets.
+      Flash-sale inventory checkouts and admin audit consoles fail catastrophically when concurrent
+      requests oversell SKUs, list endpoints trigger N+1 SQL storms, or clients poll stale status
+      instead of receiving real-time updates. Build a production-grade Production Data & Streaming API
+      backed by PostgreSQL 16 (via Docker Compose), SQLAlchemy 2.0 (`Mapped`/`mapped_column`,
+      `selectinload` zero-N+1 queries, `version_id_col` optimistic locking, keyset pagination),
+      reversible Alembic migrations, and a layered FastAPI monolith (`api -> service -> domain -> repo`)
+      exposing RFC 9457 Problem Details, PyJWT RBAC, `contextvars` X-Request-ID correlation,
+      sliding-window rate limits, and a live `text/event-stream` SSE audit feed.
     packageLayout: |
-      inventory-audit-service/
-      ├── .github/workflows/ci.yml        # Spins up Postgres 16 service, runs alembic upgrade + pytest
+      production-data-streaming-api/
+      ├── .github/workflows/ci.yml        # Runs ruff, alembic upgrade/downgrade, and pytest
       ├── docker-compose.yml              # FastAPI app + PostgreSQL 16 with healthcheck
-      ├── pyproject.toml                  # Python 3.13 + uv (fastapi, sqlalchemy, alembic, psycopg)
+      ├── pyproject.toml                  # Python 3.13 + uv (fastapi, sqlalchemy, alembic, pyjwt)
       ├── alembic.ini
       ├── migrations/
       │   ├── env.py
       │   └── versions/
       │       ├── 0001_initial_inventory.py
       │       └── 0002_add_audit_indexes.py
-      ├── src/inventory/
-      │   ├── config.py                   # pydantic-settings DATABASE_URL + pool config
+      ├── src/inventory_api/
+      │   ├── config.py                   # pydantic-settings DATABASE_URL & SecretStr JWT key
+      │   ├── domain.py                   # Pure domain exceptions & reservation invariants
       │   ├── models.py                   # DeclarativeBase Sku, Reservation, AuditEntry (version_id_col)
-      │   ├── schemas.py                  # Pydantic v2 DTOs (no detached ORM leakage)
+      │   ├── schemas.py                  # Pydantic v2 DTOs & keyset cursor encoding
       │   ├── repository.py               # Zero-N+1 selectinload + optimistic lock stock decrement
-      │   └── app.py                      # FastAPI endpoints + RFC 7807 conflict handlers
+      │   ├── sse.py                      # EventBroker, heartbeats & clean disconnect cancellation
+      │   └── app.py                      # FastAPI routes, PyJWT RBAC, rate limit & RFC 9457 handlers
       └── tests/
           ├── test_migrations.py          # alembic upgrade head -> downgrade base roundtrip
           ├── test_zero_n1.py             # before_cursor_execute query-count <= 2 assertions
-          └── test_concurrency.py         # Concurrent reservation barrier proving zero oversell
+          ├── test_concurrency.py         # Concurrent reservation barrier proving zero oversell
+          └── test_sse_and_rfc9457.py     # Live SSE framing/disconnect + RFC 9457 + contextvars
     sprints:
       - id: "sprint-1"
-        title: "Sprint 1: Docker Compose PostgreSQL 16 & Alembic Baseline"
+        title: "Sprint 1: PostgreSQL 16, Alembic & SQLAlchemy 2.0 Zero-N+1 Core"
         items:
           - id: "s1-1"
-            text: "Configure `docker-compose.yml` with PostgreSQL 16 + healthcheck and `pydantic-settings` `DATABASE_URL`."
+            text: "Configure `docker-compose.yml` with PostgreSQL 16 + healthcheck and reversible Alembic migrations (`upgrade` / `downgrade`) verified in CI."
           - id: "s1-2"
-            text: "Create reversible Alembic migrations (`0001_initial_inventory`, `0002_add_audit_indexes`) verified with `upgrade`/`downgrade` tests."
+            text: "Model `Sku` (`version_id_col`), `Reservation`, and `AuditEntry` in SQLAlchemy 2.0 (`Mapped`/`mapped_column`) and enforce `<= 2` SQL queries on `list_reservations_dto` via `selectinload` + `before_cursor_execute`."
       - id: "sprint-2"
-        title: "Sprint 2: SQLAlchemy 2.0 Domain, Zero-N+1 & Optimistic Locking"
+        title: "Sprint 2: Layered FastAPI, RFC 9457, PyJWT RBAC & Rate Limiting"
         items:
           - id: "s2-1"
-            text: "Define `Sku` (`version_id_col`), `Reservation`, and `AuditEntry` using SQLAlchemy 2.0 `Mapped`/`mapped_column` only."
+            text: "Separate `api -> service -> domain -> repo`, map `StaleDataError` and domain conflicts to RFC 9457 `application/problem+json`, and isolate `X-Request-ID` in `contextvars` with `finally: reset(token)`."
           - id: "s2-2"
-            text: "Implement `list_reservations_dto` with `selectinload` (`<= 2` SQL queries enforced by `before_cursor_execute`) and `begin_nested()` savepoint audit logging."
+            text: "Protect admin/write endpoints with PyJWT RBAC (`401` vs `403`), cache-aside TTL/invalidation on reads, and sliding-window rate limits (`429` + `Retry-After`)."
       - id: "sprint-3"
-        title: "Sprint 3: FastAPI Endpoints & Concurrency Verification"
+        title: "Sprint 3: Keyset Pagination, Live SSE Audit Stream & Concurrency Verification"
         items:
           - id: "s3-1"
-            text: "Expose `POST /reservations`, `GET /reservations` (keyset cursor pagination), and map `StaleDataError` / stock shortages to HTTP `409 Conflict` RFC 7807 responses."
+            text: "Expose `GET /reservations` with opaque base64 keyset cursor pagination and `GET /audit/stream` emitting SSE `event:`/`data:` frames, heartbeats, and clean `CancelledError` subscriber cleanup."
           - id: "s3-2"
-            text: "Run a multi-threaded / async concurrent checkout test against PostgreSQL proving 0 negative stock and deterministic conflict handling."
+            text: "Run concurrent contention + regression tests proving zero oversell, zero `contextvars` leaks, and clean `uv run ruff check . && uv run pytest`."
     reviewCriteria:
-      - "Zero legacy SQLAlchemy 1.x `session.query()` or untyped `Column(...)` usage."
-      - "Hard SQL query budget asserted in tests via `before_cursor_execute` (`<= 2` queries on list endpoints)."
-      - "No ORM objects returned past repository/service boundaries; every API response uses Pydantic v2 DTOs."
-      - "Concurrent barrier test proves zero oversell under optimistic locking or `SELECT ... FOR UPDATE`."
+      - "Zero legacy SQLAlchemy 1.x `session.query()` or untyped `Column(...)` usage; hard `before_cursor_execute` SQL budget (`<= 2` queries) asserted in CI."
+      - "Every error response conforms to RFC 9457 `application/problem+json` without leaking stack traces or secrets, and `contextvars` tokens always reset in `finally`."
+      - "SSE endpoint sets `text/event-stream`, emits keepalive heartbeats, and unsubscribes queues on disconnect or task cancellation."
+      - "Concurrent barrier test proves zero negative stock under optimistic locking (`version_id_col`) or `SELECT ... FOR UPDATE`."
     showcaseTips:
-      - "Share a `before_cursor_execute` query-count before/after benchmark in your README."
-      - "LinkedIn angle: 'How I turned zero-N+1 queries and zero flash-sale oversell into automated CI gates: selectinload query budgets (<= 2 SQL), Alembic upgrade/downgrade roundtrips, and optimistic lock contention tests on PostgreSQL 16.'"
+      - "Share a `before_cursor_execute` query-count benchmark alongside a live `curl -N` SSE audit stream clip in your README."
+      - "LinkedIn angle: 'How I turned zero-N+1 queries, zero oversell, RFC 9457 errors, and live SSE audit streaming into automated CI gates on PostgreSQL 16 + FastAPI.'"
     aiReviewPrompts:
-      - "Audit my SQLAlchemy 2.0 `models.py` and `repository.py` for detached ORM leaks, hidden N+1 relationship accesses, missing savepoint handling, and optimistic lock edge cases. List risks before rewriting."
-      - "Review my Alembic migrations and concurrency test suite: do my `downgrade()` steps cleanly reverse every index/column, and does my concurrent reservation test genuinely trigger contention?"
+      - "Audit my `repository.py` and `app.py` for detached ORM leaks, hidden N+1 queries, `contextvars` reset gaps, and SSE disconnect resource leaks. List risks before rewriting."
+      - "Review my Alembic migrations, RFC 9457 handlers, and concurrency barrier tests: do `downgrade()` steps cleanly reverse every index/column, and do tests trigger real lock contention?"
+
+  - id: "proj-02-hardened-event-gateway"
+    order: 2
+    title: "Hardened Multi-Tenant Event Gateway"
+    milestoneLabel: "Gate #2 // After Module 6 (Track 2 Distributed Resilience & Defensive AppSec Capstone)"
+    requiredModulesCompleted: 6
+    prerequisiteModuleIds:
+      - "module-01"
+      - "module-02"
+      - "module-03"
+      - "module-04"
+      - "module-05"
+      - "module-06"
+    techStack:
+      - "Python 3.13"
+      - "FastAPI & PyJWT"
+      - "Transactional Outbox & DLQ"
+      - "Circuit Breaker & SIGTERM Drain"
+      - "OWASP AppSec (scrypt, BOLA, SSRF)"
+      - "Docker Compose"
+    businessContext: |
+      Multi-tenant SaaS webhook and artifact gateways live at the intersection of distributed failure
+      modes and adversarial security threats. A naive relay loses events on dual writes, burns DLQ
+      budgets during partner outages, drops in-flight jobs on rolling deploys, or exposes tenants to
+      BOLA, timing enumeration, SSRF via IPv4-mapped IPv6/redirects, and symlink escapes. Build a
+      Hardened Multi-Tenant Event Gateway uniting Module 5 resilience (SHA-256 `Idempotency-Key`,
+      atomic Outbox, thread-safe Circuit Breaker, HMAC anti-replay webhooks, `SIGTERM` graceful drain)
+      with Module 6 defensive AppSec (`scrypt` timing parity, `404` cross-tenant isolation, `extra='forbid'`,
+      DNS-resolved SSRF guard, confined artifact vault, and hardened security headers).
+    packageLayout: |
+      hardened-event-gateway/
+      ├── .github/workflows/ci.yml        # ruff + pytest adversarial security & resilience suite
+      ├── docker-compose.yml              # Gateway API + Outbox Worker + PostgreSQL 16
+      ├── pyproject.toml
+      ├── src/event_gateway/
+      │   ├── auth.py                     # hashlib.scrypt PHC hashing, dummy-verify parity & PyJWT
+      │   ├── ssrf_guard.py               # Injectable DNS resolver, ipv4_mapped unwrap & redirect check
+      │   ├── vault.py                    # Path.resolve().is_relative_to() symlink-safe artifact store
+      │   ├── outbox.py                   # SHA-256 Idempotency-Key + atomic Outbox & DLQ repository
+      │   ├── breaker.py                  # Lock-safe CircuitBreaker (CLOSED -> OPEN -> HALF_OPEN)
+      │   ├── worker.py                   # SIGTERM bounded graceful drain & safe job requeue
+      │   └── app.py                      # Multi-tenant FastAPI endpoints, BOLA 404 & security headers
+      └── tests/
+          ├── test_outbox_breaker_sigterm.py
+          ├── test_appsec_bola_ssrf_vault.py
+          └── test_hmac_webhooks.py
+    sprints:
+      - id: "sprint-1"
+        title: "Sprint 1: Idempotency, Atomic Outbox, Circuit Breaker & SIGTERM Worker"
+        items:
+          - id: "s1-1"
+            text: "Implement SHA-256 `Idempotency-Key` payload fingerprinting (`409` on mismatch) and atomic domain + `outbox_events` persistence."
+          - id: "s1-2"
+            text: "Add a lock-safe Circuit Breaker (`CLOSED -> OPEN -> HALF_OPEN`, releasing lock before I/O, never burning DLQ retries on `CircuitOpenError`) and a `SIGTERM` worker loop that drains in-flight jobs within timeout and requeues leftovers."
+      - id: "sprint-2"
+        title: "Sprint 2: Auth Timing Parity, Multi-Tenant BOLA Isolation & SSRF Guard"
+        items:
+          - id: "s2-1"
+            text: "Verify passwords with `hashlib.scrypt` + dummy verify for unknown accounts, enforce `ConfigDict(extra='forbid')`, and return `404` across all primary and secondary (`/export`) cross-tenant routes."
+          - id: "s2-2"
+            text: "Implement `validate_outbound_url` with injectable DNS resolution blocking private/loopback/link-local/IPv4-mapped IPv6 (`::ffff:169.254.169.254`) targets and re-validating every HTTP redirect hop."
+      - id: "sprint-3"
+        title: "Sprint 3: Confined Artifact Vault, HMAC Webhooks & Adversarial Tests"
+        items:
+          - id: "s3-1"
+            text: "Confine artifact reads/writes via `Path.resolve().is_relative_to(root)`, verify inbound webhooks via `hmac.compare_digest` + replay window, and attach `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cache-Control: no-store`."
+          - id: "s3-2"
+            text: "Write adversarial tests covering `::ffff:169.254.169.254` SSRF, 302 internal redirects, symlink traversal, cross-tenant BOLA, `SIGTERM` requeue, and breaker fast-fail DLQ preservation."
+    reviewCriteria:
+      - "Circuit Breaker releases `threading.Lock` before network I/O and fast-fails (`CircuitOpenError`) without incrementing job retry counts."
+      - "`SIGTERM` stops new claims, drains in-flight work up to `drain_timeout_sec`, requeues unfinished jobs, and always calls `close()` in `finally`."
+      - "Every multi-tenant primary and secondary route enforces `tenant_id` ownership (`404` anti-enumeration), and outbound webhook URLs + redirects pass `validate_outbound_url`."
+      - "Artifact vault rejects `..` traversal and symlinks pointing outside the confined tenant directory."
+    showcaseTips:
+      - "Publish an AppSec & Resilience threat matrix showing each failure mode (dual-write, DLQ burn, SIGTERM drop, BOLA, `::ffff:169.254.169.254` SSRF, symlink escape) and its exact pytest regression."
+      - "LinkedIn angle: 'How we hardened a multi-tenant webhook gateway against both distributed outages (Outbox, Circuit Breaker, SIGTERM drain) and OWASP API attacks (BOLA 404, redirect/IPv6-mapped SSRF, symlink confinement).'"
+    aiReviewPrompts:
+      - "Red-team my `ssrf_guard.py`, `vault.py`, `auth.py`, and `app.py` for BOLA on secondary routes, IPv4-mapped IPv6 SSRF, redirect bypasses, timing leaks, and symlink escapes."
+      - "Audit my `breaker.py`, `outbox.py`, and `worker.py` for lock contention during I/O, DLQ retry budget leaks on `CircuitOpenError`, and orphaned `PROCESSING` jobs during `SIGTERM` shutdown."
 
   - id: "proj-03-mini-sidekiq-ai-triage"
     order: 3

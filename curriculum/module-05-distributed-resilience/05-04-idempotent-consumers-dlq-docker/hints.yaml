@@ -1,4 +1,0 @@
-hints:
-  - "Make at-least-once event consumers idempotent via processed-ID deduplication, and bound retry storms with capped exponential backoff leading to Dead-Letter Queue (`DLQ`) quarantine."
-  - "Validate and compute `min(cap_seconds, base_seconds * (2 ** attempt))` in `compute_backoff_seconds`; in `EventConsumer.consume`, short-circuit duplicates, run `self._handler`, and route exhausted failures into `self.dlq`."
-  - "Edge cases: check `event_id in self.processed_ids` returning `'DUPLICATE'` BEFORE incrementing attempts or invoking handler; return `'RETRY'` while `attempts < max_attempts`, then record `DeadLetterRecord` and return `'DLQ'` once `attempts >= max_attempts`."

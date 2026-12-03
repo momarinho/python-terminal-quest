@@ -1,4 +1,0 @@
-hints:
-  - "Replace `OFFSET` with deterministic composite keyset comparison `(created_at, id) < (?, ?)` and fetch `limit + 1` rows to detect `has_more` in O(1) extra work."
-  - "Encode/decode URL-safe base64 `(created_at, item_id)` cursor tokens, validate `limit >= 1`, query `feed_events (id, title, created_at)` ordered by `(created_at DESC, id DESC)` with `LIMIT limit + 1`, and compute `has_more` + `next_cursor`."
-  - "Edge cases: raise `ValueError` in `decode_cursor` on corrupt base64 or malformed token parts; map rows to `{'id', 'title', 'created_at'}` dicts; slice back to `limit` items when `has_more` is `True` and set `next_cursor = None` when `False`."

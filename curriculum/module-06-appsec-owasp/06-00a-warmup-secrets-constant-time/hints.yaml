@@ -1,7 +1,0 @@
-hints:
-- Cryptographic randomness belongs in Python's stdlib `secrets` module rather than
-  `random`.
-- Validate minimum byte entropy (`nbytes >= 16`) before generating the token, and
-  validate non-blank inputs before comparing digests.
-- Double-check that `tokens_match('', '')` returns `False` (never `True` for blank
-  tokens!) and rejects `nbytes < 16` with `ValueError`.

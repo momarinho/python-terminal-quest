@@ -1,0 +1,16 @@
+{
+  "scope-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/mateus/Projects/python-terminal-quest/.agents/hooks/guard_scope.py",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+hints:
+  - "In expand_schema, use ALTER TABLE billing_accounts ADD COLUMN tier_code TEXT only if 'tier_code' is absent; never rename or drop plan_tier during expand."
+  - "For v1/v2 coexistence, insert_v2_account must populate both plan_tier (lowercase) and tier_code (uppercase), and read_v2_tier should check inspect/columns or fallback via COALESCE(tier_code, UPPER(plan_tier)) while plan_tier exists."
+  - "In backfill_in_batches, loop SELECT id, plan_tier FROM billing_accounts WHERE tier_code IS NULL ORDER BY id LIMIT :limit and execute one parameterized executemany UPDATE per batch before session.commit()."

@@ -1,0 +1,82 @@
+id: "03-01"
+moduleId: "module-03"
+moduleTitle: "Module 3: PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops"
+title: "Briefing: MVCC, EXPLAIN Plans, Keyset Cursors & Zero-Downtime Ops"
+objective: "Understand PostgreSQL MVCC isolation, composite B-tree index ordering with EXPLAIN, keyset vs OFFSET pagination, FOR UPDATE SKIP LOCKED, and Expand-and-Contract migrations."
+mode: BRIEFING
+kind: STANDARD
+xp: 50
+tags:
+  - "Briefing"
+  - "MVCC"
+  - "EXPLAIN"
+  - "Keyset Pagination"
+  - "SKIP LOCKED"
+  - "Expand-and-Contract"
+assessment:
+  scenario: "You are designing the PostgreSQL persistence layer and rollout runbook for a multi-tenant billing and job-processing backend."
+  questions:
+    - id: "q1-mvcc"
+      prompt: "Under PostgreSQL's default READ COMMITTED isolation with MVCC, why can two concurrent checkouts both read stock = 1 and both decrement it unless extra concurrency control is added?"
+      multi_select: false
+      options:
+        - id: "snapshot-lost-update"
+          label: "MVCC prevents readers from blocking each other, so each transaction's initial SELECT sees the committed snapshot (stock = 1) and later overwrites the other unless guarded by a row lock or optimistic version check."
+          is_correct: true
+          explanation: "MVCC isolates reads from uncommitted writes, but plain SELECT + UPDATE in separate statements still suffers lost updates unless you use SELECT ... FOR UPDATE, an atomic conditional UPDATE, or optimistic locking (version_id_col)."
+        - id: "mvcc-locks-readers"
+          label: "PostgreSQL locks the entire table for every SELECT until COMMIT."
+          is_correct: false
+          explanation: "MVCC specifically avoids shared read locks blocking writers; table-wide locks do not happen on normal SELECTs."
+        - id: "autovacuum-rollback"
+          label: "autovacuum automatically rolls back the second transaction before COMMIT."
+          is_correct: false
+          explanation: "autovacuum reclaims dead tuples asynchronously; it never arbitrates concurrent business transactions."
+    - id: "q2-explain-index"
+      prompt: "Which two practices are essential when tuning WHERE tenant_id = $1 AND status = $2 ORDER BY created_at DESC LIMIT 20?"
+      multi_select: true
+      options:
+        - id: "equality-then-sort"
+          label: "Order the composite B-tree index with equality columns first and the sort column last: (tenant_id, status, created_at DESC)."
+          is_correct: true
+          explanation: "Placing equality predicates before the ORDER BY column lets PostgreSQL seek directly to the tenant/status slice already sorted by created_at DESC and stop after 20 rows."
+        - id: "inspect-explain"
+          label: "Verify the real execution plan with EXPLAIN (ANALYZE, BUFFERS) to confirm an Index Scan instead of a Seq Scan or top-N Sort."
+          is_correct: true
+          explanation: "EXPLAIN (ANALYZE, BUFFERS) reveals actual row counts, sort spills, and shared buffer hits versus planner assumptions."
+        - id: "sort-column-first"
+          label: "Put created_at DESC first in the index so every tenant shares one global chronological prefix."
+          is_correct: false
+          explanation: "Putting created_at first forces the index scan to walk events across all tenants and filter tenant_id/status afterward."
+    - id: "q3-keyset-skiplocked"
+      prompt: "Why do production feeds prefer keyset cursor pagination over OFFSET, and how does FOR UPDATE SKIP LOCKED help worker queues?"
+      multi_select: true
+      options:
+        - id: "keyset-no-drift"
+          label: "Keyset predicates (created_at, id) < (:ts, :id) with LIMIT N + 1 stay O(log N) and avoid duplicate/skipped rows when new events arrive."
+          is_correct: true
+          explanation: "OFFSET discards earlier rows on every page and shifts boundaries whenever concurrent inserts occur; keyset anchors directly to the last returned key."
+        - id: "skip-locked-queue"
+          label: "FOR UPDATE SKIP LOCKED lets multiple worker pods claim unlocked pending rows concurrently without blocking each other."
+          is_correct: true
+          explanation: "Instead of waiting behind another worker's row lock, SKIP LOCKED immediately moves to the next available pending job."
+        - id: "offset-uses-o1"
+          label: "OFFSET 100000 jumps directly to row 100,000 in O(1) memory without reading prior tuples."
+          is_correct: false
+          explanation: "PostgreSQL must still scan, filter, and count the first 100,000 visible tuples before discarding them."
+    - id: "q4-expand-contract"
+      prompt: "During a rolling deploy where v1 pods still read/write legacy column plan_tier while v2 pods roll out tier_code, what is the safe Expand-and-Contract sequence?"
+      multi_select: false
+      options:
+        - id: "three-phase-rollout"
+          label: "Add nullable tier_code alongside plan_tier, dual-write/read in app code, backfill in bounded batches, verify zero NULLs, then drop plan_tier in a later contraction migration."
+          is_correct: true
+          explanation: "Keeping both columns valid across the transition window prevents v1 pods from crashing during rolling deploys and avoids long table locks during backfill."
+        - id: "rename-immediately"
+          label: "Run ALTER TABLE ... RENAME COLUMN plan_tier TO tier_code inside a single transaction before deploying v2 pods."
+          is_correct: false
+          explanation: "Renaming immediately breaks every live v1 pod still querying plan_tier until the rollout finishes."
+        - id: "single-unbounded-update"
+          label: "Run one unbounded UPDATE across all rows in a single transaction, then drop plan_tier in the same migration."
+          is_correct: false
+          explanation: "An unbounded single-transaction UPDATE locks rows for the entire table duration, bloats dead tuples, and leaves zero rollback safety for v1 pods."

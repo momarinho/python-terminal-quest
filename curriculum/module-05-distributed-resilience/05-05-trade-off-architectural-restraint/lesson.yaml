@@ -1,0 +1,73 @@
+id: "05-05"
+moduleId: "module-05"
+moduleTitle: "Module 5: Distributed Resilience, Workers & Graceful Shutdown"
+title: "Trade-Off Quiz: Architectural Restraint & Blast Radius Analysis"
+objective: "Know when NOT to introduce Redis, Celery, microservices, or Circuit Breakers, and size blast radius and failure isolation boundaries accurately."
+mode: TRADE_OFF_QUIZ
+kind: STANDARD
+xp: 75
+tags:
+  - "Trade-Offs"
+  - "Architectural Restraint"
+  - "Blast Radius"
+  - "Outbox"
+  - "Circuit Breaker"
+assessment:
+  scenario: "A product team wants to 'future-proof' a 15-req/sec B2B billing monolith by adding Redis + Celery, splitting invoicing into a microservice, and wrapping every internal call in a single global Circuit Breaker."
+  questions:
+    - id: "q1-when-not-celery-redis"
+      prompt: "Your FastAPI monolith already runs on PostgreSQL and processes ~400 transactional invoice emails/webhooks per hour. Why should you reject adding Redis + Celery right now?"
+      multi_select: false
+      options:
+        - id: "outbox-skip-locked-simpler"
+          label: "PostgreSQL Transactional Outbox (with FOR UPDATE SKIP LOCKED or an async background loop) keeps state + jobs ACID in one database, avoiding a second broker to operate, back up, and reconcile."
+          is_correct: true
+          explanation: "At hundreds of jobs per hour, PostgreSQL handles outbox queuing cleanly inside your existing transaction boundary. Adding Redis + Celery introduces dual-write risk, serialization overhead, and extra operational surface with zero throughput benefit."
+        - id: "celery-no-retries"
+          label: "Because Celery does not support exponential backoff or dead-letter routing."
+          is_correct: false
+          explanation: "Celery supports retries and routing; the objection is unnecessary infrastructure complexity and dual-write exposure when your primary RDBMS already solves the workload."
+        - id: "redis-blocks-gil"
+          label: "Because Redis forces every Python web worker to run single-core CPU math."
+          is_correct: false
+          explanation: "Redis is an external I/O process and does not dictate Python's CPU execution model."
+    - id: "q2-when-not-microservices"
+      prompt: "Splitting the invoicing module out of a clean modular monolith into a separate HTTP microservice before team/scaling pressure demands it usually degrades resilience. Why?"
+      multi_select: false
+      options:
+        - id: "network-boundary-hazards"
+          label: "It replaces reliable in-process ACID transactions and typed calls with network latency, partial failures, distributed traces, and dual-write/idempotency complexity—without fixing bad module boundaries."
+          is_correct: true
+          explanation: "If boundaries inside the monolith are tangled, extracting a microservice produces a distributed monolith with worse p99 latency, retry storms, and split-brain transactions."
+        - id: "python-cannot-http"
+          label: "Because FastAPI services cannot verify HMAC signatures across separate containers."
+          is_correct: false
+          explanation: "Services can verify HMAC headers easily; the core issue is turning local ACID calls into unreliable network hops prematurely."
+    - id: "q3-when-not-circuit-breaker"
+      prompt: "In which situation does adding a naive Circuit Breaker actively WORSEN blast radius or availability?"
+      multi_select: false
+      options:
+        - id: "global-breaker-or-primary-db"
+          label: "Sharing one global Circuit Breaker across all tenants on a multi-tenant webhook dispatcher (or wrapping your primary DB with no fallback), so one failing tenant or brief blip blacks out every healthy tenant."
+          is_correct: true
+          explanation: "A shared global breaker couples unrelated tenants into one blast radius, and fast-failing the primary database without a degraded path turns brief contention into a full hard outage."
+        - id: "breaker-on-third-party"
+          label: "Wrapping an optional third-party analytics API per endpoint with a fallback."
+          is_correct: false
+          explanation: "An optional non-critical third-party integration with a clean fallback is the textbook ideal place for a scoped Circuit Breaker."
+    - id: "q4-blast-radius-controls"
+      prompt: "Which two design choices actively shrink blast radius during a partial downstream outage?"
+      multi_select: true
+      options:
+        - id: "partition-bulkheads"
+          label: "Scope Circuit Breakers and worker concurrency pools per downstream dependency or tenant bulkhead rather than sharing one global breaker."
+          is_correct: true
+          explanation: "Bulkhead isolation ensures a failing payment provider or noisy tenant cannot trip breakers or exhaust threads for healthy dependencies."
+        - id: "preserve-dlq-budget"
+          label: "When the Circuit Breaker is OPEN, skip/defer outbox rows without incrementing attempts so a downstream outage does not burn retry budgets into the Dead-Letter Queue."
+          is_correct: true
+          explanation: "DLQs are for poison messages or exhausted real attempts, not healthy events that never even got attempted because the breaker fast-failed."
+        - id: "infinite-sync-retries"
+          label: "Retry failed requests synchronously in a tight while-loop inside the HTTP request thread until the dependency recovers."
+          is_correct: false
+          explanation: "Tight synchronous retries hold web worker threads hostage and rapidly exhaust connection pools across the whole fleet."

@@ -1,4 +1,0 @@
-hints:
-- Use `session.get(ModelClass, primary_key)` for direct PK lookups—it returns `None` when the row is absent.
-- 'Check `if account is None: return None` before mutating `account.balance` and calling `session.commit()`.'
-- Return the updated `account` instance after committing so callers see the new `balance`.

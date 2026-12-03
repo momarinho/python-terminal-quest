@@ -1,4 +1,0 @@
-hints:
-  - "Implement a thread-safe `CLOSED -> OPEN -> HALF_OPEN` state machine using an injectable `clock`, releasing `threading.Lock()` BEFORE calling `fn()` so slow I/O never blocks concurrent callers."
-  - "Evaluate cooldown (`OPEN -> HALF_OPEN`) in both `@property def state` and `call()`, enforce `_half_open_in_flight < _half_open_max_calls` under lock before invoking `fn()`, and re-acquire lock to transition state afterward."
-  - "Edge cases: raise `CircuitOpenError` immediately while `OPEN` or when `HALF_OPEN` probe slots are saturated; probe failure resets `_opened_at = self._clock()` back to `OPEN`; always decrement `_half_open_in_flight` on exit."

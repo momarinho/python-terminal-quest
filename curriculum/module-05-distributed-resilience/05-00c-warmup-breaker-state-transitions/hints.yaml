@@ -1,7 +1,0 @@
-hints:
-- Track consecutive errors in `self.failures` and flip `self.state` between `'CLOSED'` and `'OPEN'` based
-  on `self.threshold`.
-- In `record_failure`, increment `self.failures` then check `>= self.threshold`; in `record_success`,
-  reset both `self.failures` and `self.state`.
-- Keep the exact attribute names (`self.failures`, `self.state`, `self.threshold`) and uppercase state
-  strings (`'OPEN'`, `'CLOSED'`).

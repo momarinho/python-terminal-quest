@@ -23,11 +23,11 @@ _DEFAULT_RETRIEVAL_BENCHMARK: tuple[RagEvalCase, ...] = (
     RagEvalCase("01-03", "How do Pydantic v2 TypeAdapter, SecretStr, and Discriminated Unions work?", ("01-03", "01-07")),
     RagEvalCase("01-04", "How do pytest fixtures and test doubles isolate unit tests?", ("01-04",)),
     RagEvalCase("02-03", "How does asyncio.TaskGroup manage concurrent tasks and timeouts safely?", ("02-03", "02-04")),
-    RagEvalCase("03-07", "Why does selectinload fix N+1 SQLAlchemy eager loading queries?", ("03-07",)),
-    RagEvalCase("04-01", "Why do FastAPI Depends chains organize layered services?", ("04-01",)),
-    RagEvalCase("04-05", "How does Redis caching and rate limiting protect FastAPI endpoints?", ("04-05",)),
-    RagEvalCase("05-02", "How does a Circuit Breaker transition from OPEN to HALF_OPEN?", ("05-02",)),
-    RagEvalCase("06-03", "Why must SSRF guards unwrap IPv4-mapped IPv6 addresses?", ("06-03", "06-04b")),
+    RagEvalCase("03-03", "Why does selectinload fix N+1 SQLAlchemy eager loading queries?", ("03-03", "03-07")),
+    RagEvalCase("04-02", "Why do FastAPI Depends chains organize layered services with RFC 9457 Problem Details?", ("04-02", "04-01")),
+    RagEvalCase("04-04", "How does cache-aside invalidation and sliding-window rate limiting protect FastAPI endpoints?", ("04-04",)),
+    RagEvalCase("05-03", "How does a Circuit Breaker transition from OPEN to HALF_OPEN?", ("05-03", "05-07")),
+    RagEvalCase("06-04", "Why must SSRF guards unwrap IPv4-mapped IPv6 addresses?", ("06-04", "06-06")),
     RagEvalCase("07-03", "How does hybrid retrieval combine cosine similarity with lexical matching and citations?", ("07-03",)),
 )
 

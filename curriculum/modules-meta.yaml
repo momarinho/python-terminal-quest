@@ -102,7 +102,7 @@ modules:
     track: "Track 2: Production Backend, Data & AppSec"
     optional: false
     title: "Module 3: PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops"
-    subtitle: "CTEs, NOT EXISTS, EXPLAIN indexes, keyset cursors, selectinload Zero-N+1, Alembic & Expand-Contract Backfills"
+    subtitle: "CTEs, NOT EXISTS, EXPLAIN indexes, keyset cursors, FOR UPDATE SKIP LOCKED, selectinload Zero-N+1, Alembic & Expand-Contract"
     shareMode: "linkedin"
     linkedinAngle:
       shareMode: "linkedin"
@@ -122,21 +122,21 @@ modules:
         SELECT id, plan_tier FROM billing_accounts
         WHERE tier_code IS NULL ORDER BY id LIMIT :limit;
     reflectionPrompts:
-      - "Why must a zero-downtime migration keep legacy columns alive during the Expand & Backfill phases (`03-10`)?"
-      - "How does `before_cursor_execute` turn Zero-N+1 into a deterministic CI invariant (`03-11`)?"
+      - "Why must a zero-downtime migration keep legacy columns alive during the Expand & Backfill phases (`03-06`)?"
+      - "How does `before_cursor_execute` turn Zero-N+1 into a deterministic CI invariant (`03-07`)?"
 
   - moduleId: "module-04"
     order: 4
     phase: 2
     track: "Track 2: Production Backend, Data & AppSec"
     optional: false
-    title: "Module 4: FastAPI Production Systems, Auth & Testing"
-    subtitle: "Depends() DI, RFC 7807 ProblemDetail, PyJWT + RBAC, contextvars, Redis rate limits & Regression Suites"
+    title: "Module 4: Production FastAPI & Real-Time SSE Streaming"
+    subtitle: "Layered monolith, RFC 9457 Problem Details, PyJWT + RBAC, contextvars, Cache-Aside, Rate Limiting, SSE & Regression Suites"
     shareMode: "linkedin"
     linkedinAngle:
       shareMode: "linkedin"
-      hook: "Shared request trace state without `try/finally` reset leaks trace IDs across concurrent FastAPI requests. `contextvars.ContextVar` paired with RFC 7807 `application/problem+json` error handlers isolates every request cleanly."
-      pythonInsight: "Production FastAPI relies on coroutine-local `ContextVar` correlation IDs, `401` vs `403` RBAC boundaries, RFC 7807 error handlers hiding internal secrets, write-time cache invalidation, and meta-tested regression suites (`04-05b`)."
+      hook: "Shared request trace state without `try/finally` reset leaks trace IDs across concurrent FastAPI requests. `contextvars.ContextVar` paired with RFC 9457 `application/problem+json` error handlers isolates every request cleanly."
+      pythonInsight: "Production FastAPI relies on coroutine-local `ContextVar` correlation IDs, `401` vs `403` RBAC boundaries, RFC 9457 error handlers hiding internal secrets, write-time cache invalidation, real-time SSE streams (`text/event-stream`), and mutation-tested regression suites (`04-06`)."
       codeComparison: |
         token = REQUEST_ID_CTX.set(req_id)
         try:
@@ -147,8 +147,8 @@ modules:
             REQUEST_ID_CTX.reset(token)
     bossLinkedinAngle:
       shareMode: "field_notes"
-      hook: "Field Note (`04-06` Hardened Admin Gateway) — Centralizing `GatewayProblemError` into RFC 7807 JSON + audit logs inside `try/finally`."
-      pythonInsight: "Routing authentication (`401`) and RBAC (`403`) errors through a single `@app.exception_handler` guarantees consistent `X-Request-ID` tracing and structured audit logging."
+      hook: "Field Note (`04-07` Hardened Admin Gateway) — Centralizing `GatewayProblemError` into RFC 9457 JSON, audit logs, and live SSE streaming inside `try/finally`."
+      pythonInsight: "Routing authentication (`401`) and RBAC (`403`) errors through a single `@app.exception_handler` guarantees consistent `X-Request-ID` tracing, structured audit logging, and real-time SSE audit event streaming."
       codeComparison: |
         @app.post("/admin/policies", status_code=201)
         def create_policy(
@@ -156,8 +156,8 @@ modules:
             actor: Annotated[AuthUser, Depends(require_roles("admin"))],
         ) -> dict[str, object]: ...
     reflectionPrompts:
-      - "Why does `WRITE_THE_TEST` (`04-05b`) verify your tests against BOTH a buggy and a fixed app factory?"
-      - "Why must mutating routes explicitly invalidate cache keys instead of waiting for Redis TTL expiry?"
+      - "Why does `WRITE_THE_TEST` (`04-06`) verify your tests against BOTH a buggy and a fixed app factory?"
+      - "Why must mutating routes explicitly invalidate cache keys instead of waiting for TTL expiry, and how do SSE streams clean up on disconnect?"
 
   - moduleId: "module-05"
     order: 5
@@ -179,7 +179,7 @@ modules:
     bossLinkedinAngle:
       shareMode: "linkedin"
       hook: "Naive retry workers burn DLQ retry budgets when partners are down AND drop in-flight jobs in `PROCESSING` on container deploys. Circuit-breaker gating + `SIGTERM` bounded drain solve both."
-      pythonInsight: "Combines SHA-256 `Idempotency-Key` fingerprinting, atomic Outbox persistence, monotonic-clock Circuit Breakers (`CLOSED -> OPEN -> HALF_OPEN`), and signal-driven graceful shutdown (`05-05b` / `05-06`)."
+      pythonInsight: "Combines SHA-256 `Idempotency-Key` fingerprinting, atomic Outbox persistence, monotonic-clock Circuit Breakers (`CLOSED -> OPEN -> HALF_OPEN`), and signal-driven graceful shutdown (`05-06` / `05-07`)."
       codeComparison: |
         if done_event.is_set() and not errors:
             self._queue.complete(job_id)
@@ -187,7 +187,7 @@ modules:
             self._queue.requeue(job_id)  # Never leave job stranded in PROCESSING
     reflectionPrompts:
       - "Why must a fast-fail `CircuitOpenError` NEVER increment an outbox row's retry attempt counter?"
-      - "What happens to jobs and DB connections during an ECS/Kubernetes rolling deploy if workers ignore `SIGTERM` (`05-05b`)?"
+      - "What happens to jobs and DB connections during an ECS/Kubernetes rolling deploy if workers ignore `SIGTERM` (`05-06`)?"
 
   - moduleId: "module-06"
     order: 6
@@ -209,7 +209,7 @@ modules:
     bossLinkedinAngle:
       shareMode: "linkedin"
       hook: "AppSec rules rot in PDFs unless enforced by adversarial negative tests. Built a multi-tenant FastAPI Webhook & Artifact Vault tested against BOLA, `::ffff:169.254.169.254` SSRF, redirect hops, and symlink traversal."
-      pythonInsight: "Verifies `scrypt` unknown-user timing parity, Pydantic `extra='forbid'` `422` checks, `404` cross-tenant isolation across primary and `/export` routes (`06-04b`/`06-05`), symlink escape blocking, and mandatory security response headers."
+      pythonInsight: "Verifies `scrypt` unknown-user timing parity, Pydantic `extra='forbid'` `422` checks, `404` cross-tenant isolation across primary and `/export` routes (`06-06`/`06-07`), symlink escape blocking, and mandatory security response headers."
       codeComparison: |
         @app.middleware("http")
         async def security_headers(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
@@ -220,7 +220,7 @@ modules:
             return response
     reflectionPrompts:
       - "Why does `ipaddress.IPv6Address('::ffff:169.254.169.254').is_private` miss metadata SSRF unless you unwrap `.ipv4_mapped`?"
-      - "Why do secondary endpoints like `/reports/{id}/export` commonly leak BOLA even when `/reports/{id}` is protected (`06-04b`)?"
+      - "Why do secondary endpoints like `/reports/{id}/export` commonly leak BOLA even when `/reports/{id}` is protected (`06-06`)?"
 
   - moduleId: "module-07"
     order: 7

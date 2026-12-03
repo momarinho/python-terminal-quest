@@ -1,7 +1,0 @@
-hints:
-- Instantiate the mapped ORM class, stage it on the `Session` with `.add(...)`, and commit the transaction
-  so the database assigns `id`.
-- Create `Account(email=email, balance=balance)`, call `session.add(account)` then `session.commit()`,
-  and return `account`.
-- Returning the committed `Account` instance ensures callers can inspect its auto-generated `account.id`
-  primary key.

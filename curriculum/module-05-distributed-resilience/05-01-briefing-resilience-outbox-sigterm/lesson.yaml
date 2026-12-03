@@ -1,0 +1,65 @@
+id: "05-01"
+moduleId: "module-05"
+moduleTitle: "Module 5: Distributed Resilience, Workers & Graceful Shutdown"
+title: "Briefing: Retries with Jitter, Transactional Outbox, Circuit Breakers & SIGTERM"
+objective: "Master AWS Builders' Library retry-with-jitter & idempotency mechanics, atomic Transactional Outbox writes, lock-safe Circuit Breakers, and 12-Factor Disposability (SIGTERM drain)."
+mode: BRIEFING
+kind: STANDARD
+xp: 50
+tags:
+  - "Briefing"
+  - "Idempotency"
+  - "Transactional Outbox"
+  - "Circuit Breaker"
+  - "SIGTERM"
+assessment:
+  scenario: "Your payments and webhook platform runs across auto-scaled containers talking to SQLite/PostgreSQL, external payment gateways, and downstream webhook subscribers."
+  questions:
+    - id: "q1-retries-idempotency"
+      prompt: "Following the AWS Builders' Library guidance on timeouts and retries, why must client retries pair bounded exponential backoff + jitter with server-side idempotency keys and payload fingerprints?"
+      multi_select: false
+      options:
+        - id: "prevent-herd-and-double-charge"
+          label: "Backoff with jitter desynchronizes retry bursts (preventing thundering herds), while idempotency keys + payload fingerprints let the server safely replay or reject ambiguous retries without double-executing side effects."
+          is_correct: true
+          explanation: "When a slow dependency causes timeouts, synchronized immediate retries amplify load into a retry storm. On the server, an idempotency key ensures at-most-once side effects on identical retries, and comparing a SHA-256 payload fingerprint catches accidental key reuse with mutated payloads."
+        - id: "skip-timeouts"
+          label: "Because idempotency keys remove the need for connect/read timeouts and circuit breakers."
+          is_correct: false
+          explanation: "Idempotency prevents duplicate side effects, not hung sockets or cascading latency; timeouts and circuit breakers are still required."
+        - id: "auto-rollback-remote"
+          label: "Because HTTP POST requests automatically roll back remote payment charges if the TCP connection drops."
+          is_correct: false
+          explanation: "Once a request reaches a remote service, a dropped TCP socket leaves the caller unsure whether the server committed or crashed—making explicit idempotency mandatory."
+    - id: "q2-transactional-outbox"
+      prompt: "Why does calling db.commit() followed by broker.publish(event) create silent data corruption in production, and how does the Transactional Outbox pattern eliminate it?"
+      multi_select: false
+      options:
+        - id: "atomic-same-tx"
+          label: "If the process crashes or the broker is down after db.commit(), the event is lost forever (dual-write gap); writing domain state and an outbox_events row in one ACID transaction guarantees durability before an async relay publishes it."
+          is_correct: true
+          explanation: "Databases and message brokers cannot cheaply share a single commit. Persisting both the business row and the PENDING outbox record inside one local ACID transaction turns event creation into an atomic write, and a relay delivers at-least-once."
+        - id: "two-phase-http"
+          label: "Writing the event to an HTTP webhook first and only opening the database transaction if the webhook returns 200 OK."
+          is_correct: false
+          explanation: "If the subsequent DB commit fails or rolls back, downstream subscribers have already acted on a phantom event that never existed in your database."
+        - id: "ignore-failures"
+          label: "Wrapping broker.publish() in try/except pass ensures the API latency stays fast even when events are dropped."
+          is_correct: false
+          explanation: "Silently discarding domain events breaks downstream billing, notifications, and audit trails."
+    - id: "q3-breaker-and-sigterm"
+      prompt: "Which two runtime practices prevent thread/pool starvation during downstream outages and lost in-flight jobs during rolling container deploys?"
+      multi_select: true
+      options:
+        - id: "release-lock-before-io"
+          label: "In a Circuit Breaker, acquire threading.Lock only to inspect/update state transitions and release the lock BEFORE invoking external I/O."
+          is_correct: true
+          explanation: "Holding a mutex across a blocking network call serializes every thread behind one slow socket and prevents concurrent callers from fast-failing or observing state."
+        - id: "sigterm-drain-requeue"
+          label: "On SIGTERM (12-Factor IX Disposability), stop claiming new work, allow in-flight jobs a bounded drain timeout, requeue anything unfinished, and close resources in finally."
+          is_correct: true
+          explanation: "Container orchestrators send SIGTERM before SIGKILL. Draining or safely requeuing in-flight jobs and closing DB/HTTP pools in finally prevents orphaned PROCESSING rows and leaked connections."
+        - id: "hold-lock-and-sigkill"
+          label: "Keep threading.Lock held during I/O so only one request fails at a time, and rely on SIGKILL so workers stop instantaneously."
+          is_correct: false
+          explanation: "Holding locks across I/O stalls the whole service, and abrupt termination orphans in-flight jobs and leaks connections."

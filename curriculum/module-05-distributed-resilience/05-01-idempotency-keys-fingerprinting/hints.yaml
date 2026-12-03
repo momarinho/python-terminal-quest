@@ -1,4 +1,0 @@
-hints:
-  - "Guarantee idempotent command handling by hashing canonical JSON payloads with SHA-256 (`sort_keys=True, separators=(',', ':')`) so retries replay safely while differing payloads under the same key fail with a conflict error."
-  - "Compute deterministic fingerprints and persist responses in `store.py`, validate blank `idempotency_key` in `handler.py`, replay stored results on hash match without calling `executor`, and record new executions."
-  - "Edge cases: raise `EmptyIdempotencyKeyError` when `idempotency_key.strip()` is empty, raise `IdempotencyConflictError` if an existing key's `payload_hash` differs, and set `replayed=True` only on cached replays."

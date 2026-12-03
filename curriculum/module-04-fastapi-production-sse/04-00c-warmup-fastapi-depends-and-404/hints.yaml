@@ -1,7 +1,0 @@
-hints:
-- Read from the injected `users` dictionary with `.get(username)` and raise FastAPI's `HTTPException`
-  when the key is missing.
-- If `role is None`, raise `HTTPException(status_code=404, detail='User not found')`; otherwise return
-  the dict with `'username'` and `'role'`.
-- Use `is None` when checking `users.get(username)` and keep `Depends(get_user_store)` intact so `app.dependency_overrides`
-  tests work.

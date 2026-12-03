@@ -1,4 +1,0 @@
-hints:
-  - "Enforce strict HTTP `401` (authentication: missing/invalid/expired JWT) vs `403` (RBAC: valid user lacking required role) via `Header()` extraction and dependency factories."
-  - "Encode/decode HS256 JWTs (`create_access_token`, `decode_access_token`) requiring `['exp', 'sub', 'role']`, validate Bearer headers in `get_current_user`, return a `Depends(get_current_user)` guard from `require_roles(*allowed)`, and protect routes in `app.py`."
-  - "Edge cases: compute `exp` using `ttl_seconds` directly so negative TTLs yield expired tokens for tests; catch `jwt.PyJWTError` -> `HTTPException(401)`; return `HTTPException(403)` in `_guard` when `user.role not in allowed`."

@@ -1,4 +1,0 @@
-hints:
-  - "Verify webhook authenticity on the verbatim `f'{ts}.{raw_body}'` payload using replay timestamps and `hmac.compare_digest` (`webhook.py`), and separate broker queueing from late acknowledgment (`worker.py`)."
-  - "Implement `sign_payload` (`sha256=<hex>`) and replay/constant-time checks in `WebhookSignatureVerifier`; in `TaskQueueWorker.run_next`, defer queue removal until completion when `acks_late=True` and manage retries/backoff in `results_backend`."
-  - "Edge cases: raise `WebhookSecurityError` on bad signature headers, expired timestamps (`abs(clock() - ts) > max_age`), or invalid HMACs; increment `record.attempts` on EVERY run (so `max_retries=2` runs up to 3 times total) and compute `min(max_delay, base_delay * (2 ** (attempts - 1)))`."

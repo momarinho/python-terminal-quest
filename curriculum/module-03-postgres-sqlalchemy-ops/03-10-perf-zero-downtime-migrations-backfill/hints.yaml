@@ -1,4 +1,0 @@
-hints:
-  - "Expand-and-Contract Rule: Never remove or rename an existing column in the Expand step—old v1 pods must continue reading and writing `plan_tier` until every pod rolls forward."
-  - "Bounded Backfill Loop: Query `SELECT id, plan_tier FROM billing_accounts WHERE tier_code IS NULL ORDER BY id LIMIT :limit`, update only those fetched IDs, and `session.commit()` once per batch."
-  - "Safe Contraction Gate: Check `WHERE tier_code IS NULL` count == 0 first (raising `MigrationSafetyError` if non-zero), then rebuild the table inside `with engine.begin() as conn:` so `tier_code` becomes `NOT NULL` without `plan_tier`."

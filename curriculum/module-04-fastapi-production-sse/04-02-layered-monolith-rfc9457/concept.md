@@ -1,0 +1,28 @@
+## Modular Monolith (`api -> service -> domain -> repo`) & RFC 9457 Problem Details
+
+Production FastAPI services separate HTTP transport (`app.py`), business rules (`service.py`), domain contracts (`domain.py`), and uniform error formatting (`errors.py`). Keeping HTTP exceptions out of `service.py` and `domain.py` lets you swap repositories via `app.dependency_overrides` and return consistent **RFC 9457** `application/problem+json` payloads.
+
+### Architecture & Explicit Contracts
+
+1. **`domain.py` (pre-provided):**
+   * `TicketCreate(BaseModel)`: `id: str` (`min_length=1`, stripped, non-blank), `title: str` (`min_length=1`, stripped, non-blank), `priority: int = Field(default=3, ge=1, le=5)`.
+   * `TicketOut(BaseModel)`: `id: str`, `title: str`, `priority: int`.
+   * `TicketRepoPort(Protocol)` and `InMemoryTicketRepo`: `save(ticket: TicketOut) -> None` and `get(ticket_id: str) -> TicketOut | None`.
+
+2. **`errors.py` (RFC 9457 Handlers):**
+   * `DomainProblemError(Exception)` with class attributes `status_code = 400`, `error_type = "urn:problem:bad-request"`, `title = "Bad Request"`, and `__init__(self, detail: str)`.
+   * Subclasses:
+     * `NotFoundError`: `status_code = 404`, `error_type = "urn:problem:not-found"`, `title = "Resource Not Found"`.
+     * `ConflictError`: `status_code = 409`, `error_type = "urn:problem:conflict"`, `title = "Conflict"`.
+     * `ForbiddenError`: `status_code = 403`, `error_type = "urn:problem:forbidden"`, `title = "Forbidden"`.
+   * `register_problem_handlers(app: FastAPI) -> None`:
+     * `@app.exception_handler(DomainProblemError)` returns `JSONResponse` with `media_type="application/problem+json"`, `status_code=exc.status_code`, and JSON keys `type`, `title`, `status`, `detail`, `instance` (`request.url.path`).
+     * `@app.exception_handler(RequestValidationError)` returns HTTP `422` with `media_type="application/problem+json"`, `type="urn:problem:validation-error"`, `title="Validation Failed"`, `status=422`, `detail`, `instance=request.url.path`, and `errors` (each item containing `loc` as a `list`, `msg`, and `type`).
+
+3. **`service.py` (`TicketService` — zero FastAPI imports):**
+   * `create_ticket(self, payload: TicketCreate) -> TicketOut`: if `self.repo.get(payload.id)` exists, raise `ConflictError`; otherwise save and return `TicketOut`.
+   * `get_ticket(self, ticket_id: str) -> TicketOut`: if `ticket_id == "restricted"`, raise `ForbiddenError`; if missing from repo, raise `NotFoundError`; otherwise return the `TicketOut`.
+
+4. **`app.py` (`Depends` Wiring & Routes):**
+   * `get_repo() -> TicketRepoPort` and `get_service(repo: Annotated[TicketRepoPort, Depends(get_repo)]) -> TicketService`.
+   * `create_app() -> FastAPI`: calls `register_problem_handlers(app)` and exposes `POST /tickets` (`201`, `TicketOut`) and `GET /tickets/{ticket_id}` (`200`, `TicketOut`) using `Depends(get_service)`.

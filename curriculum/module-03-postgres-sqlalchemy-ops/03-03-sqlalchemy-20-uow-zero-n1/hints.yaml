@@ -1,0 +1,4 @@
+hints:
+  - "In register_customer_with_subscription, call session.flush() inside the open with Session(engine) as session, session.begin(): block before calling CustomerDTO.model_validate(customer)."
+  - "In count_queries, use event.listen(engine, 'before_cursor_execute', listener) before yield and always call event.remove(engine, 'before_cursor_execute', listener) inside finally."
+  - "In list_orders_zero_n1, combine .options(joinedload(Order.customer), selectinload(Order.items)) with session.scalars(stmt).unique().all() so buyer and items load in at most 2 queries."

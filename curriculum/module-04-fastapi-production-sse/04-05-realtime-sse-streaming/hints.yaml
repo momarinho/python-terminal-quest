@@ -1,0 +1,4 @@
+hints:
+  - "SSE frames are plain UTF-8 text blocks terminated by `\\n\\n`: `id:`, `event:`, `data:` for events and `: heartbeat\\n\\n` for keepalive comments."
+  - "In `stream_events`, wrap the `while True` loop in `try ... finally:` so both `request.is_disconnected()` exits and `asyncio.CancelledError` always call `broker.unsubscribe(queue)` and `on_disconnect()`."
+  - "In `app.py`, return `StreamingResponse(stream_events(...), media_type='text/event-stream', headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})` on `GET /events/stream`."

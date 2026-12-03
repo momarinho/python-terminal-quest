@@ -1,4 +1,0 @@
-hints:
-  - "Eliminate N+1 queries by combining `joinedload` (to-one) and `selectinload` (to-many) options, and verify the SQL budget in tests with a temporary `before_cursor_execute` event listener."
-  - "Register and cleanly `event.remove` a 6-arg `before_cursor_execute` listener inside `@contextmanager count_queries`, and attach `.options(joinedload(Order.buyer), selectinload(Order.items))` + `session.scalars(stmt).unique().all()` in both query functions."
-  - "Edge cases: always call `.unique()` when combining `joinedload` with collection queries; return `{'order_id', 'buyer', 'total_qty', 'item_skus'}` from `fetch_high_volume_orders` ordered by `total_qty` desc (or filtered `>= min_total_qty`) within `<= 2` queries."

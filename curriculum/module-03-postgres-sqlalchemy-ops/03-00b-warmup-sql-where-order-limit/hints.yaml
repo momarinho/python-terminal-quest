@@ -1,5 +1,0 @@
-hints:
-- Combine `WHERE`, multi-key `ORDER BY`, and `LIMIT` in a single parameterized SQLite query using `?`
-  placeholders.
-- Bind `(min_qty, limit)` to `WHERE qty >= ?` and `LIMIT ?`, sorting with `ORDER BY qty DESC, sku ASC`.
-- Fetch all result tuples with `.fetchall()` and unpack `str(row[0])` into a `list[str]`.

@@ -1,6 +1,0 @@
-hints:
-- Use `?` parameter placeholders in `conn.execute(sql, params_tuple)` so quotes inside strings like `SKU-'SAFE'`
-  are bound safely.
-- For `insert_item`, execute an `INSERT INTO items (sku, qty) VALUES (?, ?)` statement with `(sku, qty)`;
-  for `count_items`, query `SELECT COUNT(*) FROM items` and call `.fetchone()`.
-- Extract the integer count from `row[0]` (defaulting to `0` if `row is None`).

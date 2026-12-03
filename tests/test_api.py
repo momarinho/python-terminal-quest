@@ -23,12 +23,12 @@ def test_health_and_curriculum_endpoints(tmp_path: Path) -> None:
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
     assert health.json()["modules"] == 8
-    assert health.json()["lessons"] == 75
+    assert health.json()["lessons"] == 57
 
     curr = client.get("/api/curriculum")
     assert curr.status_code == 200
     body = curr.json()
-    assert body["totalLessons"] == 75
+    assert body["totalLessons"] == 57
     assert body["completedLessons"] == 0
     assert body["hero"]["tier"] == 1
     assert body["hero"]["title"] == "Apprentice"
@@ -109,11 +109,11 @@ def test_projects_endpoint(tmp_path: Path) -> None:
     data = resp.json()
     assert data["totalProjects"] == 3
     assert [p["id"] for p in data["projects"]] == [
-        "proj-01-cli-ledger-reconciler",
-        "proj-02-inventory-audit-service",
+        "proj-01-production-data-streaming-api",
+        "proj-02-hardened-event-gateway",
         "proj-03-mini-sidekiq-ai-triage",
     ]
-    assert [p["requiredModulesCompleted"] for p in data["projects"]] == [2, 4, 7]
+    assert [p["requiredModulesCompleted"] for p in data["projects"]] == [4, 6, 7]
     assert all(not p["milestoneUnlocked"] for p in data["projects"])
 
 

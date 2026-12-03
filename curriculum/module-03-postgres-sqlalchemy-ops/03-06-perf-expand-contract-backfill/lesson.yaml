@@ -1,0 +1,14 @@
+id: "03-06"
+moduleId: "module-03"
+moduleTitle: "Module 3: PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops"
+title: "Perf Budget: Expand-and-Contract Coexistence & Batched Backfill"
+objective: "Upgrade a downtime-causing column rename into an idempotent Expand-and-Contract migration keeping v1 and v2 pods coexisting, with bounded-batch backfill verified by SQL query and commit budgets."
+mode: PERF_BUDGET
+kind: STANDARD
+xp: 175
+tags:
+  - "Zero-Downtime Migration"
+  - "Expand-Contract"
+  - "Batched Backfill"
+  - "Perf Budget"
+entryFile: migration_ops.py

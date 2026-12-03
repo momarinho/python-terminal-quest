@@ -1,0 +1,4 @@
+hints:
+  - "Compare `incident.log` against `worker.py`: `install_signal_handlers` ignores the OS signal, `run()` claims the next job *before* checking shutdown, and `resource.close()` is never invoked."
+  - "Use a `threading.Event` for `_shutdown_event` plus a per-job `done_event` inside a `daemon=True` thread so `run()` can wait up to `drain_timeout_sec` when shutdown starts mid-job."
+  - "Always call `queue.requeue(job_id)` if the job misses `drain_timeout_sec` or raises an exception, and call `self._resource.close()` once inside `finally:` returning `'closed': 1`."
