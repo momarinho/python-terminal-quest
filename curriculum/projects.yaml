@@ -2,14 +2,11 @@ projects:
   - id: "proj-01-cli-ledger-reconciler"
     order: 1
     title: "CLI Financial Ledger Reconciler"
-    milestoneLabel: "Gate #1 // After Module 5 (Block 1 Foundations Capstone)"
-    requiredModulesCompleted: 5
+    milestoneLabel: "Gate #1 // After Module 2 (Track 1 Modern Python & Runtime Capstone)"
+    requiredModulesCompleted: 2
     prerequisiteModuleIds:
       - "module-01"
       - "module-02"
-      - "module-03"
-      - "module-04"
-      - "module-05"
     techStack:
       - "Python 3.13"
       - "uv"
@@ -91,19 +88,13 @@ projects:
   - id: "proj-02-inventory-audit-service"
     order: 2
     title: "High-Concurrency Inventory & Audit Service"
-    milestoneLabel: "Gate #2 // After Module 10 (SQL, ORM & Production FastAPI Capstone)"
-    requiredModulesCompleted: 10
+    milestoneLabel: "Gate #2 // After Module 4 (PostgreSQL, SQLAlchemy 2.0 & Production FastAPI Capstone)"
+    requiredModulesCompleted: 4
     prerequisiteModuleIds:
       - "module-01"
       - "module-02"
       - "module-03"
       - "module-04"
-      - "module-05"
-      - "module-06"
-      - "module-07"
-      - "module-08"
-      - "module-09"
-      - "module-10"
     techStack:
       - "Python 3.13"
       - "PostgreSQL 16"
@@ -176,8 +167,8 @@ projects:
   - id: "proj-03-mini-sidekiq-ai-triage"
     order: 3
     title: "Mini-Sidekiq Distributed Job Engine + AI Triage"
-    milestoneLabel: "Gate #3 // After Module 13 (Graduation Capstone)"
-    requiredModulesCompleted: 13
+    milestoneLabel: "Gate #3 // After Module 7 (Graduation Capstone)"
+    requiredModulesCompleted: 7
     prerequisiteModuleIds:
       - "module-01"
       - "module-02"
@@ -186,12 +177,6 @@ projects:
       - "module-05"
       - "module-06"
       - "module-07"
-      - "module-08"
-      - "module-09"
-      - "module-10"
-      - "module-11"
-      - "module-12"
-      - "module-13"
     techStack:
       - "Python 3.13"
       - "FastAPI"

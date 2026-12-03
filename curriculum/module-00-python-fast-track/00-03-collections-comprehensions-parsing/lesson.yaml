@@ -1,0 +1,14 @@
+id: "00-03"
+moduleId: "module-00"
+moduleTitle: "Module 0: Python 3.13 Syntax Fast-Track"
+title: "Collections, Comprehensions, deque & Clean Log Parsing"
+objective: "Build O(1) log indexing and bounded sliding windows using dict/set comprehensions, collections.Counter, and collections.deque."
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 100
+tags:
+  - "Fast-Track"
+  - "Comprehensions"
+  - "Counter"
+  - "deque"
+entryFile: "log_stats.py"

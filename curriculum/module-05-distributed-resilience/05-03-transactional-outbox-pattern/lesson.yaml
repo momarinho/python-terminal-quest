@@ -1,0 +1,14 @@
+id: 05-03
+moduleId: module-05
+moduleTitle: 'Module 5: Distributed Resilience, Workers & Graceful Shutdown'
+title: Transactional Outbox Pattern (Atomic State + Event Persistence)
+objective: Persist domain state and outbox events inside a single atomic SQL transaction,
+  then relay pending events without dropping messages during broker outages.
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 100
+tags:
+- Outbox Pattern
+- SQLite
+- Transactions
+entryFile: service.py

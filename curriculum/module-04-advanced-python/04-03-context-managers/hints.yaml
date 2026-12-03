@@ -1,4 +1,0 @@
-hints:
-  - "Context managers guarantee deterministic setup and teardown across exceptions via `__enter__`/`__exit__` or `@contextmanager` + `try ... finally:`."
-  - "Track transaction lifecycle (`'BEGIN'` -> `'COMMIT'`/`'ROLLBACK'`) inside `TransactionScope`, and snapshot/restore environment dictionary keys using a unique sentinel in `scoped_env_override`."
-  - "Edge cases: return `False` from `__exit__` so exceptions still propagate; use `missing = object()` sentinel so newly added env keys are deleted on exit instead of being set to `None`."

@@ -1,4 +1,0 @@
-hints:
-  - "`Counter`, `defaultdict(list)`, and `heapq` min-heaps let you tally, group, and prioritize elements in O(N) / O(N log K) without manual defensive boilerplate."
-  - "Sort `Counter` frequencies with negated counts for tie-breaking, group alerts via `defaultdict(list)`, and push `(priority, seq, incident_id)` tuples into `self._heap` so `seq` breaks ties FIFO without comparing strings."
-  - "Edge cases: `Counter.most_common(k)` does NOT break ties alphabetically—use `(-count, code)` sorting; return `[]` when `k <= 0`; peek `self._heap[0]` safely without popping."

@@ -1,4 +1,0 @@
-hints:
-  - "Model 12-factor config via `pydantic_settings.BaseSettings` (`SecretStr`, `Field` constraints, `@field_validator`) and decouple dependencies with `typing.Protocol`."
-  - "Configure `AppSettings` (`SVC_` prefix, required `api_token`, normalized `service_name`, positive `timeout_sec`, non-negative `max_retries`) in `settings.py`, then define `ClockProtocol` and `build_audit_header` in `contracts.py`."
-  - "Edge cases: remove the default on `api_token: SecretStr` so missing env vars fail and reject blank secrets; strip & reject blank `service_name`; unwrap `api_token.get_secret_value()` ONLY inside the `'Authorization': 'Bearer ...'` header."

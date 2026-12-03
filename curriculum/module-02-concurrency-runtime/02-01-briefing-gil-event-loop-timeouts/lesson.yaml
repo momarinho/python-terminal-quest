@@ -1,0 +1,48 @@
+id: "02-01"
+moduleId: "module-02"
+moduleTitle: "Module 2: Concurrency, Asyncio & Runtime Discipline"
+title: "Briefing: GIL Mechanics, Event-Loop Starvation & Timeouts"
+objective: "Choose accurately between threads, processes, and asyncio, diagnose event-loop starvation, and separate connect vs read timeout budgets."
+mode: BRIEFING
+kind: STANDARD
+xp: 50
+tags:
+  - "Briefing"
+  - "CPython GIL"
+  - "asyncio"
+  - "Timeouts"
+assessment:
+  scenario: "Your FastAPI + background worker service handles thousands of outbound HTTP calls and periodic JSON report compression."
+  questions:
+    - id: "q1"
+      prompt: "Why does calling time.sleep(2) or CPU-heavy JSON parsing directly inside async def starve an entire asyncio worker?"
+      multi_select: false
+      options:
+        - id: "event-loop-block"
+          label: "All coroutines share one OS thread's event loop; synchronous blocking calls prevent any other coroutine from running until they return."
+          is_correct: true
+          explanation: "asyncio uses cooperative multitasking on a single event-loop thread; blocking calls freeze every in-flight request, healthcheck, and timer on that loop."
+        - id: "gil-deadlock"
+          label: "Python raises RuntimeError whenever sync functions are called from async def."
+          is_correct: false
+          explanation: "Python does not raise an error—it silently stalls the entire event loop thread until the blocking work completes."
+        - id: "sem-bypass"
+          label: "Coroutines bypass asyncio.Semaphore limits unless ProcessPoolExecutor is used."
+          is_correct: false
+          explanation: "Semaphore limits work normally for async tasks; the stall happens purely because the thread cannot switch tasks without await."
+    - id: "q2"
+      prompt: "Which two runtime controls prevent cascading failures during upstream slowdowns?"
+      multi_select: true
+      options:
+        - id: "phase-timeouts"
+          label: "Enforce distinct connect and read timeout budgets instead of one large combined timeout."
+          is_correct: true
+          explanation: "Dead hosts fail quickly under a tight connect timeout (e.g. 0.5-2s) while healthy slow responses get a bounded read timeout."
+        - id: "bounded-sem"
+          label: "Cap concurrent outbound requests via asyncio.Semaphore using async with so slots release on failure."
+          is_correct: true
+          explanation: "Unbounded asyncio.gather spikes open sockets and memory; async with guarantees slot release even on exceptions or cancellation."
+        - id: "catch-base"
+          label: "Catch BaseException inside async helpers so CancelledError never stops background jobs."
+          is_correct: false
+          explanation: "Swallowing asyncio.CancelledError breaks structured TaskGroup shutdown and causes hung tasks."

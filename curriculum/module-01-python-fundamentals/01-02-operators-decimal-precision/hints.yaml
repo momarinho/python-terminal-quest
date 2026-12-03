@@ -1,4 +1,0 @@
-hints:
-  - "All financial arithmetic must stay in exact `Decimal` strings rather than binary `float`, applying discounts before sales tax."
-  - "Convert raw strings with `Decimal(...)`, scale `subtotal` by `(Decimal('1') - discount / _HUNDRED)` and `(Decimal('1') + tax / _HUNDRED)`, quantize with `ROUND_HALF_UP`, and map the pre-scaffolded `divmod` cent shares back to quantized `Decimal` installments."
-  - "Edge cases: validate `quantity <= 0` or negative/out-of-range discounts/tax or non-positive totals/installments with `ValueError`, and preserve remainder distribution order in `split_installments`."

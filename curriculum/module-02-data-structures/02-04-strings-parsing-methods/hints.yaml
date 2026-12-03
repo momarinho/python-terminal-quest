@@ -1,4 +1,0 @@
-hints:
-  - "Prefer prefix/maxsplit methods (`split(None, 1)`, `split('=', 1)`, `casefold()`) over character-set stripping like `.lstrip(...)`, which mutates token prefixes unpredictably."
-  - "Parse Bearer headers case-insensitively with whitespace splitting, parse space-separated `key=value` tokens preserving extra `=` characters and stripping quotes, and serialize sorted fields cleanly."
-  - "Edge cases: guard `.lstrip('Bearer ')` bugs (`'Bearer earring'`), reject missing scheme or empty Bearer tokens with `ValueError`, and raise `ValueError` in `parse_kv_log` when `'='` is missing or the key is empty."

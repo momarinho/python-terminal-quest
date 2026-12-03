@@ -1,5 +1,0 @@
-hints:
-- Instance methods read and mutate object state through `self.<attr>`.
-- In `deposit`, increment `self.balance`; in `withdraw`, guard against insufficient funds before subtracting.
-- When `amount > self.balance`, return `False` immediately without changing `self.balance`; otherwise
-  subtract and return `True`.

@@ -1,4 +1,0 @@
-hints:
-  - "Pre-compile module-level `re.compile(r'...')` patterns with `(?P<name>...)` named groups using `.fullmatch` for full-line records, `.sub` for masking, and `.finditer` for multi-tag scans."
-  - "Parse access logs into typed fields, preserve original `'Bearer'`/`'bearer'` casing via a captured group in `mask_bearer_tokens`, and collect `key=val` pairs with `.finditer`."
-  - "Edge cases: convert `status` and `latency_ms` to `int` inside `parse_access_entry` returning `{'method', 'path', 'status', 'latency_ms'}` (or `None` on mismatch), and anchor keys so `1BAD=ignore` doesn't match."

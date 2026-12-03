@@ -1,4 +1,0 @@
-hints:
-  - "Separate input validation and rate computation from fixed-width formatting, and inject `sys.stdin`/`sys.stdout` stream parameters for testable CLI piping."
-  - "Validate counts in `format_slo_row` before formatting padded columns (`<16`, `>7,`, `>5,`, `6.2%`); in `emit_slo_report`, default `None` streams to `sys.stdin`/`sys.stdout`, skip blank lines, split CSV fields, and write formatted lines."
-  - "Edge cases: `requests == 0` must report `100.00%` (`1.0`); `requests < 0`, `errors < 0`, or `errors > requests` must raise `ValueError`; only default `None` streams (check `is not None`)."

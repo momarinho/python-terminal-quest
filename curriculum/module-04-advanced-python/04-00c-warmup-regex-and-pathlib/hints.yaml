@@ -1,5 +1,0 @@
-hints:
-- Use a raw regex string `r"..."` with `re.search` (which returns a `Match` or `None`) and `Path.write_text(...,
-  encoding='utf-8')`.
-- For `TKT-` followed by one or more digits, use `\d+`; guard `if match is not None` before calling `match.group(0)`.
-- Always return `None` when `re.search` finds no ticket ID, and specify `encoding='utf-8'` in `target.write_text(...)`.

@@ -1,4 +1,0 @@
-hints:
-  - "Synchronize shared mutable state with `threading.Lock()`, use `ThreadPoolExecutor` for I/O concurrency, and use `ProcessPoolExecutor` with top-level picklable workers for CPU work."
-  - "Protect `increment`, `reset`, and `value` inside `ThreadSafeCounter` with `with self._lock:`; submit tasks in order and read `fut.result()` in `run_io_batch`/`run_io_batch_resilient`; map `sha256_hex` across processes in `hash_payloads_parallel`."
-  - "Edge cases: guard `value` property reads with `self._lock`; catch `Exception` per future in `run_io_batch_resilient` without crashing sibling tasks; guard empty `payloads` returning `[]`."

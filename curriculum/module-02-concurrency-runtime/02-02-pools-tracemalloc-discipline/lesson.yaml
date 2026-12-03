@@ -1,0 +1,14 @@
+id: "02-02"
+moduleId: "module-02"
+moduleTitle: "Module 2: Concurrency, Asyncio & Runtime Discipline"
+title: "Thread/Process Pools, Lock Safety & tracemalloc Memory Discipline"
+objective: "Protect shared thread state with Lock, isolate failures in ThreadPoolExecutor, hash CPU payloads across ProcessPoolExecutor, and snapshot peak memory cleanly with tracemalloc."
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 100
+tags:
+  - "ThreadPoolExecutor"
+  - "ProcessPoolExecutor"
+  - "tracemalloc"
+  - "Lock"
+entryFile: "runtime_pools.py"

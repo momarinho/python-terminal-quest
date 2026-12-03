@@ -1,0 +1,14 @@
+id: 03-03
+moduleId: module-03
+moduleTitle: 'Module 3: PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops'
+title: Keyset (Cursor) Pagination vs. OFFSET Drift
+objective: Implement deterministic keyset pagination over (created_at, id) with limit+1
+  lookahead so live inserts never duplicate or skip rows.
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 100
+tags:
+- Pagination
+- Keyset Cursor
+- SQL
+entryFile: keyset_pagination.py

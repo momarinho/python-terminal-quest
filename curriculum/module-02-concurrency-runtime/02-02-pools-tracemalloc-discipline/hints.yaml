@@ -1,0 +1,4 @@
+hints:
+  - "Keep `sha256_hex` at module top level so `ProcessPoolExecutor` can pickle it cleanly across worker processes."
+  - "Protect both `increment`, `reset`, and `value` inside `with self._lock:` on `ThreadSafeCounter`, and wrap each `fut.result()` inside `try/except Exception:` in `run_io_batch_resilient`."
+  - "Check `already = tracemalloc.is_tracing()` BEFORE calling `tracemalloc.start()`: if already active, call `tracemalloc.reset_peak()` and skip `tracemalloc.stop()` in `finally:`."

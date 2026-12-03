@@ -1,0 +1,60 @@
+id: "02-05"
+moduleId: "module-02"
+moduleTitle: "Module 2: Concurrency, Asyncio & Runtime Discipline"
+title: "Trade-Off Quiz: Production Runtime Incident Triage"
+objective: "Diagnose three real container/runtime failures: pool starvation on 10x traffic spikes, blocking calls inside async def, and prefork OOMKill exit 137."
+mode: TRADE_OFF_QUIZ
+kind: STANDARD
+xp: 75
+tags:
+  - "Trade-Offs"
+  - "Incident Triage"
+  - "OOMKill"
+  - "Event Loop"
+assessment:
+  scenario: "At 14:05 UTC, your FastAPI + worker deployment spikes in p99 latency and restarts with Kubernetes/ECS Exit Code 137."
+  questions:
+    - id: "q-oom"
+      prompt: "Incident A: A worker container with a 512MB cgroup limit parses 300MB CSV uploads and forks ProcessPoolExecutor(max_workers=8), dying with Exit Code 137. What fixes root cause?"
+      multi_select: false
+      options:
+        - id: "stream-bound"
+          label: "Stream records via generators/csv.DictReader instead of loading whole blobs and cap worker count to fit the cgroup RAM budget."
+          is_correct: true
+          explanation: "Exit Code 137 means Linux OOMKiller terminated the process tree; streaming keeps memory O(1) and capping forked workers prevents N x RSS explosion."
+        - id: "raise-timeout"
+          label: "Increase uvicorn --timeout-keep-alive from 5s to 120s."
+          is_correct: false
+          explanation: "HTTP keep-alive timeout does not reduce RAM usage—keeping sockets open longer actually holds memory longer."
+        - id: "more-processes"
+          label: "Increase ProcessPoolExecutor(max_workers=32) so each chunk finishes faster."
+          is_correct: false
+          explanation: "Spawning 32 Python worker processes inside a 512MB container multiplies resident memory footprint and guarantees immediate OOMKill."
+    - id: "q-event-loop"
+      prompt: "Incident B: Health endpoint /healthz starts timing out whenever one endpoint calls a legacy blocking SDK via requests.get(...) inside async def. Why?"
+      multi_select: false
+      options:
+        - id: "blocking-async"
+          label: "Synchronous requests.get blocks the single asyncio event-loop thread, freezing /healthz and every sibling coroutine."
+          is_correct: true
+          explanation: "Switch to non-blocking httpx.AsyncClient or offload unavoidable sync calls via await asyncio.to_thread(...)."
+        - id: "dns-cache"
+          label: "FastAPI disables /healthz automatically whenever outbound HTTP returns 503."
+          is_correct: false
+          explanation: "FastAPI never disables routes on downstream 503s; /healthz stalled because the event-loop thread could not yield."
+    - id: "q-spike"
+      prompt: "Incident C: During a 10x burst, unbounded asyncio.gather(*calls) opens 5,000 upstream connections and triggers EMFILE / pool exhaustion. Which two controls fix this?"
+      multi_select: true
+      options:
+        - id: "sem-backpressure"
+          label: "Bound in-flight fan-out with asyncio.Semaphore via async with so slots release cleanly on error."
+          is_correct: true
+          explanation: "Semaphores enforce backpressure at the client boundary instead of overwhelming file descriptors and downstream pools."
+        - id: "split-timeouts"
+          label: "Enforce explicit connect vs read timeout budgets so stalled sockets fail fast and return slots."
+          is_correct: true
+          explanation: "Without connect/read timeouts, hung TCP sockets hold semaphore slots indefinitely until the service stalls."
+        - id: "suppress-cancel"
+          label: "Swallow asyncio.CancelledError inside workers so partial batches finish even after client disconnect."
+          is_correct: false
+          explanation: "Swallowing CancelledError leaks hung tasks past timeouts and breaks structured shutdown."

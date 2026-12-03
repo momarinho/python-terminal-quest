@@ -1,0 +1,15 @@
+id: 04-01
+moduleId: module-04
+moduleTitle: 'Module 4: FastAPI Production Systems, Auth & Testing'
+title: Layered Modular Monolith (api -> service -> domain -> repo) & Depends Injection
+objective: Structure a FastAPI service with clean Depends(...) dependency injection,
+  status_code discipline, Pydantic schemas, and dependency_overrides testability.
+mode: PYTEST_TDD
+kind: STANDARD
+runtime: WEB_INTEGRATION
+xp: 100
+tags:
+- FastAPI
+- Depends()
+- Modular Monolith
+entryFile: app.py

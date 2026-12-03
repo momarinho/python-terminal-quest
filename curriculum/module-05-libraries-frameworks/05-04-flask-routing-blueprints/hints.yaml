@@ -1,4 +1,0 @@
-hints:
-  - "Encapsulate state inside an isolated `create_app()` factory using a `/api/items` `Blueprint`, `request.get_json(silent=True)`, and a JSON `@app.errorhandler(404)`."
-  - "Mount `GET /health`, register `items_bp` routes (`GET`, `POST`, `GET <int:item_id>`) backed by per-app storage with 1-based sequential integer IDs, and return JSON `(jsonify(...), status)` tuples."
-  - "Edge cases: strip `name` and reject blank names -> `400`; reject boolean `qty` via `isinstance(qty, bool)` or `qty <= 0` -> `400`; return `{'id', 'name', 'qty'}` on `201` and JSON `{'error': 'not found'}` on `404`."

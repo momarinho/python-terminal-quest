@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Layers, Network, RotateCcw } from 'lucide-react';
+import { ChevronDown, ChevronRight, Layers, Network, RotateCcw, Sparkles } from 'lucide-react';
 import { api } from '../api/client';
 import { GateLandmarkBand, ModuleBranchBand } from '../components/RoadmapGraphNodes';
 import {
@@ -36,41 +36,29 @@ interface PhaseSpec {
 }
 
 const GATE_AFTER_MODULE_ID: Record<string, string> = {
-  'module-05': 'proj-01-cli-ledger-reconciler',
-  'module-10': 'proj-02-inventory-audit-service',
-  'module-13': 'proj-03-mini-sidekiq-ai-triage',
+  'module-02': 'proj-01-cli-ledger-reconciler',
+  'module-04': 'proj-02-inventory-audit-service',
+  'module-07': 'proj-03-mini-sidekiq-ai-triage',
 };
 
 const PHASES: PhaseSpec[] = [
   {
     number: 1,
-    title: 'Foundations, OOP & Ecosystem Base',
-    subtitle: 'Modules 1–5 · Python 3.13, Data Structures, OOP, Generators & Core Libraries',
-    moduleRange: [1, 5],
+    title: 'Track 1: Modern Python & Runtime',
+    subtitle: 'Modules 1–2 · Ports & Adapters, Pydantic v2, Legacy Refactor, GIL, asyncio & Incident Triage',
+    moduleRange: [1, 2],
   },
   {
     number: 2,
-    title: 'Architecture, Typing & Concurrency',
-    subtitle: 'Modules 6–7 · src/ Layout, Pydantic v2, pytest, Thread/Process Pools & asyncio',
-    moduleRange: [6, 7],
+    title: 'Track 2: Production Backend, Data & AppSec',
+    subtitle: 'Modules 3–6 · PostgreSQL, SQLAlchemy 2.0, FastAPI, Distributed Resilience & OWASP AppSec',
+    moduleRange: [3, 6],
   },
   {
     number: 3,
-    title: 'SQL & ORM Engineering',
-    subtitle: 'Modules 8–9 · Analytic CTEs, Indexes, SQLAlchemy 2.0, Zero-N+1 & Alembic',
-    moduleRange: [8, 9],
-  },
-  {
-    number: 4,
-    title: 'FastAPI & Distributed Resilience',
-    subtitle: 'Modules 10–11 · Production FastAPI, Auth/RBAC, Outbox, Circuit Breakers & Docker',
-    moduleRange: [10, 11],
-  },
-  {
-    number: 5,
-    title: 'AI Engineering, RAG & Defensive AppSec',
-    subtitle: 'Modules 12–13 · Hybrid RAG Guardrails, Evals, scrypt, BOLA, SSRF & Path Confinement',
-    moduleRange: [12, 20],
+    title: 'Track 3: AI Systems, MCP & Agentic Backend',
+    subtitle: 'Module 7 · LLM Budgets, Pydantic Repair, Hybrid RAG Guardrails & Evals',
+    moduleRange: [7, 20],
   },
 ];
 
@@ -108,6 +96,7 @@ export const RoadmapPage: React.FC<RoadmapPageProps> = ({
   const [viewMode, setViewMode] = useState<GraphViewMode>('FULL');
   const [hoveredLessonId, setHoveredLessonId] = useState<string | null>(null);
   const [selectedNode, setSelectedNode] = useState<SelectedRoadmapNode | null>(null);
+  const [showFastTrack, setShowFastTrack] = useState<boolean>(false);
 
   useEffect(() => {
     api
@@ -162,9 +151,22 @@ export const RoadmapPage: React.FC<RoadmapPageProps> = ({
     };
   }, [curriculum, projects, totalProjectsCount]);
 
+  const optionalModules = useMemo(() => {
+    return curriculum.modules
+      .filter((m) => Boolean(m.optional))
+      .map((mod) => ({
+        module: mod,
+        order: mod.order ?? parseModuleOrder(mod.id),
+        visibleLessons: filterModuleLessons(mod, filter),
+      }))
+      .sort((a, b) => a.order - b.order)
+      .filter((item) => item.visibleLessons.length > 0);
+  }, [curriculum.modules, filter]);
+
   const visibleSections = useMemo(() => {
     return PHASES.map((phase) => {
       const phaseModules = curriculum.modules
+        .filter((m) => !m.optional)
         .filter((m) => {
           if (typeof m.phase === 'number' && m.phase > 0) {
             return m.phase === phase.number;
@@ -325,8 +327,73 @@ export const RoadmapPage: React.FC<RoadmapPageProps> = ({
       </div>
 
       {/* Main Skill-Tree Canvas */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 pb-16">
-        {visibleSections.length === 0 ? (
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 pb-16 space-y-8">
+        {optionalModules.length > 0 && (
+          <section className="rounded-xl border border-[#2DD4A0]/30 bg-[#101B1B] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowFastTrack((prev) => !prev)}
+              className="w-full px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-left hover:bg-white/[0.03] cursor-pointer transition"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Sparkles className="w-4 h-4 text-[#2DD4A0] shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[#2DD4A0]">
+                    Optional Track 0: Python 3.13 Syntax Fast-Track
+                  </div>
+                  <div className="text-xs text-slate-400">
+                    {optionalModules[0].module.subtitle ||
+                      '7-stage optional syntax refresher before jumping into Track 1 Backend Architecture'}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <span className="px-2.5 py-0.5 rounded-md bg-[#2DD4A0]/15 text-[#A7F3D0] text-xs font-mono font-medium">
+                  {optionalModules[0].module.completedLessons}/{optionalModules[0].module.totalLessons} cleared
+                </span>
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#F5B942]">
+                  {showFastTrack ? (
+                    <>
+                      <span>Hide Fast-Track</span>
+                      <ChevronDown className="w-4 h-4" />
+                    </>
+                  ) : (
+                    <>
+                      <span>Expand Fast-Track</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </>
+                  )}
+                </span>
+              </div>
+            </button>
+
+            {showFastTrack && (
+              <div className="p-4 sm:p-6 border-t border-[#2DD4A0]/20 space-y-6 bg-[#0D1017]/60">
+                {optionalModules.map(({ module, order, visibleLessons }) => (
+                  <ModuleBranchBand
+                    key={module.id}
+                    module={module}
+                    moduleOrder={order}
+                    lessons={visibleLessons}
+                    compact={viewMode === 'COMPACT'}
+                    isActiveMarker={activeModuleId === module.id}
+                    heroTier={curriculum.hero.tier}
+                    hoveredLessonId={hoveredLessonId}
+                    selectedLessonId={selectedLessonId}
+                    selectedModuleId={selectedModuleId}
+                    onHoverLesson={setHoveredLessonId}
+                    onClickLesson={(lesson, mod) =>
+                      setSelectedNode({ kind: 'lesson', lesson, module: mod })
+                    }
+                    onClickModule={(mod) => setSelectedNode({ kind: 'module', module: mod })}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {visibleSections.length === 0 && optionalModules.length === 0 ? (
           <div className="rpg-panel p-12 text-center space-y-4">
             <p className="text-sm text-slate-400">No roadmap nodes match the selected filter.</p>
             <button
@@ -352,8 +419,8 @@ export const RoadmapPage: React.FC<RoadmapPageProps> = ({
                 <div className="relative z-10 flex justify-start pl-10 sm:pl-14 lg:justify-center lg:pl-0">
                   <div className="px-4 py-2 rounded-lg bg-[#151923] border border-white/[0.1] text-left lg:text-center shadow-sm">
                     <div className="text-[11px] font-semibold text-[#F5B942]">
-                      Phase {phase.number} — {phase.title}
-                    </div>
+                  {phase.title}
+                </div>
                     <div className="text-xs text-slate-400 mt-0.5">{phase.subtitle}</div>
                   </div>
                 </div>

@@ -148,7 +148,7 @@ def parse_junit_xml(junit_path: Path) -> list[TestCaseResult]:
     return results
 
 
-RUFF_MIN_MODULE_ORDER = 6
+RUFF_MIN_MODULE_ORDER = 1
 
 
 def _extract_module_order(module_id: str) -> int:

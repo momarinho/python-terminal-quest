@@ -1,4 +1,0 @@
-hints:
-  - "Default parameter values are evaluated once when `def` executes, so mutable defaults like `[]` leak across calls unless replaced with `None`."
-  - "Change `append_audit_tag` to `tags: list[str] | None = None` returning a fresh list copy; in `build_metric_event` (signature already provided), pack variadic `*labels`, keyword-only `severity`, and `**attrs` into the returned dict."
-  - "Edge cases: avoid mutating caller-supplied `tags` lists in `append_audit_tag`, and explicitly convert `labels` via `list(labels)` and `attrs` via `dict(attrs)` so `'labels'` is a `list`, not a `tuple`."

@@ -1,7 +1,0 @@
-hints:
-- Combine list comprehensions `[expr for x in seq if cond]`, `collections.Counter.most_common(1)`, and
-  bounded `collections.deque(..., maxlen=limit)`.
-- In `most_common_word`, remember `.most_common(1)` returns a 1-element list of `(word, count)` tuples,
-  so index `[0][0]` extracts the winning word.
-- Filter strictly `> 0` (excluding `0`) in `double_positives`, and wrap `deque(events, maxlen=limit)`
-  in `list(...)` so `keep_recent` returns a `list[str]`.

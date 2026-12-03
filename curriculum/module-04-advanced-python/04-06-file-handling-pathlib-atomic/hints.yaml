@@ -1,4 +1,0 @@
-hints:
-  - "Guarantee crash-safe writes by creating temp files in `target.parent` (`tempfile.mkstemp(dir=target.parent)`) and swapping atomically with `os.replace`, while streaming CSV/JSONL row-by-row."
-  - "Serialize JSON payloads into an atomic temp-to-target swap in `atomic_write_json`, accumulate `Decimal` category sums via `csv.DictReader` in `stream_csv_totals`, and stream lines in `write_jsonl_records`."
-  - "Edge cases: call `target.parent.mkdir(parents=True, exist_ok=True)` before writing, unlink the temp file in `except BaseException:` if writing fails, and open CSVs with `newline=''`."

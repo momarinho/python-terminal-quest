@@ -1,4 +1,0 @@
-hints:
-  - "Use non-mutating `|` dict merges, `.get()` defaults, dict comprehensions, and set-union key comparisons (`before.keys() | after.keys()`) to process mappings safely."
-  - "Merge tenant configs without modifying inputs, filter enabled environment flags via nested `.get(...)` checks, enforce uniqueness when inverting alias maps, and compare sorted union keys for diffs."
-  - "Edge cases: tolerate missing `'enabled'` or `'envs'` sub-keys via `.get()` defaults, raise `ValueError` on duplicate alias values when inverting, and only record keys in diffs where `before.get(k) != after.get(k)`."

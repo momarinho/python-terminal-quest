@@ -1,4 +1,0 @@
-hints:
-  - "Treat each raw configuration string separately: clean outer whitespace first, then parse toward its strict Python type."
-  - "Build `timeout_ms` from parsed floats (`int`, `float`) and normalize `tls_enabled` by checking the lowercased string against `_TRUTHY` (`{'true', '1', 'yes'}`) rather than calling `bool(raw_tls)`."
-  - "Edge cases: `bool('false')` evaluates to `True` in Python because non-empty strings are truthy, and `region` must normalize to `None` when empty or `None`."

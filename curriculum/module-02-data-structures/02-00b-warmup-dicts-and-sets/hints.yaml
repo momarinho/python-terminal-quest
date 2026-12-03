@@ -1,6 +1,0 @@
-hints:
-- '`dict.get(key, default)` avoids `KeyError` on missing keys, and `set(...)` removes duplicate items
-  in `O(N)`.'
-- Pass `0` as the fallback to `scores.get(...)`, and wrap `set(tags)` inside `sorted(...)`.
-- 'Check return types: `unique_sorted_tags` must return a `list[str]` (which `sorted(...)` returns), not
-  a `set`.'

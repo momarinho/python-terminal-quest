@@ -1,7 +1,0 @@
-hints:
-- Parse raw JSON text into a Python dictionary with `json.loads(...)`, and encode query dicts safely with
-  `urllib.parse.urlencode(...)`.
-- Use `.get('status', 'unknown')` on the parsed JSON dictionary so missing `'status'` keys don't raise
-  `KeyError`.
-- Combine `base_url` and the encoded query string with `'?'` between them (assume `base_url` has no trailing
-  `'?'`).

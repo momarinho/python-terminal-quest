@@ -1,4 +1,0 @@
-hints:
-  - "Parse HTML with `BeautifulSoup(html, 'html.parser')`, query structured nodes with CSS `.select(...)`, and extract normalized text via `.get_text(' ', strip=True)`."
-  - "Select `table#status-table tbody tr` rows to build `{'service', 'status', 'latency_ms'}` dicts, and select `nav a[href]` elements into `{'label', 'href'}` dicts."
-  - "Edge cases: skip table rows with `< 3` `<td>` cells; uppercase `'status'` via `.upper()`; strip any `'ms'` suffix before converting `'latency_ms'` to `int`; skip `<a>` tags whose trimmed `href` is empty."

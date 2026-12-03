@@ -1,0 +1,4 @@
+hints:
+  - "Use `csv.DictReader(io.StringIO(csv_text.strip()))` so rows stream cleanly without splitting raw strings manually."
+  - "Validate every parsed amount into `LedgerEntry`, sum per-account `Decimal` totals with `totals.get(acc, Decimal('0.00')) + entry.amount`, and format outputs with `:.2f`."
+  - "Write JSON atomically using `tempfile.NamedTemporaryFile(dir=output_path.parent, delete=False, ...)` followed by `os.replace`, then notify `notifier.notify(...)` if present."

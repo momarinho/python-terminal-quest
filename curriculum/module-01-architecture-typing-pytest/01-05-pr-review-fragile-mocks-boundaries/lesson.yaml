@@ -1,0 +1,48 @@
+id: "01-05"
+moduleId: "module-01"
+moduleTitle: "Module 1: Architecture, Typing & pytest"
+title: "PR Review: Fragile Mocks & Leaky Service Boundaries"
+objective: "Identify over-mocked private internals, unvalidated raw dict returns, and direct SecretStr exposure in a billing PR diff."
+mode: PR_REVIEW
+kind: STANDARD
+xp: 75
+tags:
+  - "PR Review"
+  - "Architecture"
+  - "Test Doubles"
+assessment:
+  scenario: "PR #219 claims 100% unit test coverage for invoice settlement, but fails silently in staging after a minor refactor."
+  diffFilename: "settlement_pr.py"
+  codeDiff: |
+    @@ -10,12 +10,16 @@
+    -def test_settle_invoice(repo: InMemoryRepo, gateway: FakeGateway):
+    -    svc = BillingService(repo, gateway)
+    -    res = svc.settle("acct-1", Decimal("25.00"))
+    -    assert res.total == Decimal("25.00")
+    +@patch("billing.service.BillingService._compute_tax", return_value=Decimal("0.00"))
+    +def test_settle_invoice(mock_tax):
+    +    svc = BillingService(PostgresRepo(), StripeGateway(secret=settings.api_key.get_secret_value()))
+    +    raw_orm = svc.settle_and_return_orm("acct-1", Decimal("25.00"))
+    +    assert mock_tax.called
+    +    return {"secret_used": settings.api_key.get_secret_value(), "orm": raw_orm}
+  questions:
+    - id: "q-pr-arch"
+      prompt: "Which architectural and testing defects should block PR #219 from merging?"
+      multi_select: true
+      options:
+        - id: "private-patch"
+          label: "Patching private _compute_tax() couples the test to internal implementation and skips verifying real tax math."
+          is_correct: true
+          explanation: "Tests should assert behavioral outputs using injected Protocol Fakes/Stubs rather than stubbing out private methods of the unit under test."
+        - id: "orm-leak"
+          label: "Returning raw ORM models past service boundaries risks DetachedInstanceError and exposes internal DB columns."
+          is_correct: true
+          explanation: "Boundaries must project immutable DTOs or Pydantic models before closing persistence sessions."
+        - id: "secret-leak"
+          label: "Returning settings.api_key.get_secret_value() in response dicts leaks credentials into logs and HTTP payloads."
+          is_correct: true
+          explanation: "SecretStr exists specifically to contain raw secrets until the exact gateway call boundary—never return it."
+        - id: "decimal-25"
+          label: "Passing Decimal('25.00') instead of float 25.0 degrades SQLite compatibility."
+          is_correct: false
+          explanation: "Decimal('25.00') is the exact representation required for currency domain logic."

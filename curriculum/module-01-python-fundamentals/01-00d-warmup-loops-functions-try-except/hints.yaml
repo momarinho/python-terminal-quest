@@ -1,7 +1,0 @@
-hints:
-- 'Initialize an accumulator variable (`total = 0`) before the `for` loop, and use `try: ... except ValueError:`
-  to catch non-numeric text safely.'
-- In `sum_positives`, loop `for n in numbers:` and add `n` to `total` only when `n > 0`. In `parse_int_or_default`,
-  call `int(raw.strip())` inside `try:`.
-- Make sure `sum_positives` returns `0` when all values are `<= 0` (or list is empty), and `parse_int_or_default`
-  returns the `default` parameter (not hardcoded `0`) on `ValueError`.

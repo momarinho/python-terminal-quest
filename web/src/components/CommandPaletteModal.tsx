@@ -184,7 +184,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to any stage, module, or view (e.g. 09-02, selectinload, alembic, roadmap)..."
+            placeholder="Jump to any stage, module, or view (e.g. 03-07, selectinload, alembic, roadmap)..."
             className="flex-1 bg-transparent text-sm text-[#F8FAFC] placeholder-slate-500 focus:outline-none"
           />
           <button

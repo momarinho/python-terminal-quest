@@ -1,7 +1,10 @@
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
+from pyquest.api.app import create_app
+from pyquest.config import Settings
 from pyquest.curriculum.loader import CurriculumLoader
 from pyquest.domain.models import ASSESSMENT_MODES
 from pyquest.persistence.store import HERO_TIERS, compute_hero_status
@@ -11,40 +14,36 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CURRICULUM_DIR = REPO_ROOT / "curriculum"
 
 
-def test_curriculum_loads_all_13_modules_126_lessons_and_3_gates() -> None:
+def test_curriculum_loads_all_8_v2_modules_75_stages_and_3_gates() -> None:
     loaded = CurriculumLoader(CURRICULUM_DIR).load()
-    assert len(loaded.modules) == 13
-    assert len(loaded.lessons) == 126
+    assert len(loaded.modules) == 8
+    assert len(loaded.lessons) == 75
+    assert loaded.modules[0].id == "module-00"
+    assert loaded.modules[0].optional is True
+    assert loaded.modules[0].track == "Optional Fast-Track"
 
-    # Verify non-breaking XX-0Xb production stages sit directly before each Boss Fight
     ids = [lesson.id for lesson in loaded.lessons]
     for stage_id, boss_id in (
+        ("01-06", "01-07"),
+        ("02-06", "02-07"),
+        ("03-10", "03-11"),
+        ("04-05b", "04-06"),
+        ("05-05b", "05-06"),
         ("06-04b", "06-05"),
-        ("07-04b", "07-05"),
-        ("09-04b", "09-05"),
-        ("10-05b", "10-06"),
-        ("11-05b", "11-06"),
-        ("13-04b", "13-05"),
     ):
         assert ids.index(stage_id) + 1 == ids.index(boss_id)
 
     boss_lessons = [lesson for lesson in loaded.lessons if lesson.kind == "BOSS"]
     assert [b.id for b in boss_lessons] == [
-        "01-09",
-        "02-08",
-        "03-06",
-        "04-07",
-        "05-08",
+        "00-07",
+        "01-07",
+        "02-07",
+        "03-11",
+        "04-06",
+        "05-06",
         "06-05",
         "07-05",
-        "08-05",
-        "09-05",
-        "10-06",
-        "11-06",
-        "12-05",
-        "13-05",
     ]
-    assert all(b.xp == 250 for b in boss_lessons)
 
     assert len(loaded.projects) == 3
     assert [p.id for p in loaded.projects] == [
@@ -52,9 +51,8 @@ def test_curriculum_loads_all_13_modules_126_lessons_and_3_gates() -> None:
         "proj-02-inventory-audit-service",
         "proj-03-mini-sidekiq-ai-triage",
     ]
-    assert [p.required_modules_completed for p in loaded.projects] == [5, 10, 13]
+    assert [p.required_modules_completed for p in loaded.projects] == [2, 4, 7]
 
-    # Pedagogical hygiene: all modules carry Dual-Angle LinkedIn Insights
     for mod in loaded.modules:
         assert mod.insight is not None, f"{mod.id} missing insight metadata"
         assert mod.insight.linkedin_angle.hook.strip(), f"{mod.id} missing linkedinAngle.hook"
@@ -62,17 +60,16 @@ def test_curriculum_loads_all_13_modules_126_lessons_and_3_gates() -> None:
         assert mod.insight.boss_linkedin_angle is not None, f"{mod.id} missing bossLinkedinAngle"
         assert len(mod.insight.reflection_prompts) >= 1, f"{mod.id} missing reflectionPrompts"
 
-    # Hero tier thresholds align cleanly across 0 -> 13 modules
-    assert [threshold for _, threshold, _, _ in HERO_TIERS] == [0, 3, 6, 10, 13]
-    assert compute_hero_status(13, 80, 9000).title == "AI & AppSec Grandmaster"
+    assert [threshold for _, threshold, _, _ in HERO_TIERS] == [0, 2, 4, 6, 7]
+    assert compute_hero_status(7, 50, 9000).title == "AI & AppSec Grandmaster"
 
-    # Pedagogical hygiene: concept depth, hints, and valid file sets
     for lesson in loaded.lessons:
         assert len(lesson.concept_markdown.strip()) >= 400, (
             f"{lesson.id} concept.md too short ({len(lesson.concept_markdown.strip())} chars)"
         )
         if lesson.mode in ASSESSMENT_MODES:
             assert lesson.assessment is not None
+            assert len(lesson.assessment.questions) >= 1
         else:
             assert len(lesson.hints) == 3, f"{lesson.id} must have exactly 3 hints"
             assert all(h.strip() for h in lesson.hints), f"{lesson.id} contains blank hint"
@@ -83,7 +80,11 @@ def test_curriculum_loads_all_13_modules_126_lessons_and_3_gates() -> None:
 
 @pytest.mark.parametrize(
     "lesson_id",
-    [lesson.id for lesson in CurriculumLoader(CURRICULUM_DIR).load().lessons],
+    [
+        lesson.id
+        for lesson in CurriculumLoader(CURRICULUM_DIR).load().lessons
+        if lesson.mode not in ASSESSMENT_MODES
+    ],
 )
 def test_starter_fails_and_solution_passes(lesson_id: str) -> None:
     loaded = CurriculumLoader(CURRICULUM_DIR).load()
@@ -103,3 +104,50 @@ def test_starter_fails_and_solution_passes(lesson_id: str) -> None:
     assert solution_res.lint_diagnostics == [], (
         f"{lesson_id} solution has ruff diagnostics: {solution_res.lint_diagnostics}"
     )
+
+
+def test_all_assessment_stages_anti_spoiler_and_grading(tmp_path: Path) -> None:
+    loaded = CurriculumLoader(CURRICULUM_DIR).load()
+    assessment_lessons = [lesson for lesson in loaded.lessons if lesson.mode in ASSESSMENT_MODES]
+    assert [lesson.id for lesson in assessment_lessons] == [
+        "00-01",
+        "00-06",
+        "01-01",
+        "01-05",
+        "02-01",
+        "02-05",
+    ]
+
+    client = TestClient(
+        create_app(
+            Settings(
+                db_path=tmp_path / "assess.db",
+                curriculum_dir=CURRICULUM_DIR,
+                web_dist_dir=tmp_path / "missing_dist",
+            )
+        )
+    )
+    for lesson in assessment_lessons:
+        assert lesson.assessment is not None
+        detail_res = client.get(f"/api/lessons/{lesson.id}")
+        assert detail_res.status_code == 200
+        raw_json = detail_res.text
+        assert "isCorrect" not in raw_json
+        assert "explanation" not in raw_json
+
+        wrong_answers = {
+            q.id: [opt.id for opt in q.options if not opt.is_correct][:1]
+            for q in lesson.assessment.questions
+        }
+        fail_res = client.post(f"/api/lessons/{lesson.id}/assess", json={"answers": wrong_answers})
+        assert fail_res.status_code == 200
+        assert fail_res.json()["passed"] is False
+
+        right_answers = {
+            q.id: [opt.id for opt in q.options if opt.is_correct]
+            for q in lesson.assessment.questions
+        }
+        pass_res = client.post(f"/api/lessons/{lesson.id}/assess", json={"answers": right_answers})
+        assert pass_res.status_code == 200
+        assert pass_res.json()["passed"] is True
+        assert pass_res.json()["xpAwarded"] == lesson.xp

@@ -1,0 +1,16 @@
+id: 03-10
+moduleId: module-03
+moduleTitle: 'Module 3: PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops'
+title: 'Perf Budget: Zero-Downtime Expand-Contract Migrations & Batched Backfill'
+objective: Replace a downtime-causing column rename and unbounded table-locking UPDATE
+  with an idempotent Expand-and-Contract migration and bounded-batch SQLAlchemy 2.0
+  backfill.
+mode: PERF_BUDGET
+kind: STANDARD
+xp: 175
+tags:
+- Zero-Downtime Migration
+- Expand-Contract
+- Batched Backfill
+- Perf Budget
+entryFile: migration_ops.py

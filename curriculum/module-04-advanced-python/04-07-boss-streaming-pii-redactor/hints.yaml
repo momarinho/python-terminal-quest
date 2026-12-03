@@ -1,4 +1,0 @@
-hints:
-  - "Combine compiled `re.Pattern.subn(...)` redaction passes (`patterns.py`) with a lazy `yield` stream and atomic `os.replace` stats emission (`pipeline.py`)."
-  - "Redact emails (`<first>***@<domain>`), CPFs (`***.456.789-**`), and case-insensitive Bearer tokens returning `(sanitized, {'emails', 'cpfs', 'bearers'})`, stream line-by-line via `iter_redacted_lines`, and aggregate file totals."
-  - "Edge cases: use `Pattern.subn` to replace and count in one pass; ensure parent dirs exist (`mkdir(parents=True, exist_ok=True)`) for both `dest` and `stats_dest`; write `stats_dest` atomically via `tempfile.mkstemp` + `os.replace`."

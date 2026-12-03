@@ -1,303 +1,143 @@
 modules:
+  - moduleId: "module-00"
+    order: 0
+    phase: 0
+    track: "Optional Fast-Track"
+    optional: true
+    title: "Module 0: Python 3.13 Syntax Fast-Track"
+    subtitle: "Optional 7-stage refresher: Decimal precision, match/case, comprehensions, frozen dataclasses, generators, atomic writes & footgun PR review"
+    shareMode: "field_notes"
+    linkedinAngle:
+      shareMode: "field_notes"
+      hook: "Field Note — Python 3.13 Fast-Track Essentials: Exact `Decimal`, `match/case` bool guards, `deque(maxlen=...)`, and same-FS `os.replace`."
+      pythonInsight: "Distills core Python 3.13 runtime gotchas (`Decimal(str)` vs IEEE-754 `float`, mutable defaults `= []`, `isinstance(True, int)`, lazy `yield` generators, and atomic `NamedTemporaryFile(dir=target.parent)` + `os.replace`) into seven tight checkpoints."
+      codeComparison: |
+        # Guard bool subclasses in match/case & never share mutable defaults:
+        match rule:
+            case {"tier": "enterprise", "volume": int(v)} if not isinstance(v, bool) and v >= 100_000:
+                return Decimal("0.0125")
+    bossLinkedinAngle:
+      shareMode: "field_notes"
+      hook: "Field Note (`00-07` Fast-Track Ledger Boss) — Combining `csv.DictReader`, `@dataclass(frozen=True, slots=True)`, `Protocol`, and `os.replace`."
+      pythonInsight: "Proves modern Python fundamentals work cleanly together: streaming CSV ingestion into frozen slotted records, exact `Decimal` aggregation, structural `NotifierPort` injection, and crash-safe atomic JSON output."
+      codeComparison: |
+        @dataclass(frozen=True, slots=True)
+        class LedgerEntry:
+            account: str
+            amount: Decimal
+    reflectionPrompts:
+      - "Why does `os.replace` require the temporary file to live in `target.parent` rather than `/tmp`?"
+      - "Why does `def fn(tags: list[str] = [])` break isolation across requests, and how does `None` sentinel fixing prevent it?"
+
   - moduleId: "module-01"
     order: 1
     phase: 1
-    title: "Module 1: Python Fundamentals"
-    subtitle: "Types, Decimal precision, loops, built-ins, match/case, functions, I/O & domain exceptions"
-    shareMode: "field_notes"
-    linkedinAngle:
-      shareMode: "field_notes"
-      hook: "Field Note — Boundary Parsing Invariants: Enforce explicit `Decimal(str)` construction, strict bool sets, and `None`-safe defaults before data enters core logic."
-      pythonInsight: "Python 3.13 shines when boundary parsers reject ambiguity early: `Decimal('0.10')` prevents IEEE-754 monetary drift, explicit truthy/falsy string sets neutralize `bool('false') == True`, `tags: list[str] | None = None` prevents shared state across calls, and `raise ... from exc` preserves root-cause tracebacks."
-      codeComparison: |
-        # Fragile script: implicit float money + shared mutable default
-        def record_fee(amount: float, ledger: list[float] = []) -> list[float]:
-            ledger.append(amount * 1.1)
-            return ledger
-
-        # Production Field Note: strict boundary Decimal + fresh container
-        from decimal import Decimal, ROUND_HALF_UP
-
-        def record_fee(amount: Decimal, ledger: list[Decimal] | None = None) -> list[Decimal]:
-            target = list(ledger) if ledger is not None else []
-            fee = (amount * Decimal("1.10")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-            target.append(fee)
-            return target
-    bossLinkedinAngle:
-      shareMode: "field_notes"
-      hook: "Field Note (`01-09` Fee & Policy Engine) — Combining `match/case` guard clauses, keyword-only overrides (`*`), and `all(checks)` compliance gates."
-      pythonInsight: "Guarding `not isinstance(vol, bool)` in `match/case`, separating `override_rate` as keyword-only, and wrapping malformed amounts via `raise PolicyEvaluationError(...) from exc` keeps billing policies deterministic and testable. (Roll financial CLI takeaways up into Gate #1 if sharing externally.)"
-      codeComparison: |
-        match rule:
-            case {"tier": "enterprise", "monthly_volume": int(vol)} if not isinstance(vol, bool) and vol >= 100_000:
-                return Decimal("0.0125")
-            case {"tier": "starter"} | {"tier": "growth"}:
-                return Decimal("0.0290")
-            case _:
-                raise PolicyEvaluationError(f"Unsupported merchant policy: {rule!r}")
-    reflectionPrompts:
-      - "Why does `Decimal(0.1)` still capture binary float drift compared to `Decimal('0.1')`?"
-      - "When does a default mutable argument get evaluated in Python, and why is `None` + local copy mandatory?"
-
-  - moduleId: "module-02"
-    order: 2
-    phase: 1
-    title: "Module 2: Data Structures & Core Algorithms"
-    subtitle: "Slicing, string parsing, O(1) sets/dicts, deque sliding windows, Counter/heapq & BST recursion"
-    shareMode: "field_notes"
-    linkedinAngle:
-      shareMode: "field_notes"
-      hook: "Field Note — Algorithmic Container Selection: Amortized O(1) head/tail evictions with `deque` and deterministic `heapq` tie-breaking."
-      pythonInsight: "Picking the right container avoids hidden quadratic scans: `set` lookups stay O(1) for membership gates, `deque` evicts stale window entries cleanly from the head in O(1), and `Counter` + `heapq` with tuple sort keys handle Top-K streams in O(N log K)."
-      codeComparison: |
-        # Quadratic shift vs amortized O(1) sliding window
-        # Avoid: window.pop(0) shifts every remaining pointer in memory
-        from collections import Counter, deque
-
-        window: deque[tuple[int, str]] = deque()
-        window.popleft()
-        counts = Counter(codes)
-    bossLinkedinAngle:
-      shareMode: "field_notes"
-      hook: "Field Note (`02-08` Sliding-Window Log Tracker) — Deleting zeroed `Counter` keys during window eviction keeps `Top-K` memory bounded."
-      pythonInsight: "In `SlidingWindowTopK`, decrementing expired service counts on `deque.popleft()` and deleting keys when count reaches `0` prevents unbounded memory growth from stale low-volume services, while `(-err_count, service)` tuples guarantee alphabetical tie-breaking."
-      codeComparison: |
-        while self._window and self._window[0][0] < cutoff:
-            _, exp_svc, exp_err = self._window.popleft()
-            self._requests[exp_svc] -= 1
-            if self._requests[exp_svc] <= 0:
-                del self._requests[exp_svc]
-    reflectionPrompts:
-      - "Why is deleting zero-count entries during sliding-window eviction essential for long-running processes?"
-      - "How do you guarantee deterministic tie-breaking in `heapq` when two items share identical priority?"
-
-  - moduleId: "module-03"
-    order: 3
-    phase: 1
-    title: "Module 3: Object-Oriented Programming"
-    subtitle: "Dataclasses, composition, @property invariants, typing.Protocol & dunder methods"
-    shareMode: "field_notes"
-    linkedinAngle:
-      shareMode: "field_notes"
-      hook: "Field Note — Structural Contracts & Value Equality: Why defining `__eq__` sets `__hash__ = None` and how `typing.Protocol` avoids coupling."
-      pythonInsight: "Python domain models rely on `@dataclass(frozen=True)` with `__post_init__` validation, `@property` invariants, and structural `Protocol` interfaces so adapters don't have to inherit from base framework classes."
-      codeComparison: |
-        from typing import Protocol
-
-        # Structural interface verified statically by mypy without base-class inheritance
-        class MetricsSink(Protocol):
-            def emit(self, name: str, value: int) -> None: ...
-    bossLinkedinAngle:
-      shareMode: "field_notes"
-      hook: "Field Note (`03-06` Limit Order Book) — Isolating `MatchingStrategy(Protocol)` from `OrderBook` state (folded into Module 6 Architecture post)."
-      pythonInsight: "Delegating matching to an injected `MatchingStrategy` (`PriceTimeStrategy` vs `ImmediateOrCancel`) while modeling immutable `Order` and `TradeFill` dataclasses allows strategy swaps with zero `OrderBook` changes. Share this pattern alongside Module 6's Hexagonal Billing Core."
-      codeComparison: |
-        class OrderBook:
-            def __init__(self, strategy: MatchingStrategy | None = None) -> None:
-                self._strategy: MatchingStrategy = strategy or PriceTimeStrategy()
-                self._resting: list[Order] = []
-    reflectionPrompts:
-      - "Why does defining `__eq__` on a custom class disable hashing unless `__hash__` is explicitly implemented or `@dataclass(frozen=True)` is used?"
-      - "When does a `Protocol` decouple tests more cleanly than `abc.ABC`?"
-
-  - moduleId: "module-04"
-    order: 4
-    phase: 1
-    title: "Module 4: Advanced Python"
-    subtitle: "Decorators, lazy generators, context managers, closures, regex & atomic file writes"
-    shareMode: "field_notes"
-    linkedinAngle:
-      shareMode: "field_notes"
-      hook: "Field Note — Same-Filesystem Atomicity & Lazy Iteration: Pairing generator streams with `tempfile.mkstemp` + `os.replace`."
-      pythonInsight: "Reading unbounded inputs lazily via `yield` keeps worker RAM constant, while writing output to a temp file in the target directory before calling `os.replace(tmp, target)` guarantees readers never observe half-written JSON or config files."
-      codeComparison: |
-        # Atomic file replacement (same directory -> atomic rename on POSIX)
-        fd, tmp_path = tempfile.mkstemp(dir=target.parent)
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8") as fh:
-                json.dump(summary, fh)
-            os.replace(tmp_path, target)
-        except Exception:
-            os.unlink(tmp_path)
-            raise
-    bossLinkedinAngle:
-      shareMode: "field_notes"
-      hook: "Field Note (`04-07` Streaming PII Redactor) — Pre-compiled `re.Pattern.subn()` metrics paired with atomic output commits."
-      pythonInsight: "Streaming lines through `iter_redacted_lines()` counts emails, CPFs, and Bearer tokens in a single pass with `subn()`, and only swaps the final stats file via `os.replace` once the entire stream succeeds. (Saved for internal reference; Gate #1 covers atomic file outputs externally.)"
-      codeComparison: |
-        def iter_redacted_lines(lines: Iterable[str]) -> Iterator[tuple[str, dict[str, int]]]:
-            for line in lines:
-                yield redact_line(line)
-    reflectionPrompts:
-      - "Why must a temporary file live in the same directory/filesystem as the target before calling `os.replace(tmp, target)`?"
-      - "What breaks in a closure loop `[lambda: i for i in range(3)]`, and how does `functools.partial` fix it?"
-
-  - moduleId: "module-05"
-    order: 5
-    phase: 1
-    title: "Module 5: Libraries & Frameworks Base"
-    subtitle: "NumPy vectorization, Pandas groupby, headless Agg charts, Flask, requests, bs4 & Django DRF"
-    shareMode: "field_notes"
-    linkedinAngle:
-      shareMode: "field_notes"
-      hook: "Field Note — Defensive Library Defaults: Explicit HTTP timeouts, headless Matplotlib `Agg` cleanup, and Django `CaptureQueriesContext` budgets."
-      pythonInsight: "Production scripts require explicit safeguards across third-party tools: `session.get(url, timeout=2.0)`, `matplotlib.use('Agg')` + `plt.close(fig)` inside `finally:`, vectorized NumPy zero-range guards, and verifying Django DRF `select_related` queries under `CaptureQueriesContext`."
-      codeComparison: |
-        with CaptureQueriesContext(connection) as queries:
-            response = client.get("/api/books/")
-        assert len(queries) <= 2
-    bossLinkedinAngle:
-      shareMode: "field_notes"
-      hook: "Field Note (`05-08` Web Report Collector) — Testing `requests` + `BeautifulSoup` against an ephemeral local `ThreadingHTTPServer` on `127.0.0.1:0`."
-      pythonInsight: "Standing up an ephemeral local HTTP server on port `0` validates real HTTP parsing, status handling, Pandas `groupby` aggregations, and `Agg` chart exports deterministically offline without mocking HTTP libraries."
-      codeComparison: |
-        summary = (
-            df.groupby("region", as_index=False)
-            .agg(avg_latency_ms=("latency_ms", "mean"), service_count=("service", "count"))
-        )
-    reflectionPrompts:
-      - "How does Django's `CaptureQueriesContext` compare to SQLAlchemy's `before_cursor_execute` for preventing N+1 regressions in CI?"
-      - "Why should every `matplotlib` figure created in a server or test suite be closed inside a `finally:` block?"
-
-  - moduleId: "module-06"
-    order: 6
-    phase: 2
-    title: "Module 6: Complex Project Architecture, Typing & pytest"
-    subtitle: "Unidirectional src/ layering, pydantic-settings, Pydantic v2 discriminated unions & test doubles"
+    track: "Track 1: Modern Python & Runtime"
+    optional: false
+    title: "Module 1: Architecture, Typing & pytest"
+    subtitle: "Ports & Adapters, Pydantic v2 TypeAdapter/SecretStr, Protocol Fakes, PR Review & Legacy Refactor"
     shareMode: "linkedin"
     linkedinAngle:
       shareMode: "field_notes"
-      hook: "Field Note — Unidirectional Imports & Static Boundaries: Separating `domain <- ports <- service` with `TYPE_CHECKING` guards."
-      pythonInsight: "Enforcing a strict `src/` package hierarchy eliminates import-time cycles and lets static checkers verify domain contracts without instantiating concrete database or HTTP clients."
+      hook: "Field Note — Unidirectional Imports & Static Boundaries: Separating `domain <- ports <- service` with `TYPE_CHECKING` and Pydantic v2 `TypeAdapter`."
+      pythonInsight: "Enforcing unidirectional package boundaries, validating discriminated unions via `TypeAdapter`, and replacing `unittest.mock.patch` with structural `Protocol` Fakes eliminates circular imports and fragile refactors."
       codeComparison: |
-        from __future__ import annotations
-        from typing import TYPE_CHECKING, Protocol
-
-        if TYPE_CHECKING:
-            from domain import Receipt
+        ChargeCommand = Annotated[SubscriptionCharge | UsageCharge, Field(discriminator="kind")]
+        cmd = TypeAdapter(ChargeCommand).validate_python(raw_command)
 
         class ReceiptRepoPort(Protocol):
             def save(self, receipt: Receipt) -> None: ...
     bossLinkedinAngle:
       shareMode: "linkedin"
-      hook: "Unit tests using `unittest.mock.patch('service.gateway.charge')` break every time you rename a module. Replacing monkeypatching with 3-line `typing.Protocol` ports and Pydantic `TypeAdapter` doubles fixed our refactoring friction."
-      pythonInsight: "In Module 6's 4-module Billing Core (`domain <- ports <- service`), `TypeAdapter(ChargeCommand)` validates discriminated unions (`Field(discriminator='kind')`) cleanly, `SecretStr` keeps gateway secrets out of tracebacks, and `Protocol`-backed `FakeReceiptRepo` / `StubGateway` doubles make refactoring safe without brittle `mock.patch` paths."
+      hook: "Unit tests using `unittest.mock.patch('service.gateway.charge')` break every time you rename a module. Replacing monkeypatching with 3-line `typing.Protocol` ports, `SecretStr`, and Pydantic `TypeAdapter` doubles fixed our refactoring friction."
+      pythonInsight: "Across Module 1's legacy-refactor (`01-06`) and 4-module Hexagonal Billing Core (`01-07`), decoupling global `_LEDGER` state and hardcoded `datetime.now()` behind `Protocol` ports + `InMemoryInvoiceRepository` makes refactors fast and deterministic."
       codeComparison: |
-        # Before: brittle string-path patching
-        # @patch("billing.service.stripe_client.charge")
-
-        # After: structural Protocol ports + Discriminated Union boundary
-        ChargeCommand = Annotated[SubscriptionCharge | UsageCharge, Field(discriminator="kind")]
-        cmd = TypeAdapter(ChargeCommand).validate_python(raw_command)
-
         class BillingOrchestrator:
-            def __init__(self, settings: BillingSettings, gateway: PaymentGatewayPort, repo: ReceiptRepoPort) -> None: ...
+            def __init__(
+                self,
+                settings: BillingSettings,
+                gateway: PaymentGatewayPort,
+                repo: ReceiptRepoPort,
+            ) -> None: ...
     reflectionPrompts:
+      - "Why do characterization tests come BEFORE extracting `Protocol` ports on a working legacy God-function (`01-06`)?"
       - "Why do `Protocol`-backed Fake/Spy test doubles survive package refactors better than `unittest.mock.patch`?"
-      - "How does `Annotated[Union[...], Field(discriminator='kind')]` improve Pydantic v2 validation performance and error messages?"
 
-  - moduleId: "module-07"
-    order: 7
-    phase: 2
-    title: "Module 7: CPython Internals, Concurrency & asyncio"
-    subtitle: "GIL, tracemalloc/cProfile, ThreadPool vs ProcessPool, TaskGroup & httpx backpressure"
+  - moduleId: "module-02"
+    order: 2
+    phase: 1
+    track: "Track 1: Modern Python & Runtime"
+    optional: false
+    title: "Module 2: Concurrency, Asyncio & Runtime Discipline"
+    subtitle: "CPython GIL, Thread/Process pools, tracemalloc, TaskGroup, httpx backpressure & Async Pool Bug Hunt"
     shareMode: "linkedin"
     linkedinAngle:
       shareMode: "field_notes"
-      hook: "Field Note — Profiling Before Parallelizing: Separating heap measurements (`tracemalloc`), CPU hotspots (`cProfile`), and CPython executor fit."
-      pythonInsight: "CPython releases the GIL during network/file I/O (`ThreadPoolExecutor` / `asyncio`), whereas pure-Python CPU loops need `ProcessPoolExecutor` with top-level picklable functions to scale across cores."
+      hook: "Field Note — Profiling & Runtime Triage: Separating `ThreadPoolExecutor` (I/O), `ProcessPoolExecutor` (CPU), `tracemalloc`, and container OOM/event-loop starvation."
+      pythonInsight: "CPython releases the GIL during blocking I/O but serializes Python bytecode—meaning CPU-heavy loops stall `async def` workers unless isolated cleanly, and prefork worker sizing must respect container memory limits."
       codeComparison: |
-        tracemalloc.start()
-        _result = work()
-        current_bytes, peak_bytes = tracemalloc.get_traced_memory()
-        tracemalloc.stop()
+        already_tracing = tracemalloc.is_tracing()
+        if not already_tracing:
+            tracemalloc.start()
+        else:
+            tracemalloc.reset_peak()
     bossLinkedinAngle:
       shareMode: "linkedin"
-      hook: "Unbounded `asyncio.gather()` looks clean in local tests and melts downstream services in production. Combining `asyncio.TaskGroup`, `Semaphore`, and `asyncio.timeout` turns noisy fan-out into bounded concurrency."
-      pythonInsight: "In `HealthAggregator`, wrapping outbound probes with `asyncio.Semaphore` + per-probe `asyncio.timeout` keeps one stalled service from hanging the whole cluster check, while `httpx.MockTransport` proves `503` retry exhaustion deterministically in `pytest` without real sockets or flaky sleeps."
+      hook: "Unbounded `asyncio.gather()` and coarse shared timeouts look fine locally and starve pools in production. Splitting `connect` vs `read` timeouts, wrapping `async with self._semaphore`, and never swallowing `CancelledError` fixed our incident."
+      pythonInsight: "In `02-06` Bug Hunt (`AsyncPoolClient`) and `02-07` (`HealthAggregator`), isolating connect/read phases, protecting semaphore slots on exception paths, and verifying `httpx.MockTransport` retry exhaustion prevent silent pool starvation."
       codeComparison: |
-        # Before: unbounded gather() + shared timeout blind spot
-        await asyncio.gather(*(client.get(u) for u in urls))
-
-        # Bounded concurrency + deterministic httpx.MockTransport testing:
-        async with self._sem, asyncio.timeout(self.per_probe_timeout):
-            resp = await self.client.get(url)
+        async with self._semaphore:
+            conn = await asyncio.wait_for(self._transport.connect(url), timeout=self.connect_timeout)
+            try:
+                return await asyncio.wait_for(self._transport.read(conn), timeout=self.read_timeout)
+            finally:
+                await self._transport.close(conn)
     reflectionPrompts:
-      - "How does `asyncio.TaskGroup` differ from `asyncio.gather` when one child task raises an unhandled exception?"
+      - "Why does catching `BaseException` inside an async worker break `TaskGroup` cancellation and leak tasks?"
       - "Why does testing async clients with `httpx.MockTransport` beat patching `httpx.AsyncClient.get`?"
 
-  - moduleId: "module-08"
-    order: 8
-    phase: 3
-    title: "Module 8: Raw SQL Engineering"
-    subtitle: "CTEs, NOT EXISTS, composite indexes + EXPLAIN, keyset cursors & optimistic locking"
+  - moduleId: "module-03"
+    order: 3
+    phase: 2
+    track: "Track 2: Production Backend, Data & AppSec"
+    optional: false
+    title: "Module 3: PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops"
+    subtitle: "CTEs, NOT EXISTS, EXPLAIN indexes, keyset cursors, selectinload Zero-N+1, Alembic & Expand-Contract Backfills"
     shareMode: "linkedin"
     linkedinAngle:
       shareMode: "linkedin"
-      hook: "Two SQL queries that look fine in code review and fail silently under production load: `NOT IN` returning zero rows on a single `NULL`, and `OFFSET` pagination duplicating rows under live writes."
-      pythonInsight: "Switching anti-joins to `NULL`-safe `NOT EXISTS`, designing composite B-tree indexes `(equality_col, sort_col)` verified via `EXPLAIN QUERY PLAN`, and paging by `(created_at, id)` keyset cursors eliminates silent empty results, full table scans, and page drift."
+      hook: "Two SQL bugs that pass code review and break production: `NOT IN` returning zero rows on one `NULL`, and `OFFSET` duplicating rows under writes. `NOT EXISTS` + `(created_at, id)` keyset cursors fix both."
+      pythonInsight: "Combining `NULL`-safe `NOT EXISTS`, composite B-tree index order verified with `EXPLAIN`, keyset pagination, SQLAlchemy 2.0 `selectinload` query-count budgets (`<= 2` SQL via `before_cursor_execute`), and Expand-Contract bounded backfills prevents outages."
       codeComparison: |
-        -- Trap: silent empty set if subquery returns NULL + duplicate rows with OFFSET
-        SELECT * FROM feed_events ORDER BY created_at DESC LIMIT 20 OFFSET 5000;
-
-        -- Index seek via Keyset Cursor + NULL-safe NOT EXISTS:
-        SELECT id, title, created_at FROM feed_events
-        WHERE (created_at < ?) OR (created_at = ? AND id < ?)
-        ORDER BY created_at DESC, id DESC LIMIT 21;
-    bossLinkedinAngle:
-      shareMode: "field_notes"
-      hook: "Field Note (`08-05` ACID Inventory Engine) — Checking `cursor.rowcount == 1` on `WHERE version = ? AND stock >= ?` under `BEGIN IMMEDIATE`."
-      pythonInsight: "Checking stock in Python first and updating later creates a classic TOCTOU oversell race. Putting `stock >= ? AND version = ?` inside a single `UPDATE` under `BEGIN IMMEDIATE` and rolling back the multi-SKU transaction whenever `cursor.rowcount != 1` guarantees atomic reservation."
-      codeComparison: |
-        UPDATE skus
-        SET stock = stock - ?, version = version + 1
-        WHERE sku = ? AND version = ? AND stock >= ?;
-    reflectionPrompts:
-      - "Why does SQL's three-valued logic (`TRUE / FALSE / UNKNOWN`) cause `NOT IN` to return 0 rows when a subquery contains `NULL`?"
-      - "How does PostgreSQL's `SELECT ... FOR UPDATE SKIP LOCKED` solve concurrent worker queue polling?"
-
-  - moduleId: "module-09"
-    order: 9
-    phase: 3
-    title: "Module 9: SQLAlchemy 2.0, Sessions, Zero-N+1 & Alembic"
-    subtitle: "DeclarativeBase Mapped types, Unit of Work DTO boundaries, selectinload, savepoints & Alembic"
-    shareMode: "linkedin"
-    linkedinAngle:
-      shareMode: "field_notes"
-      hook: "Field Note — Unit of Work & Detached ORM Prevention: Mapping SQLAlchemy 2.0 `Mapped` models into Pydantic DTOs before closing the `Session`."
-      pythonInsight: "Keeping `Session` scopes explicit, wrapping partial sub-operations in `session.begin_nested()` savepoints, and writing reversible Alembic migrations (`upgrade()` + `downgrade()`) prevents silent schema drift and detached lazy-load errors."
-      codeComparison: |
-        stmt = select(Order).options(joinedload(Order.buyer), selectinload(Order.lines))
-        orders = session.scalars(stmt).unique().all()
-        return [OrderDTO.model_validate(o) for o in orders]
-    bossLinkedinAngle:
-      shareMode: "linkedin"
-      hook: "N+1 queries never raise exceptions—they just quietly slow down production. Attaching a SQLAlchemy `before_cursor_execute` listener in `pytest` turned a `<= 2` SQL query limit into an automated CI gate."
-      pythonInsight: "Just like Django's `CaptureQueriesContext(connection)` enforces query counts per view, attaching SQLAlchemy's `before_cursor_execute` hook in `pytest` verifies `list_orders_dto` runs `<= 2` queries via `selectinload(Order.lines)`, while `version_id_col` maps concurrent stock edits cleanly to `StaleDataError`."
-      codeComparison: |
-        # Automated Zero-N+1 CI assertion (SQLAlchemy 2.0 event hook):
+        # Zero-N+1 CI assertion + Expand-Contract bounded backfill:
         @event.listens_for(engine, "before_cursor_execute")
         def _count_sql(*_args: object) -> None:
             query_count += 1
-
-        orders = repo.list_orders_dto(session)
-        assert query_count <= 2  # Optimistic lock: Product.__mapper_args__ = {"version_id_col": version}
+        assert query_count <= 2
+    bossLinkedinAngle:
+      shareMode: "linkedin"
+      hook: "N+1 queries and destructive schema migrations rarely raise syntax errors—they quietly bring down production. Automated `before_cursor_execute` budgets and Expand-Contract batch verification turned both into CI gates."
+      pythonInsight: "Enforces `<= 2` SQL queries on `list_orders_dto`, `version_id_col` optimistic concurrency mapped to conflicts, and resumable `backfill_in_batches` preserving v1/v2 coexistence before contraction."
+      codeComparison: |
+        SELECT id, plan_tier FROM billing_accounts
+        WHERE tier_code IS NULL ORDER BY id LIMIT :limit;
     reflectionPrompts:
-      - "Why does `selectinload` outperform `joinedload` on 1-to-many collections with many child rows?"
-      - "When should `before_cursor_execute` (SQLAlchemy) or `CaptureQueriesContext` (Django) guard an endpoint test?"
+      - "Why must a zero-downtime migration keep legacy columns alive during the Expand & Backfill phases (`03-10`)?"
+      - "How does `before_cursor_execute` turn Zero-N+1 into a deterministic CI invariant (`03-11`)?"
 
-  - moduleId: "module-10"
-    order: 10
-    phase: 4
-    title: "Module 10: FastAPI as a Production System"
-    subtitle: "Depends() DI, RFC 7807 ProblemDetail, PyJWT + RBAC (401 vs 403), contextvars & Redis caching/rate limiting"
+  - moduleId: "module-04"
+    order: 4
+    phase: 2
+    track: "Track 2: Production Backend, Data & AppSec"
+    optional: false
+    title: "Module 4: FastAPI Production Systems, Auth & Testing"
+    subtitle: "Depends() DI, RFC 7807 ProblemDetail, PyJWT + RBAC, contextvars, Redis rate limits & Regression Suites"
     shareMode: "linkedin"
     linkedinAngle:
       shareMode: "linkedin"
-      hook: "Using `threading.local()` for request IDs in an async FastAPI service leaks trace context across unrelated users sharing an event loop thread. `contextvars.ContextVar` with `finally: CTX.reset(token)` fixes it cleanly."
-      pythonInsight: "Production FastAPI relies on coroutine-local `ContextVar` correlation IDs, clear `401` (missing/bad JWT) vs `403` (missing role) boundaries, RFC 7807 `application/problem+json` error handlers, and write-time cache invalidation paired with sliding-window `429 Retry-After` rate limits."
+      hook: "Shared request trace state without `try/finally` reset leaks trace IDs across concurrent FastAPI requests. `contextvars.ContextVar` paired with RFC 7807 `application/problem+json` error handlers isolates every request cleanly."
+      pythonInsight: "Production FastAPI relies on coroutine-local `ContextVar` correlation IDs, `401` vs `403` RBAC boundaries, RFC 7807 error handlers hiding internal secrets, write-time cache invalidation, and meta-tested regression suites (`04-05b`)."
       codeComparison: |
-        # Safe async correlation middleware (never use threading.local under asyncio!):
         token = REQUEST_ID_CTX.set(req_id)
         try:
             response = await call_next(request)
@@ -307,8 +147,8 @@ modules:
             REQUEST_ID_CTX.reset(token)
     bossLinkedinAngle:
       shareMode: "field_notes"
-      hook: "Field Note (`10-06` Hardened Admin Gateway) — Centralizing `GatewayProblemError` into RFC 7807 JSON + audit logs inside `try/finally`."
-      pythonInsight: "Routing authentication (`401`) and RBAC (`403`) errors through a single `@app.exception_handler(GatewayProblemError)` ensures identical `X-Request-ID` tracing and structured audit logging for both successful `201` mutations and rejected requests."
+      hook: "Field Note (`04-06` Hardened Admin Gateway) — Centralizing `GatewayProblemError` into RFC 7807 JSON + audit logs inside `try/finally`."
+      pythonInsight: "Routing authentication (`401`) and RBAC (`403`) errors through a single `@app.exception_handler` guarantees consistent `X-Request-ID` tracing and structured audit logging."
       codeComparison: |
         @app.post("/admin/policies", status_code=201)
         def create_policy(
@@ -316,86 +156,60 @@ modules:
             actor: Annotated[AuthUser, Depends(require_roles("admin"))],
         ) -> dict[str, object]: ...
     reflectionPrompts:
-      - "Why does `threading.local` bleed request context across concurrent `asyncio` coroutines while `contextvars.ContextVar` stays isolated?"
+      - "Why does `WRITE_THE_TEST` (`04-05b`) verify your tests against BOTH a buggy and a fixed app factory?"
       - "Why must mutating routes explicitly invalidate cache keys instead of waiting for Redis TTL expiry?"
 
-  - moduleId: "module-11"
-    order: 11
-    phase: 4
-    title: "Module 11: Distributed Resilience, Docker & 12-Factor"
-    subtitle: "Idempotency SHA-256 keys, Circuit Breakers, Outbox, DLQ, Webhook HMAC & Celery workers"
+  - moduleId: "module-05"
+    order: 5
+    phase: 2
+    track: "Track 2: Production Backend, Data & AppSec"
+    optional: false
+    title: "Module 5: Distributed Resilience, Workers & Graceful Shutdown"
+    subtitle: "Idempotency SHA-256 keys, Circuit Breakers, Outbox, DLQ, HMAC webhooks & SIGTERM drain"
     shareMode: "linkedin"
     linkedinAngle:
       shareMode: "field_notes"
-      hook: "Field Note — Eliminating Dual-Write Split-Brain & Replay Attacks: Atomic Transactional Outbox writes + fresh-window `hmac.compare_digest`."
-      pythonInsight: "Publishing to a broker outside the database transaction drops events on crashes; writing `outbox_events` in the same ACID commit and enforcing replay-window timestamps + constant-time `hmac.compare_digest` closes both reliability and webhook security gaps."
-      codeComparison: |
-        with conn:
-            conn.execute("INSERT INTO invoices (...) VALUES (...)")
-            conn.execute("INSERT INTO outbox_events (..., status) VALUES (..., 'PENDING')")
-    bossLinkedinAngle:
-      shareMode: "linkedin"
-      hook: "Naive retry workers burn through an event's DLQ retry budget while a downstream partner is completely down. Checking a Circuit Breaker BEFORE incrementing `attempts` keeps poison queues clean during outages."
-      pythonInsight: "Combining canonical SHA-256 `Idempotency-Key` fingerprinting, atomic Outbox persistence, an injectable monotonic-clock Circuit Breaker (`CLOSED -> OPEN -> HALF_OPEN`), and catching `CircuitOpenError` separately from transport exceptions keeps queued events `PENDING` cleanly until downstream recovers."
+      hook: "Field Note — Eliminating Dual-Write Split-Brain, Replay Attacks & Orphaned Rolling-Deploy Jobs: Atomic Outbox + `SIGTERM` bounded drain."
+      pythonInsight: "Writing `outbox_events` in the same ACID commit prevents split-brain loss, `hmac.compare_digest` + replay windows guard webhooks, and catching `SIGTERM` drains in-flight jobs safely within `drain_timeout_sec` before requeuing."
       codeComparison: |
         try:
             breaker.call(lambda: transport.send(event_id, event_type, payload))
         except CircuitOpenError:
             skipped_open += 1  # Keep PENDING without burning DLQ attempt budget
-    reflectionPrompts:
-      - "Why must a fast-fail `CircuitOpenError` NEVER increment an outbox row's retry attempt counter?"
-      - "Why should an Idempotency-Key endpoint compare canonical payload hashes (`SHA-256`) rather than trusting the key header alone?"
-
-  - moduleId: "module-12"
-    order: 12
-    phase: 5
-    title: "Module 12: AI Engineering & Production RAG"
-    subtitle: "Zero-PII token budgets, Pydantic v2 repair loops, hybrid citations, guardrails & evals"
-    shareMode: "linkedin"
-    linkedinAngle:
-      shareMode: "linkedin"
-      hook: "System prompts don't enforce LLM reliability—code boundaries do. Separating read-only tool allowlists, Pydantic `ValidationError` repair loops, and PII scrubbing turns an LLM call into testable backend software."
-      pythonInsight: "Pre-flight secret redaction (`sk-`, `AIza`, `Bearer`), bounded Pydantic `ValidationError` self-correction retries, blocking indirect prompt injections before tool execution (`ToolDeniedError`), and automated latency/cost/`Recall@K` evals protect production AI endpoints deterministically."
-      codeComparison: |
-        clean_q = scrub_pii_and_secrets(question)
-        if rule := detect_prompt_injection(clean_q):
-            return GuardrailRefusal(reason=rule)
-        triage, attempts = generate_structured_triage(client, clean_q, max_retries=2)
     bossLinkedinAngle:
       shareMode: "linkedin"
-      hook: "Most AI coding tutors either hallucinate or dump the answer. Combining a zero-leak corpus guard (`SolutionLeakError`) in Lesson `12-05` with this platform's live Okapi BM25 + vector RRF + AST Code Inspector achieved `Recall@4 = 1.0` at `12ms` p50 latency."
-      pythonInsight: "Lesson `12-05` builds the core `CurriculumIndex` (token coverage + length-normalized TF scoring, `SolutionLeakError`, and regex PII/spoiler guardrails), while the live platform engine (`src/pyquest/rag/AgenticRagOracle`) expands that blueprint with Okapi BM25 + 256-dim Blake2b vectors fused via RRF, adaptive diagnostic query rewriting, Second-Brain Field Notes recall, Python `ast` code gap inspection, and `GET /api/oracle/eval` (`zeroLeakVerified: true`, `guardrailBlockRate: 1.0`)."
+      hook: "Naive retry workers burn DLQ retry budgets when partners are down AND drop in-flight jobs in `PROCESSING` on container deploys. Circuit-breaker gating + `SIGTERM` bounded drain solve both."
+      pythonInsight: "Combines SHA-256 `Idempotency-Key` fingerprinting, atomic Outbox persistence, monotonic-clock Circuit Breakers (`CLOSED -> OPEN -> HALF_OPEN`), and signal-driven graceful shutdown (`05-05b` / `05-06`)."
       codeComparison: |
-        # Lesson 12-05 core invariant (CurriculumIndex):
-        if is_solution or "/solution/" in normalized_path:
-            raise SolutionLeakError(f"Refusing to index reference solution content for '{lesson_id}'")
-
-        # Platform live engine (src/pyquest/rag/pipeline.py + evaluator.py):
-        # Okapi BM25 + dense RRF + ast code_inspector -> Recall@4=1.0, MRR@4=1.0, p50=12ms
+        if done_event.is_set() and not errors:
+            self._queue.complete(job_id)
+        else:
+            self._queue.requeue(job_id)  # Never leave job stranded in PROCESSING
     reflectionPrompts:
-      - "How does the lightweight `12-05` `CurriculumIndex` scoring (`coverage * 0.7 + tf_score * 0.3`) evolve into Okapi BM25 + dense RRF in `src/pyquest/rag/retriever.py`?"
-      - "Why do you need BOTH pre-flight input guardrails AND post-generation code/citation checks (`enforce_output_spoiler_firewall`)?"
+      - "Why must a fast-fail `CircuitOpenError` NEVER increment an outbox row's retry attempt counter?"
+      - "What happens to jobs and DB connections during an ECS/Kubernetes rolling deploy if workers ignore `SIGTERM` (`05-05b`)?"
 
-  - moduleId: "module-13"
-    order: 13
-    phase: 5
-    title: "Module 13: Defensive AppSec & OWASP API Security"
-    subtitle: "scrypt & timing parity, BOLA/BOPLA isolation, SSRF IPv4-mapped IPv6 guards, path confinement & safe parsers"
+  - moduleId: "module-06"
+    order: 6
+    phase: 2
+    track: "Track 2: Production Backend, Data & AppSec"
+    optional: false
+    title: "Module 6: Defensive AppSec & OWASP API Security"
+    subtitle: "scrypt & timing parity, BOLA/BOPLA isolation, SSRF IPv4-mapped IPv6/redirect guards, path confinement & PR security audit"
     shareMode: "linkedin"
     linkedinAngle:
       shareMode: "linkedin"
-      hook: "SSRF URL filters checking `ip.is_private` get bypassed cleanly by DNS returning IPv4-mapped IPv6 addresses like `::ffff:169.254.169.254` or open HTTP redirects. Unwrapping `.ipv4_mapped` and re-validating every redirect hop closes both bypasses."
-      pythonInsight: "Defensive Python APIs pair `hashlib.scrypt` + dummy-hash timing parity against user enumeration, `ConfigDict(extra='forbid')` + `404` anti-enumeration tenant scoping (OWASP API1/API3), injectable DNS resolvers testing `::ffff:127.0.0.1` + redirect chains (API7), symlink-aware `is_relative_to()` file confinement, and `yaml.safe_load` depth limits."
+      hook: "SSRF filters checking `ip.is_private` get bypassed cleanly by IPv4-mapped IPv6 (`::ffff:169.254.169.254`) or `302` redirect hops. Unwrapping `.ipv4_mapped` and validating every hop closes both."
+      pythonInsight: "Defensive Python APIs pair `scrypt` + dummy-hash timing parity, `extra='forbid'` + `404` anti-enumeration across secondary export routes (OWASP API1), redirect-safe SSRF guards (API7), and `resolve().is_relative_to()` symlink confinement."
       codeComparison: |
-        # Bypass trap: "::ffff:169.254.169.254".is_private is False unless unwrapped!
         addr = ipaddress.ip_address(raw_ip)
         effective = addr.ipv4_mapped or addr if isinstance(addr, ipaddress.IPv6Address) else addr
         if effective.is_private or effective.is_loopback or effective.is_link_local:
             raise BlockedTargetError(f"Forbidden resolved IP: {raw_ip}")
     bossLinkedinAngle:
       shareMode: "linkedin"
-      hook: "AppSec rules rot in PDFs unless enforced by automated negative tests. I built a hardened multi-tenant FastAPI Webhook & Artifact Vault verified by adversarial `TestClient` suites for OWASP API1, API3, API7, and traversal bypasses."
-      pythonInsight: "Testing `scrypt` unknown-key timing parity, Pydantic `extra='forbid'` `422` rejections, `404` cross-tenant isolation, `::ffff:169.254.169.254` SSRF blocks (`400`), symlink escape rejections, and mandatory `nosniff`/`DENY`/`no-store` headers on every response turns security invariants into CI gates."
+      hook: "AppSec rules rot in PDFs unless enforced by adversarial negative tests. Built a multi-tenant FastAPI Webhook & Artifact Vault tested against BOLA, `::ffff:169.254.169.254` SSRF, redirect hops, and symlink traversal."
+      pythonInsight: "Verifies `scrypt` unknown-user timing parity, Pydantic `extra='forbid'` `422` checks, `404` cross-tenant isolation across primary and `/export` routes (`06-04b`/`06-05`), symlink escape blocking, and mandatory security response headers."
       codeComparison: |
         @app.middleware("http")
         async def security_headers(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
@@ -405,5 +219,33 @@ modules:
             response.headers["Cache-Control"] = "no-store"
             return response
     reflectionPrompts:
-      - "Why does `ipaddress.IPv6Address('::ffff:169.254.169.254').is_private` miss cloud metadata SSRF unless you unwrap `.ipv4_mapped` first?"
-      - "Why do multi-tenant endpoints return `404 Not Found` instead of `403 Forbidden` on unauthorized resource IDs (OWASP API1 BOLA)?"
+      - "Why does `ipaddress.IPv6Address('::ffff:169.254.169.254').is_private` miss metadata SSRF unless you unwrap `.ipv4_mapped`?"
+      - "Why do secondary endpoints like `/reports/{id}/export` commonly leak BOLA even when `/reports/{id}` is protected (`06-04b`)?"
+
+  - moduleId: "module-07"
+    order: 7
+    phase: 3
+    track: "Track 3: AI Systems, MCP & Agentic Backend"
+    optional: false
+    title: "Module 7: AI Engineering & Production RAG"
+    subtitle: "Zero-PII token budgets, Pydantic v2 repair loops, hybrid citations, guardrails & evals"
+    shareMode: "linkedin"
+    linkedinAngle:
+      shareMode: "linkedin"
+      hook: "System prompts don't enforce LLM reliability—code boundaries do. Read-only tool allowlists, Pydantic `ValidationError` repair loops, and PII scrubbing turn an LLM call into testable backend software."
+      pythonInsight: "Pre-flight secret redaction (`sk-`, `AIza`, `Bearer`), bounded Pydantic `ValidationError` self-correction retries, blocking indirect prompt injections before tool execution (`ToolDeniedError`), and automated `Recall@K` evals protect production AI endpoints."
+      codeComparison: |
+        clean_q = scrub_pii_and_secrets(question)
+        if rule := detect_prompt_injection(clean_q):
+            return GuardrailRefusal(reason=rule)
+        triage, attempts = generate_structured_triage(client, clean_q, max_retries=2)
+    bossLinkedinAngle:
+      shareMode: "linkedin"
+      hook: "Most AI coding tutors either hallucinate or dump the answer. Combining a zero-leak corpus guard (`SolutionLeakError`) in Lesson `07-05` with this platform's live Okapi BM25 + vector RRF + AST Code Inspector achieved `Recall@4 = 1.0`."
+      pythonInsight: "Lesson `07-05` builds the core `CurriculumIndex` (`SolutionLeakError`, token coverage + TF scoring, PII/spoiler guardrails), while the live platform engine (`src/pyquest/rag/AgenticRagOracle`) expands that blueprint with Okapi BM25 + 256-dim Blake2b RRF, AST code gap inspection, and `GET /api/oracle/eval`."
+      codeComparison: |
+        if is_solution or "/solution/" in normalized_path:
+            raise SolutionLeakError(f"Refusing to index reference solution content for '{lesson_id}'")
+    reflectionPrompts:
+      - "How does `07-05` `CurriculumIndex` scoring evolve into Okapi BM25 + dense RRF in `src/pyquest/rag/retriever.py`?"
+      - "Why do you need BOTH pre-flight input guardrails AND post-generation code/citation checks (`enforce_output_spoiler_firewall`)?"

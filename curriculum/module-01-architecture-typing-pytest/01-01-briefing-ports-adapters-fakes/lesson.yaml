@@ -1,0 +1,48 @@
+id: "01-01"
+moduleId: "module-01"
+moduleTitle: "Module 1: Architecture, Typing & pytest"
+title: "Briefing: Ports & Adapters, Protocols & Fake Test Doubles"
+objective: "Understand why unidirectional dependency layers, structural typing.Protocol ports, and in-memory Fakes scale cleanly while unittest.mock.patch couples tests to internals."
+mode: BRIEFING
+kind: STANDARD
+xp: 50
+tags:
+  - "Briefing"
+  - "Architecture"
+  - "Ports & Adapters"
+  - "Protocol"
+assessment:
+  scenario: "Your billing service needs to swap gateways and repositories cleanly without slow DB setup or brittle mock.patch paths."
+  questions:
+    - id: "q1"
+      prompt: "In a unidirectional Ports & Adapters architecture, which import direction is valid?"
+      multi_select: false
+      options:
+        - id: "inner-only"
+          label: "api/app -> service -> domain & ports; adapters import ports, while domain/service never import FastAPI or SQLAlchemy."
+          is_correct: true
+          explanation: "Keeping domain and service modules independent of HTTP and ORM frameworks prevents circular imports and keeps unit tests millisecond-fast."
+        - id: "domain-orm"
+          label: "domain imports SQLAlchemy Session directly so every dataclass can call .save()."
+          is_correct: false
+          explanation: "Mixing ActiveRecord DB sessions into domain entities couples business rules to database connections and breaks pure unit testing."
+        - id: "bidirectional"
+          label: "domain imports service for helper validation and service imports domain inside functions."
+          is_correct: false
+          explanation: "Hiding circular imports inside function bodies masks architectural tangles and breaks static type checkers."
+    - id: "q2"
+      prompt: "Why do structural Protocol Fakes outperform heavy unittest.mock.patch suites?"
+      multi_select: true
+      options:
+        - id: "real-state"
+          label: "An in-memory Fake repository exercises real state transitions and lookups instead of returning scripted stub tuples."
+          is_correct: true
+          explanation: "Fakes catch state-transition bugs (like duplicate IDs or missing records) that canned MagicMock return values silently hide."
+        - id: "refactor-safe"
+          label: "Renaming an internal helper or moving an import path does NOT break tests injected via Protocol ports."
+          is_correct: true
+          explanation: "mock.patch targets fragile string import paths, whereas constructor-injected Protocols verify the public behavioral contract."
+        - id: "mock-no-ci"
+          label: "Fakes automatically skip running pytest assertions in CI."
+          is_correct: false
+          explanation: "Fakes make tests faster and more realistic, while still running full pytest behavioral assertions."

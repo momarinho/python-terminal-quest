@@ -1,0 +1,4 @@
+hints:
+  - "Remember `isinstance(True, int)` is `True` in Python—guard pattern captures with `not isinstance(vol, bool)` so booleans never match integer volume thresholds."
+  - "Quantize both parsed `amount` and `(amount * rate)` to `Decimal('0.01')` using `rounding=ROUND_HALF_UP`, and chain invalid parse exceptions via `raise ValueError(...) from exc`."
+  - "Keep `override_rate` and `tags` keyword-only after `*`, default `tags: list[str] | None = None`, and allocate a fresh `list(tags) if tags is not None else []` per call."

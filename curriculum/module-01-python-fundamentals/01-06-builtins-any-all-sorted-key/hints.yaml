@@ -1,4 +1,0 @@
-hints:
-  - "Combine built-in reductions (`all`, `any`, `sorted`, `min`) with concise generator expressions and multi-key `lambda` tuple keys (negating numbers for descending order)."
-  - "Require non-empty passing checks in `is_release_ready`, collect unacked critical/warn paths cleanly, sort endpoints by error rate desc / p99 desc / path asc, and pick the lowest-latency healthy region."
-  - "Edge cases: `all([])` is `True` so guard `bool(checks)` explicitly; raise `ValueError` in `fastest_healthy_region` when no region is healthy; include tie-breaker keys (`ep['path']`, `r['name']`)."

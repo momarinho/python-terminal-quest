@@ -1,0 +1,47 @@
+id: "00-01"
+moduleId: "module-00"
+moduleTitle: "Module 0: Python 3.13 Syntax Fast-Track"
+title: "Briefing: Modern Python 3.13 Mental Model"
+objective: "Calibrate Python 3.13 idioms (union types, Decimal vs float, mutable default traps, and uv/ruff discipline) before entering backend architecture modules."
+mode: BRIEFING
+kind: STANDARD
+xp: 50
+tags:
+  - "Fast-Track"
+  - "Briefing"
+  - "Python 3.13"
+assessment:
+  scenario: "You are an experienced engineer joining a Python 3.13 backend repo managed with uv and ruff."
+  questions:
+    - id: "q1"
+      prompt: "Why do financial services enforce Decimal('0.10') instead of float(0.10) with round(..., 2)?"
+      multi_select: false
+      options:
+        - id: "binary-drift"
+          label: "Binary IEEE-754 floats cannot represent base-10 fractions like 0.1 or 0.2 exactly, causing cumulative rounding drift."
+          is_correct: true
+          explanation: "Decimal stores exact base-10 digits and deterministic rounding modes like ROUND_HALF_UP, avoiding 0.1 + 0.2 != 0.3 drift."
+        - id: "gil-speed"
+          label: "Decimal runs on multiple CPU cores bypassing the GIL automatically."
+          is_correct: false
+          explanation: "Decimal does not bypass the GIL—in fact it is slower than C floats, so it is chosen strictly for exact base-10 accounting precision."
+        - id: "json-native"
+          label: "Python's json.dumps natively serializes Decimal objects as numbers without conversion."
+          is_correct: false
+          explanation: "json.dumps raises TypeError on raw Decimal instances unless converted via str() or Pydantic model_dump(mode='json')."
+    - id: "q2"
+      prompt: "Which two practices prevent cross-request bugs and silent lint regressions in Python 3.13?"
+      multi_select: true
+      options:
+        - id: "none-sentinel"
+          label: "Use tags: list[str] | None = None inside function signatures instead of tags: list[str] = []."
+          is_correct: true
+          explanation: "Default mutable lists are evaluated once at def time and shared across every call that omits the argument."
+        - id: "uv-ruff"
+          label: "Pin runtime environments with uv.lock and run ruff checks on every PR."
+          is_correct: true
+          explanation: "Lockfiles eliminate environment drift and ruff catches unused imports, mutable defaults (B006), and broken exception chaining (B904)."
+        - id: "bare-except"
+          label: "Wrap service entrypoints in bare except: pass so background exceptions never crash."
+          is_correct: false
+          explanation: "Bare except swallows KeyboardInterrupt, CancelledError, and real production bugs without tracebacks."

@@ -1,0 +1,14 @@
+id: "00-07"
+moduleId: "module-00"
+moduleTitle: "Module 0: Python 3.13 Syntax Fast-Track"
+title: "Fast-Track Boss: Atomic Decimal Ledger Pipeline"
+objective: "Synthesize streaming CSV parsing, frozen dataclasses, Decimal ROUND_HALF_UP math, typing.Protocol, and atomic JSON output into one clean pipeline."
+mode: PYTEST_TDD
+kind: BOSS
+xp: 150
+tags:
+  - "Fast-Track Boss"
+  - "Decimal"
+  - "Protocol"
+  - "Atomic IO"
+entryFile: "pipeline.py"
