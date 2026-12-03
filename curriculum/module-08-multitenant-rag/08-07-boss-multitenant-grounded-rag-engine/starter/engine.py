@@ -47,6 +47,15 @@ class MultiTenantRagEngine:
         *,
         top_k: int = 4,
     ) -> GroundedResponse:
-        """Retrieve tenant-isolated evidence, verify citations, and abstain or fall back safely."""
+        """Retrieve tenant-isolated evidence, verify citations, and abstain or fall back safely.
+
+        Exact ``GroundedResponse.reason`` values:
+        - ``"insufficient_evidence"``: empty hits or weak non-lexical top hit (abstained).
+        - ``"verified"``: ``llm_client`` response passed ``verify_grounded_response``.
+        - ``"missing_citations"`` / ``"invalid_citations"`` / ``"uncited_sentence"`` /
+          ``"unsupported_claims"``: verifier failure reason propagated on abstention.
+        - ``"offline_fallback"``: ``llm_client.generate`` raised and verified offline synthesis succeeded.
+        - ``"offline_extractive"``: ``llm_client`` was ``None`` and verified offline synthesis succeeded.
+        """
         _ = (principal, query, top_k)
         raise NotImplementedError("Implement MultiTenantRagEngine.answer")

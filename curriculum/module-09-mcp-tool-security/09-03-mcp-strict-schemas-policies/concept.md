@@ -29,6 +29,6 @@ Exposing an MCP tool without strict input validation and policy boundaries invit
 
 ### Multi-Tenant Note Tools (`build_notes_registry(store)`)
 Register three tools backed by `TenantNoteStore` (each Pydantic arg model using `ConfigDict(extra="forbid")` and `min_length=1` strings):
-- `get_note(note_id: str)` — `side_effect=False, requires_approval=False`: reads only from `ctx.tenant_id` (raises `UnknownToolError` or `KeyError`—specifically `KeyError`—when missing or owned by another tenant).
-- `append_note(note_id: str, content: str)` — `side_effect=True, requires_approval=False`: writes/appends under `ctx.tenant_id`.
-- `delete_note(note_id: str)` — `side_effect=True, requires_approval=True`: deletes only under `ctx.tenant_id` (raises `KeyError` if absent for that tenant).
+- `get_note(note_id: str)` — `side_effect=False, requires_approval=False`: reads only from `ctx.tenant_id` (raises `KeyError` when missing or owned by another tenant) and returns `{"note_id": note_id, "content": content}`.
+- `append_note(note_id: str, content: str)` — `side_effect=True, requires_approval=False`: writes/appends under `ctx.tenant_id` and returns `{"note_id": note_id, "content": updated_content}`.
+- `delete_note(note_id: str)` — `side_effect=True, requires_approval=True`: deletes only under `ctx.tenant_id` (raises `KeyError` if absent for that tenant) and returns `{"note_id": note_id, "deleted": True}`.

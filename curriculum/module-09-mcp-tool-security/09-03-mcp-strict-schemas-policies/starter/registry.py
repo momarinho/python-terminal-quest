@@ -87,14 +87,23 @@ class StrictToolRegistry:
     _tools: dict[str, ToolSpec] = field(default_factory=dict)
 
     def register(self, spec: ToolSpec) -> None:
+        """Register a ToolSpec after verifying ``args_model.model_config['extra'] == 'forbid'``."""
         raise NotImplementedError("Implement StrictToolRegistry.register")
 
     def list_tools(self, *, read_only: bool = False) -> list[dict[str, Any]]:
+        """Return tool metadata dicts with keys ``name``, ``description``, ``side_effect``, ``requires_approval``, and ``input_schema``."""
         raise NotImplementedError("Implement StrictToolRegistry.list_tools")
 
     def invoke(self, name: str, raw_args: dict[str, Any], ctx: CallerContext) -> Any:
+        """Enforce tenant context, identity stripping, strict schema validation, and side-effect/approval policies."""
         raise NotImplementedError("Implement StrictToolRegistry.invoke")
 
 
 def build_notes_registry(store: TenantNoteStore) -> StrictToolRegistry:
+    """Build a StrictToolRegistry with tenant-scoped note tools and exact dict return shapes:
+
+    - ``get_note`` (read-only): returns ``{"note_id": note_id, "content": content}``
+    - ``append_note`` (``side_effect=True``): returns ``{"note_id": note_id, "content": updated_content}``
+    - ``delete_note`` (``side_effect=True, requires_approval=True``): returns ``{"note_id": note_id, "deleted": True}``
+    """
     raise NotImplementedError("Implement build_notes_registry")

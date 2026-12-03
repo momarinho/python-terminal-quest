@@ -83,7 +83,16 @@ def verify_grounded_response(
     *,
     min_token_overlap: float = 0.65,
 ) -> tuple[bool, tuple[str, ...], str]:
-    """Validate citations and per-sentence lexical grounding against authorized hits."""
+    """Validate citations and per-sentence lexical grounding against authorized hits.
+
+    Returns ``(ok, citations, reason)`` where ``reason`` is one of:
+    - ``"insufficient_evidence"``: blank answer or empty ``hits``
+    - ``"missing_citations"``: no ``[chunk_id]`` tags found in ``answer``
+    - ``"invalid_citations"``: one or more cited IDs are not present in ``hits``
+    - ``"uncited_sentence"``: a sentence with content tokens lacks any ``[chunk_id]``
+    - ``"unsupported_claims"``: cited sentence overlap with cited chunks is ``< min_token_overlap``
+    - ``"verified"``: all citation and support checks pass
+    """
     _ = (answer, hits, min_token_overlap)
     raise NotImplementedError("Implement verify_grounded_response")
 
