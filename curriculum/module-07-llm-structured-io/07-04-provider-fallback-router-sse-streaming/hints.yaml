@@ -1,0 +1,4 @@
+hints:
+  - "Separate retryable upstream failures (which increment ProviderCircuitBreaker and cascade) from non-retryable caller errors (retryable=False, re-raised immediately)."
+  - "In ProviderCircuitBreaker, derive HALF_OPEN dynamically when state is OPEN and clock() - opened_at >= recovery_timeout_sec; record_success resets to CLOSED while a HALF_OPEN failure refreshes opened_at in OPEN."
+  - "In stream_sse, pull the first token inside the route-selection loop so pre-token ProviderErrors can safely fall back, then wrap the rest of streaming in try/except GeneratorExit/finally to call on_cancel and close the upstream iterator."

@@ -1,0 +1,108 @@
+from decimal import Decimal
+
+import pytest
+from eval_harness import (
+    AgentRunObservation,
+    EvalGatePolicy,
+    GoldenCase,
+    compute_groundedness,
+    compute_mrr_at_k,
+    compute_recall_at_k,
+    evaluate_suite,
+    nearest_rank_percentile,
+)
+
+
+def test_retrieval_groundedness_and_percentile_metrics() -> None:
+    assert compute_recall_at_k(["d1", "d2"], ["d2", "d3", "d1"], k=2) == 0.5
+    assert compute_recall_at_k(["d1", "d2"], ["d2", "d3", "d1"], k=3) == 1.0
+    assert compute_mrr_at_k(["d1"], ["d0", "d1", "d2"], k=3) == 0.5
+    assert compute_mrr_at_k(["d9"], ["d0", "d1", "d2"], k=3) == 0.0
+
+    snippets = {"doc-1": "Circuit breakers open after five consecutive socket timeouts."}
+    assert compute_groundedness(
+        "Circuit breakers open after five timeouts.",
+        ["doc-1"],
+        snippets,
+    ) == 1.0
+    assert compute_groundedness(
+        "Circuit breakers open after five timeouts.",
+        ["missing-doc"],
+        snippets,
+    ) == 0.0
+    assert compute_groundedness("Some answer", [], snippets) == 0.0
+
+    assert nearest_rank_percentile([100.0, 200.0, 150.0, 420.0], 95.0) == 420.0
+    with pytest.raises(ValueError):
+        compute_recall_at_k([], ["d1"], k=1)
+
+
+def test_evaluate_suite_passes_healthy_build_and_blocks_regressions() -> None:
+    cases = [
+        GoldenCase("c1", "How does outbox work?", ["d1"], "search_docs"),
+        GoldenCase("c2", "Check billing invoice", ["d2"], "lookup_invoice"),
+    ]
+    good_obs = [
+        AgentRunObservation(
+            case_id="c1",
+            retrieved_doc_ids=["d1", "d9"],
+            chosen_tool="search_docs",
+            answer_text="Outbox writes domain state and event atomically.",
+            cited_doc_ids=["d1"],
+            context_snippets={"d1": "Outbox writes domain state and pending event atomically in one transaction."},
+            latency_ms=110.0,
+            cost_usd=Decimal("0.0020"),
+        ),
+        AgentRunObservation(
+            case_id="c2",
+            retrieved_doc_ids=["d5", "d2"],
+            chosen_tool="lookup_invoice",
+            answer_text="Billing invoice remains unpaid.",
+            cited_doc_ids=["d2"],
+            context_snippets={"d2": "Billing invoice status remains unpaid after retry."},
+            latency_ms=180.0,
+            cost_usd=Decimal("0.0030"),
+        ),
+    ]
+    policy = EvalGatePolicy(
+        min_recall_at_k=0.9,
+        min_mrr_at_k=0.75,
+        min_groundedness=0.8,
+        min_tool_accuracy=0.9,
+        max_p95_latency_ms=250.0,
+        max_total_cost_usd=Decimal("0.0100"),
+        max_cost_regression_ratio=Decimal("1.20"),
+    )
+
+    passing = evaluate_suite(cases, good_obs, policy, k=3, baseline_cost_usd=Decimal("0.0045"))
+    assert passing.passed is True
+    assert passing.failed_gates == ()
+    assert passing.summary.mean_recall_at_k == 1.0
+    assert passing.summary.mean_mrr_at_k == 0.75
+    assert passing.summary.tool_accuracy == 1.0
+    assert passing.summary.total_cost_usd == Decimal("0.0050")
+
+    regressed_obs = [
+        good_obs[0],
+        AgentRunObservation(
+            case_id="c2",
+            retrieved_doc_ids=["d5", "d6"],
+            chosen_tool="wrong_tool",
+            answer_text="Unrelated hallucinated explanation here.",
+            cited_doc_ids=["d2"],
+            context_snippets={"d2": "Billing invoice status remains unpaid."},
+            latency_ms=420.0,
+            cost_usd=Decimal("0.0090"),
+        ),
+    ]
+    failing = evaluate_suite(cases, regressed_obs, policy, k=2, baseline_cost_usd=Decimal("0.0050"))
+    assert failing.passed is False
+    assert set(failing.failed_gates) == {
+        "recall_at_k",
+        "mrr_at_k",
+        "groundedness",
+        "tool_accuracy",
+        "p95_latency_ms",
+        "max_total_cost_usd",
+        "cost_regression",
+    }

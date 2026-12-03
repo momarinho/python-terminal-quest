@@ -1,4 +1,0 @@
-hints:
-  - "Scrub PII and secrets **before** measuring token budgets so redaction placeholders (`[EMAIL_REDACTED]`, etc.) never cause context-window overflows or leak data."
-  - "Apply compiled email, gov-ID, Bearer, and API-key patterns in `scrub_pii`, then in `trim_conversation_history` scrub `system_prompt`, every `history` turn, and `current_query`, filling remaining token budget newest-to-oldest before restoring chronological order."
-  - "Edge cases: verify scrubbed `system_prompt` + scrubbed `current_query` fit `max_tokens` raising `ValueError` if not; use `estimate_tokens` (`math.ceil(len(text) / 4)`) so `remaining` stays exact after scrubbing."

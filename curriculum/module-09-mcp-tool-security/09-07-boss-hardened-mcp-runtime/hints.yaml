@@ -1,0 +1,4 @@
+hints:
+  - "Share one `_read_confined_tenant_file(ctx, relative_path)` helper between `read_tenant_doc`, `resources/read`, and `purge_tenant_doc` path checks so symlink/traversal/extension rules are never duplicated."
+  - "Check `'tenant_id' in arguments or 'actor_id' in arguments` before Pydantic validation (`-32001`), convert `ValidationError` to `-32602`, and record an `AuditEvent` in both `ALLOW` and `DENY` branches."
+  - "Filter `tools/list` using `ctx.allow_side_effects` so read-only callers never even see destructive tools like `purge_tenant_doc` in their advertised tool catalog."

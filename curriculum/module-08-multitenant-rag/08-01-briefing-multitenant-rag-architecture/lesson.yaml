@@ -1,0 +1,65 @@
+id: "08-01"
+moduleId: "module-08"
+moduleTitle: "Module 8: Production Multi-Tenant RAG"
+title: "Briefing: Contextual Retrieval, BM25+RRF, Pre-Retrieval ACL & Grounding"
+objective: "Understand Contextual Retrieval, hybrid scoring (Okapi BM25 + vector cosine fused via RRF), why post-retrieval ACL filtering leaks data, and post-generation citation verification."
+mode: BRIEFING
+kind: STANDARD
+xp: 50
+tags:
+  - "Briefing"
+  - "RAG"
+  - "BM25"
+  - "RRF"
+  - "Multi-Tenant"
+assessment:
+  scenario: "You are designing a multi-tenant enterprise RAG service where Tenant A and Tenant B share one retrieval pipeline and answers must cite verifiable evidence."
+  questions:
+    - id: "q-post-acl-leak"
+      prompt: "Why is applying tenant/role ACL checks AFTER top-K hybrid retrieval dangerous in a multi-tenant RAG system?"
+      multi_select: false
+      options:
+        - id: "starvation-and-idf-leak"
+          label: "Unauthorized tenant chunks can crowd out authorized chunks from top-K (recall collapse), and global BM25 IDF/rank positions leak existence and term-frequency signals across tenants."
+          is_correct: true
+          explanation: "Pre-retrieval ACL filtering ensures unauthorized chunks never consume top-K slots and never influence BM25 IDF or RRF rank positions for another tenant."
+        - id: "post-acl-faster"
+          label: "Post-retrieval filtering raises ValueError on empty results, whereas pre-retrieval filtering cannot return an empty list."
+          is_correct: false
+          explanation: "Both approaches can return empty results; the critical flaw with post-retrieval filtering is top-K starvation and cross-tenant IDF/ranking leakage."
+        - id: "embeddings-ignore-acl"
+          label: "Dense cosine similarity automatically zeros out embeddings belonging to other tenants."
+          is_correct: false
+          explanation: "Cosine similarity measures vector geometry only and has no awareness of tenant boundaries or RBAC permissions."
+    - id: "q-hybrid-rrf"
+      prompt: "Why do production RAG pipelines fuse Okapi BM25 and dense vector rankings using Reciprocal Rank Fusion (RRF) instead of summing raw scores directly?"
+      multi_select: true
+      options:
+        - id: "scale-invariance"
+          label: "BM25 scores are unbounded positive floats while cosine similarities lie in [-1, 1], so rank-based RRF (1 / (k + rank)) combines both signals without brittle score normalization."
+          is_correct: true
+          explanation: "RRF relies solely on rank positions rather than incompatible raw score magnitudes, avoiding sensitivity to corpus size or query length."
+        - id: "exact-and-semantic"
+          label: "BM25 catches exact identifiers (error codes, SKUs, symbols) that dense embeddings blur, while embeddings catch paraphrases and synonyms."
+          is_correct: true
+          explanation: "Combining lexical and semantic retrieval covers both exact keyword matches and conceptual similarity."
+        - id: "rrf-eliminates-chunking"
+          label: "RRF removes the need to chunk documents because rank positions work identically on unsplit 500-page PDFs."
+          is_correct: false
+          explanation: "Chunking remains essential so retrieved passages fit context budgets and isolate specific verifiable claims."
+    - id: "q-contextual-and-grounding"
+      prompt: "Which practices prevent orphaned pronoun chunks and hallucinated citations in production RAG?"
+      multi_select: true
+      options:
+        - id: "contextual-prefix"
+          label: "Prepend a short document/section context header to each chunk before indexing (Contextual Retrieval) so isolated chunks retain subject and scope."
+          is_correct: true
+          explanation: "A chunk saying 'It expires after 90 days' becomes self-contained once prefixed with its document and policy section title."
+        - id: "verify-and-abstain"
+          label: "Verify that every inline [doc_id:idx] citation exists in the authorized evidence set, check lexical support for claims, and fall back to abstention when verification fails."
+          is_correct: true
+          explanation: "Allowing unverified citations or unsupported sentences lets the generator fabricate sources or state claims absent from retrieved context."
+        - id: "trust-llm-citations"
+          label: "Assume the LLM only emits chunk IDs that appeared in the prompt and skip post-generation citation verification."
+          is_correct: false
+          explanation: "LLMs frequently misquote chunk IDs, blend facts across chunks, or extrapolate claims not present in the retrieved text."

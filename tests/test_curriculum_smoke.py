@@ -14,10 +14,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CURRICULUM_DIR = REPO_ROOT / "curriculum"
 
 
-def test_curriculum_loads_all_8_modules_57_stages_and_3_gates() -> None:
+def test_curriculum_loads_all_11_modules_77_stages_and_3_gates() -> None:
     loaded = CurriculumLoader(CURRICULUM_DIR).load()
-    assert len(loaded.modules) == 8
-    assert len(loaded.lessons) == 57
+    assert len(loaded.modules) == 11
+    assert len(loaded.lessons) == 77
     assert loaded.modules[0].id == "module-00"
     assert loaded.modules[0].optional is True
     assert loaded.modules[0].track == "Optional Fast-Track"
@@ -30,6 +30,10 @@ def test_curriculum_loads_all_8_modules_57_stages_and_3_gates() -> None:
         ("04-06", "04-07"),
         ("05-06", "05-07"),
         ("06-06", "06-07"),
+        ("07-06", "07-07"),
+        ("08-06", "08-07"),
+        ("09-06", "09-07"),
+        ("10-06", "10-07"),
     ):
         assert ids.index(stage_id) + 1 == ids.index(boss_id)
 
@@ -42,7 +46,10 @@ def test_curriculum_loads_all_8_modules_57_stages_and_3_gates() -> None:
         "04-07",
         "05-07",
         "06-07",
-        "07-05",
+        "07-07",
+        "08-07",
+        "09-07",
+        "10-07",
     ]
 
     assert len(loaded.projects) == 3
@@ -122,6 +129,13 @@ def test_all_assessment_stages_anti_spoiler_and_grading(tmp_path: Path) -> None:
         "05-01",
         "05-05",
         "06-01",
+        "07-01",
+        "07-05",
+        "08-01",
+        "08-05",
+        "09-01",
+        "09-05",
+        "10-01",
     ]
 
     client = TestClient(

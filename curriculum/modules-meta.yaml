@@ -227,25 +227,113 @@ modules:
     phase: 3
     track: "Track 3: AI Systems, MCP & Agentic Backend"
     optional: false
-    title: "Module 7: AI Engineering & Production RAG"
-    subtitle: "Zero-PII token budgets, Pydantic v2 repair loops, hybrid citations, guardrails & evals"
+    title: "Module 7: LLM Engineering & Structured I/O"
+    subtitle: "Decimal token/USD budgets, PII scrubbing, Pydantic v2 repair loops, provider fallback & cancellation-safe SSE streaming"
     shareMode: "linkedin"
     linkedinAngle:
       shareMode: "linkedin"
-      hook: "System prompts don't enforce LLM reliability—code boundaries do. Read-only tool allowlists, Pydantic `ValidationError` repair loops, and PII scrubbing turn an LLM call into testable backend software."
-      pythonInsight: "Pre-flight secret redaction (`sk-`, `AIza`, `Bearer`), bounded Pydantic `ValidationError` self-correction retries, blocking indirect prompt injections before tool execution (`ToolDeniedError`), and automated `Recall@K` evals protect production AI endpoints."
+      hook: "Prompting 'return JSON only' isn't a schema contract. String-aware fence extraction, Pydantic v2 `ConfigDict(extra='forbid', strict=True)`, and bounded `ValidationError` repair loops turn LLM outputs into deterministic backend DTOs."
+      pythonInsight: "Production LLM gateways enforce pre-flight PII/secret redaction, deterministic history trimming within strict token/`Decimal` USD caps, bounded Pydantic v2 validation repair retries, and provider fallback with `CircuitBreaker` + SSE disconnect cleanup."
       codeComparison: |
-        clean_q = scrub_pii_and_secrets(question)
-        if rule := detect_prompt_injection(clean_q):
-            return GuardrailRefusal(reason=rule)
-        triage, attempts = generate_structured_triage(client, clean_q, max_retries=2)
+        clean_prompt = scrub_pii_and_secrets(user_prompt)
+        triage, attempts = generate_structured_output(
+            client, clean_prompt, IncidentTriage, max_retries=2
+        )
     bossLinkedinAngle:
       shareMode: "linkedin"
-      hook: "Most AI coding tutors either hallucinate or dump the answer. Combining a zero-leak corpus guard (`SolutionLeakError`) in Lesson `07-05` with this platform's live Okapi BM25 + vector RRF + AST Code Inspector achieved `Recall@4 = 1.0`."
-      pythonInsight: "Lesson `07-05` builds the core `CurriculumIndex` (`SolutionLeakError`, token coverage + TF scoring, PII/spoiler guardrails), while the live platform engine (`src/pyquest/rag/AgenticRagOracle`) expands that blueprint with Okapi BM25 + 256-dim Blake2b RRF, AST code gap inspection, and `GET /api/oracle/eval`."
+      hook: "Float rounding drift and uncapped retries silently wreck AI unit economics. Pairing `Decimal` USD accounting, response caching, cascading provider fallbacks, and cancellation-safe SSE streaming keeps our LLM gateway predictable."
+      pythonInsight: "Lesson `07-07` integrates PII scrubbing, `Decimal` token/USD ledger accounting, Pydantic v2 repair loops, provider circuit breaking, and clean SSE streaming under strict `ruff` and `pytest` verification."
       codeComparison: |
-        if is_solution or "/solution/" in normalized_path:
-            raise SolutionLeakError(f"Refusing to index reference solution content for '{lesson_id}'")
+        cost_usd = (
+            Decimal(prompt_tokens) * model.input_per_million
+            + Decimal(completion_tokens) * model.output_per_million
+        ) / Decimal("1000000")
     reflectionPrompts:
-      - "How does `07-05` `CurriculumIndex` scoring evolve into Okapi BM25 + dense RRF in `src/pyquest/rag/retriever.py`?"
-      - "Why do you need BOTH pre-flight input guardrails AND post-generation code/citation checks (`enforce_output_spoiler_firewall`)?"
+      - "Why must LLM token-to-USD cost accounting use `Decimal` instead of IEEE-754 `float` (`07-02`, `07-07`)?"
+      - "Why should structured-output validation repair inject the exact Pydantic `ValidationError` back into a strictly bounded retry loop (`07-03`)?"
+
+  - moduleId: "module-08"
+    order: 8
+    phase: 3
+    track: "Track 3: AI Systems, MCP & Agentic Backend"
+    optional: false
+    title: "Module 8: Production Multi-Tenant RAG"
+    subtitle: "Contextual sentence chunking, Okapi BM25 + vector RRF, pre-retrieval ACL isolation, citation verification & abstention"
+    shareMode: "linkedin"
+    linkedinAngle:
+      shareMode: "linkedin"
+      hook: "Post-retrieval ACL filtering in RAG leaks private tenant data into IDF stats, top-k slots, and rankings. Filtering `tenant + role + visibility` BEFORE scoring guarantees zero cross-tenant leakage."
+      pythonInsight: "Reliable multi-tenant RAG combines deterministic sentence chunking (`doc_id:idx`), Okapi BM25 + dense vector Reciprocal Rank Fusion (RRF), pre-retrieval ACL isolation, and lexical claim-to-citation verification with safe abstention."
+      codeComparison: |
+        allowed_indices = [
+            idx for idx, meta in enumerate(self._metas)
+            if meta.tenant_id == caller.tenant_id and caller.role in meta.allowed_roles
+        ]
+        # Score BM25 & vector similarity strictly inside allowed_indices
+    bossLinkedinAngle:
+      shareMode: "linkedin"
+      hook: "Most RAG prototypes fail on two production invariants: cross-tenant leaks and ungrounded citations. Mutation-testing our ACL/citation suite (`08-06`) and enforcing `[doc_id:idx]` claim verification (`08-07`) eliminated both."
+      pythonInsight: "Lesson `08-07` unites contextual sentence chunking, pre-retrieval multi-tenant ACL filtering, BM25+RRF hybrid fusion, lexical grounding verification, and explicit `abstained=True` fallback when evidence is insufficient."
+      codeComparison: |
+        verified = verify_grounded_answer(draft_answer, retrieved_chunks)
+        if not verified.is_grounded:
+            return RagResponse(abstained=True, citations=[], answer=ABSTENTION_TEXT)
+    reflectionPrompts:
+      - "Why does filtering by `tenant_id` AFTER vector/BM25 top-k retrieval leak unauthorized documents and skew results (`08-03`)?"
+      - "How does Reciprocal Rank Fusion (RRF) combine BM25 lexical ranks and dense cosine ranks without fragile score normalization (`08-02`)?"
+
+  - moduleId: "module-09"
+    order: 9
+    phase: 3
+    track: "Track 3: AI Systems, MCP & Agentic Backend"
+    optional: false
+    title: "Module 9: MCP (Model Context Protocol) & Tool Security"
+    subtitle: "JSON-RPC 2.0 MCP runtime, strict Pydantic schemas, read-only vs side-effect policies, SSRF/path guards & injection sanitization"
+    shareMode: "linkedin"
+    linkedinAngle:
+      shareMode: "linkedin"
+      hook: "An MCP tool is an authenticated RPC endpoint driven by untrusted model output. Enforcing `extra='forbid'`, tenant-bound `CallerContext` (anti-Confused-Deputy), and SSRF/symlink/injection guards stops Excessive Agency cold."
+      pythonInsight: "Hardened MCP servers pair JSON-RPC 2.0 protocol framing (`initialize`, `tools/list`, `tools/call`, `resources/read`) with strict Pydantic tool schemas, side-effect approval gates, DNS-resolved SSRF guards, path confinement, and `<untrusted_data>` wrapping."
+      codeComparison: |
+        sanitized = sanitize_tool_output(raw_body, source=f"http:{safe_target.host}")
+        # Strips zero-width obfuscation, redacts injections & wraps in <untrusted_data>
+    bossLinkedinAngle:
+      shareMode: "linkedin"
+      hook: "Connecting LLMs to internal tools without Confused Deputy isolation or redirect-safe SSRF checks is an RCE waiting to happen. Built a zero-framework hardened MCP runtime (`09-07`) verified against injection, traversal, and `::ffff:169.254.169.254`."
+      pythonInsight: "Across `09-06` Bug Hunt and `09-07` Boss, every JSON-RPC tool invocation validates strict arguments, binds caller tenant identity on the server, confines file reads via `resolve().is_relative_to()`, and writes an immutable audit trail."
+      codeComparison: |
+        if spec.side_effect and not caller.approved_side_effects:
+            raise MCPRPCError(POLICY_DENIED, "Side-effect tool requires explicit approval")
+    reflectionPrompts:
+      - "How does the Confused Deputy vulnerability occur in MCP servers when tool arguments accept `tenant_id` from the LLM instead of `CallerContext` (`09-03`, `09-05`)?"
+      - "Why must indirect prompt injection defense strip zero-width Unicode characters before scanning tool outputs (`09-04`, `09-06`)?"
+
+  - moduleId: "module-10"
+    order: 10
+    phase: 3
+    track: "Track 3: AI Systems, MCP & Agentic Backend"
+    optional: false
+    title: "Module 10: Agent Orchestration, HITL & CI Evals"
+    subtitle: "Bounded PLAN->ACT->VERIFY state machines, Supervisor->Workers DTO handoffs, SQLite HITL checkpoints & offline CI eval gates"
+    shareMode: "linkedin"
+    linkedinAngle:
+      shareMode: "linkedin"
+      hook: "Unbounded agent loops burn USD budgets and double-execute side effects on container restarts. Bounded state machines, minimal DTO worker handoffs, and idempotent SQLite HITL checkpoints make agents production-safe."
+      pythonInsight: "Following Anthropic's *Building Effective Agents*, production orchestrators use explicit `PLAN -> ACT -> VERIFY -> DONE` budgets, ping-pong detection between workers, `WAITING_APPROVAL` SQLite snapshots keyed by `run_id:step_id`, and offline CI eval regression gates."
+      codeComparison: |
+        action_id = f"{run_id}:{step.step_id}"
+        if step.high_impact and action_id not in snapshot.executed_action_ids:
+            snapshot.status = "WAITING_APPROVAL"
+            store.save(snapshot)
+            return snapshot
+    bossLinkedinAngle:
+      shareMode: "linkedin"
+      hook: "Multi-agent demos look magical until a worker loop blows your token budget or replays a refund webhook twice. Built a governed triage orchestrator (`10-07`) uniting multi-tenant RAG, hardened MCP, SQLite HITL checkpoints, and CI eval gates."
+      pythonInsight: "Capstone `10-07` brings together all Track 3 invariants: pre-retrieval ACL RAG, hardened MCP tool calls, `Supervisor -> Worker` context isolation, idempotent pause/resume checkpoints, and automated Recall/groundedness/p95/USD CI evals."
+      codeComparison: |
+        report = run_eval_suite(dataset, orchestrator, thresholds=EvalThresholds(
+            min_recall_at_k=0.85, min_groundedness=0.90, max_p95_ms=250.0
+        ))
+    reflectionPrompts:
+      - "When should you choose a deterministic workflow state machine instead of an open-ended multi-agent loop (`10-01`, `10-02`)?"
+      - "How does keying `executed_action_ids` by `f'{run_id}:{step_id}'` make HITL webhook approvals idempotent across duplicate deliveries (`10-04`, `10-07`)?"

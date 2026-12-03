@@ -1,0 +1,4 @@
+hints:
+  - "Strip markdown code fences first if present, then scan braces while tracking JSON string state and backslash escapes so trailing commentary or braces inside strings do not corrupt slicing."
+  - "Lock IncidentTriage with ConfigDict(extra='forbid', strict=True) and validate with schema.model_validate_json(...) inside generate_structured_output."
+  - "Validate max_retries >= 0 (raising ValueError if negative), run up to 1 + max_retries attempts interpolating str(exc) into the repair prompt, and raise StructuredOutputExhaustedError once attempts run out."

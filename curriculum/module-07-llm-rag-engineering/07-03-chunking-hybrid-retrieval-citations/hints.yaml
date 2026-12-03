@@ -1,4 +1,0 @@
-hints:
-  - "Pair sentence-boundary overlapping chunking (`chunker.py`) and hybrid dense + lexical scoring (`retriever.py`) with strict post-generation citation and lexical support checks (`grounding.py`)."
-  - "Split sentences with `re.split(r'(?<=[.!?])\\s+', text.strip())` stepping by `max(1, len(current) - overlap_sentences)`, combine `alpha * cosine_similarity(...) + (1 - alpha) * lexical` (using pre-provided `cosine_similarity`), and verify `[chunk_id]` citations."
-  - "Edge cases: assign 0-indexed `chunk_id = f'{doc_id}:{idx}'`; reject answers with zero valid citations or any unknown `[id]`; strip `[chunk_id]` markers BEFORE checking that `>= 4`-char non-stopword prose tokens appear in cited chunk text."

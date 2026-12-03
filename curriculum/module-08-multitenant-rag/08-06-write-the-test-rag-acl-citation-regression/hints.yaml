@@ -1,0 +1,4 @@
+hints:
+  - "Inspect rag_reference.py to see Principal, RagResponse, and the pre-seeded acme vs globex chunks."
+  - "Pass a custom generator(query, context) callable into engine.answer(principal, query, generator=...) to deterministically inject [fake-doc:99] or an uncited second sentence."
+  - "On every failure mode (cross-tenant query, fabricated citation, uncited claim), assert resp.abstained is True, resp.grounded is False, and resp.citations == ()."

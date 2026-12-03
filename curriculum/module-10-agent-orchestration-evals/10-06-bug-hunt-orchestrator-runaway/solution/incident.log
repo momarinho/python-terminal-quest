@@ -1,0 +1,3 @@
+2026-11-30T14:12:03Z ERROR orchestrator run_id=inc-9041 tool=fetch_metrics calls=50 msg="Watchdog killed runaway loop: agent repeated identical tool call fetch_metrics(service='checkout') after transient timeout"
+2026-11-30T14:15:44Z WARN  handoff      run_id=inc-9042 worker=diagnostics items=42 payload_chars=19480 msg="Context explosion: build_handoff forwarded full raw transcript and tool_outputs into WorkerHandoffDTO"
+2026-11-30T14:19:11Z ERROR budget       run_id=inc-9043 spent_usd=0.0480 max_usd=0.0150 msg="USD budget bypass: failed LLM parse retries bypassed BudgetTracker.charge(), spending 3.2x max_usd"

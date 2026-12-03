@@ -1,0 +1,4 @@
+hints:
+  - "Validate inputs in `BudgetLedger.can_afford` first (rejecting negative values with `ValueError`), then check step, token, and `Decimal` USD ceilings before mutating any counter in `consume`."
+  - "Use the `ALLOWED_TRANSITIONS` mapping inside `transition()` so illegal phase jumps or transitions out of terminal states (`DONE`, `HALTED`) always raise `InvalidTransitionError`."
+  - "In `AgentStateMachine.run()`, check step availability before calling the handler, catch `BudgetExceededError` from `ledger.consume(...)` to transition cleanly to `HALTED`, and guard `VERIFY -> PLAN` loops with `max_verify_cycles`."

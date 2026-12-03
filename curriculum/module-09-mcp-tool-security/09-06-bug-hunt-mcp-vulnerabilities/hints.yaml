@@ -1,0 +1,4 @@
+hints:
+  - "Check `incident.log` line by line: `ExportAuditArgs` lacks `ConfigDict(extra='forbid')`, `export_audit_bundle` omits the `'--'` option terminator and allows `pattern` starting with `'-'`, and `fetch_resource` skips DNS IPv4-mapped/redirect checks."
+  - "In `fetch_resource`, validate every URL (and every `301/302/303/307/308` redirect target via `urljoin`) with `self._resolver` and `ipaddress.ip_address` (unwrapping `ipv4_mapped`) before calling `self._fetcher`."
+  - "Apply a shared `sanitize_untrusted_text(raw, source=...)` helper to both `fetch_resource` and `read_resource` returns after stripping zero-width characters so injected directives are redacted and wrapped in `<untrusted_data ...>` tags."

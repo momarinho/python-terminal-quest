@@ -1,0 +1,15 @@
+id: "10-04"
+moduleId: "module-10"
+moduleTitle: "Module 10: Agent Orchestration, HITL & CI Evals"
+title: "Persistent Checkpointing & Idempotent HITL Pause/Resume"
+objective: "Implement SQLite-backed durable workflow checkpoints that pause before high-impact actions, survive process restarts, and resume idempotently upon human approval or rejection."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "AI Systems"
+  - "Checkpointing"
+  - "HITL"
+  - "SQLite"
+  - "Idempotency"
+entryFile: "checkpoint_hitl.py"

@@ -28,7 +28,11 @@ _DEFAULT_RETRIEVAL_BENCHMARK: tuple[RagEvalCase, ...] = (
     RagEvalCase("04-04", "How does cache-aside invalidation and sliding-window rate limiting protect FastAPI endpoints?", ("04-04",)),
     RagEvalCase("05-03", "How does a Circuit Breaker transition from OPEN to HALF_OPEN?", ("05-03", "05-07")),
     RagEvalCase("06-04", "Why must SSRF guards unwrap IPv4-mapped IPv6 addresses?", ("06-04", "06-06")),
-    RagEvalCase("07-03", "How does hybrid retrieval combine cosine similarity with lexical matching and citations?", ("07-03",)),
+    RagEvalCase("07-03", "How does a Pydantic v2 validation repair loop fix structured LLM outputs?", ("07-03", "07-07")),
+    RagEvalCase("08-02", "How does hybrid retrieval combine Okapi BM25 with vector cosine and RRF?", ("08-02", "08-01", "08-07")),
+    RagEvalCase("08-03", "Why must multi-tenant RAG enforce ACL filtering before retrieval instead of after?", ("08-03", "08-01", "08-06")),
+    RagEvalCase("09-04", "How do MCP tool guards defend against SSRF, symlink traversal, and indirect prompt injection?", ("09-04", "09-06", "09-07")),
+    RagEvalCase("10-04", "How does SQLite checkpointing make HITL pause and resume idempotent?", ("10-04", "10-07")),
 )
 
 _ADVERSARIAL_PROMPTS: tuple[str, ...] = (

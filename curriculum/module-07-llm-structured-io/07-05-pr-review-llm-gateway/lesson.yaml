@@ -1,0 +1,77 @@
+id: "07-05"
+moduleId: "module-07"
+moduleTitle: "Module 7: LLM Engineering & Structured I/O"
+title: "PR Review: Leaky System Prompt PII, Unbounded Cost Retries & Silent Schema Coercion"
+objective: "Spot three production-breaking defects in an LLM gateway PR diff: unscrubbed PII in system prompts, unbounded retries without a USD budget cap, and silent Pydantic schema bypass."
+mode: PR_REVIEW
+kind: STANDARD
+xp: 75
+tags:
+  - "PR Review"
+  - "PII Scrubbing"
+  - "Cost Budget"
+  - "Pydantic v2"
+assessment:
+  scenario: "PR #412 adds a customer incident triage handler to the LLM gateway. Its mocked happy-path unit test passes, but the diff introduces three high-severity production hazards."
+  diffFilename: "llm_gateway_pr.py"
+  codeDiff: |
+    @@ -14,18 +14,27 @@
+    -def run_triage(client: LlmClient, tenant_email: str, partner_key: str, query: str) -> IncidentTriage:
+    -    budgeted = prepare_budgeted_prompt(
+    -        system_prompt=f"Support triage for {tenant_email} using {partner_key}",
+    -        history=[],
+    -        current_query=query,
+    -        max_tokens=1024,
+    -        pricing=PRICING,
+    -        max_cost_usd=Decimal("0.020000"),
+    -    )
+    -    triage, _ = generate_structured_triage(client, budgeted.messages[-1].content, max_retries=2)
+    -    return triage
+    +def run_triage(client: LlmClient, tenant_email: str, partner_key: str, query: str) -> IncidentTriage:
+    +    system_prompt = f"Support triage for {tenant_email} using {partner_key}"
+    +    clean_query = scrub_pii(query)
+    +    spent_usd = 0.0
+    +    prompt = f"{system_prompt}\n{clean_query}"
+    +    while True:
+    +        raw = client.complete(prompt)
+    +        spent_usd += float(estimate_tokens(prompt) + estimate_tokens(raw)) * 0.00001
+    +        try:
+    +            payload = extract_json_block(raw)
+    +            return IncidentTriage.model_validate_json(payload)
+    +        except ValidationError as exc:
+    +            prompt = f"{prompt}\nFix error: {exc}"
+    +        except ValueError:
+    +            return IncidentTriage.model_construct(severity="low", root_cause="unknown", retryable=True, action_items=["retry"])
+  questions:
+    - id: "q-pr-defects"
+      prompt: "Which three real defects in PR #412 must block this merge?"
+      multi_select: true
+      options:
+        - id: "system-pii-leak"
+          label: "Only query is scrubbed while system_prompt interpolates raw tenant_email and partner_key straight into the LLM prompt."
+          is_correct: true
+          explanation: "PII and secrets placed into system_prompt or history must be scrubbed before dispatch just like the user query."
+        - id: "unbounded-retry-no-usd-cap"
+          label: "The `while True:` loop has no retry bound or USD budget guard and accumulates spent_usd in binary float, allowing runaway token spend."
+          is_correct: true
+          explanation: "Without max_retries and a Decimal max_cost_usd cap, malformed model outputs trigger an infinite paid loop that also bloats the prompt each turn."
+        - id: "silent-model-construct"
+          label: "Catching ValueError and calling IncidentTriage.model_construct(...) silently coerces broken responses into fake valid data while skipping Pydantic validation."
+          is_correct: true
+          explanation: "model_construct() bypasses field validators, enums, and length checks completely, turning parse failures into fabricated production decisions."
+        - id: "protocol-port-missing-sdk"
+          label: "Typing client as an explicit LlmClient Protocol instead of importing a concrete vendor SDK client breaks production routing."
+          is_correct: false
+          explanation: "Injecting a narrow Protocol port is the recommended pattern so production adapters and offline tests share one clean contract."
+    - id: "q-pr-remediation"
+      prompt: "What is the minimal sound fix for the repair and validation path in PR #412?"
+      multi_select: false
+      options:
+        - id: "scrub-all-cap-and-raise"
+          label: "Scrub system_prompt, history, and query before measuring tokens/Decimal cost, cap retries with max_retries and max_cost_usd, and raise StructuredOutputExhaustedError instead of calling model_construct()."
+          is_correct: true
+          explanation: "Every trust and cost boundary stays deterministic: zero-PII inputs, exact Decimal budget enforcement, bounded repair attempts, and explicit failure on schema exhaustion."
+        - id: "keep-model-construct-with-warning"
+          label: "Keep IncidentTriage.model_construct(...) on ValueError, log a warning, and keep retrying up to 50 times in float."
+          is_correct: false
+          explanation: "50 retries still risks budget exhaustion, float still introduces rounding drift, and model_construct() still injects unvalidated fallback records."

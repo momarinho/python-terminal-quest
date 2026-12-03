@@ -1,0 +1,4 @@
+hints:
+  - "Reuse your deterministic sentence chunker (chunking.py) and pre-retrieval ACL hybrid index (retrieval.py) so unauthorized tenants never enter BM25 IDF/TF calculations or RRF rankings."
+  - "In grounding.py, verify every [chunk_id] against hits AND strip [chunk_id] tags before checking per-sentence lexical overlap; in synthesize_offline_answer, strip any context_prefix line before picking the best supporting sentence."
+  - "In engine.py, wrap llm_client.generate(...) in try/except Exception to trigger deterministic offline fallback (used_fallback=True), abstain cleanly when verification fails (used_fallback=False), and record an AuditEvent on every exit path."

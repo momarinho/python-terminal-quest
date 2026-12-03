@@ -1,0 +1,71 @@
+id: "09-05"
+moduleId: "module-09"
+moduleTitle: "Module 9: MCP (Model Context Protocol) & Tool Security"
+title: "PR Review: Excessive Agency, Confused Deputy & Unbounded MCP Payloads"
+objective: "Spot three critical security defects in an MCP server PR diff: unapproved destructive tool exposure, global-credential Confused Deputy tenant bypass, and unbounded raw payload handling."
+mode: PR_REVIEW
+kind: STANDARD
+xp: 75
+tags:
+  - "PR Review"
+  - "MCP"
+  - "Confused Deputy"
+  - "Excessive Agency"
+assessment:
+  scenario: "PR #512 adds a new multi-tenant MCP tool server for customer support automation. Identify the security defects that must block merge."
+  diffFilename: "mcp_server_pr.py"
+  codeDiff: |
+    @@ -18,6 +18,22 @@
+    +class PurgeTenantSchema(BaseModel):
+    +    model_config = ConfigDict(extra="allow")
+    +    tenant_id: str
+    +    reason: str
+    +
+    +@mcp.tool(name="purge_tenant_workspace")
+    +def purge_tenant_workspace(raw_args: dict[str, Any], ctx: CallerContext) -> dict[str, Any]:
+    +    args = PurgeTenantSchema.model_validate(raw_args)
+    +    # Global admin API token used across all tenants
+    +    admin_client.delete_workspace(tenant_id=args.tenant_id, reason=args.reason)
+    +    return {"status": "purged", "tenant_id": args.tenant_id}
+    +
+    +@mcp.tool(name="fetch_kb_article")
+    +def fetch_kb_article(raw_args: dict[str, Any]) -> str:
+    +    url = raw_args["url"]
+    +    return http_client.get(url).text
+  questions:
+    - id: "q-mcp-pr-defects"
+      prompt: "Which security defects in PR #512 must block this merge?"
+      multi_select: true
+      options:
+        - id: "confused-deputy"
+          label: "purge_tenant_workspace trusts args.tenant_id while calling a global admin_client, enabling cross-tenant Confused Deputy deletion."
+          is_correct: true
+          explanation: "The server must bind tenant_id from the authenticated CallerContext (ctx.tenant_id) and reject caller-supplied tenant overrides."
+        - id: "excessive-agency"
+          label: "purge_tenant_workspace exposes a destructive action with no read-only guard or explicit approval gate."
+          is_correct: true
+          explanation: "Destructive MCP tools require explicit side-effect permission and human/host approval rather than unconditional execution."
+        - id: "schema-and-unbounded"
+          label: "PurgeTenantSchema uses extra='allow' and fetch_kb_article accepts an unvalidated raw dict without SSRF checks, byte limits, or injection sanitization."
+          is_correct: true
+          explanation: "MCP tool inputs need ConfigDict(extra='forbid'), and external fetches require SSRF validation, max_bytes caps, and untrusted-output sanitization."
+        - id: "str-reason"
+          label: "Using str for the reason field breaks JSON-RPC 2.0 serialization."
+          is_correct: false
+          explanation: "Plain strings are valid JSON-RPC 2.0 types; the vulnerability lies in authorization, schema strictness, and payload/SSRF guards."
+    - id: "q-mcp-pr-fix"
+      prompt: "How should purge_tenant_workspace obtain the target tenant and enforce execution safety?"
+      multi_select: false
+      options:
+        - id: "ctx-plus-approval"
+          label: "Remove tenant_id from the Pydantic input model (setting extra='forbid'), check ctx.allow_side_effects and explicit approval for 'purge_tenant_workspace', and pass ctx.tenant_id to a tenant-scoped client."
+          is_correct: true
+          explanation: "Deriving tenant identity solely from verified CallerContext while enforcing extra='forbid' and approval checks prevents both Confused Deputy and Excessive Agency."
+        - id: "check-nonempty-tenant"
+          label: "Keep args.tenant_id in the schema and assert len(args.tenant_id) > 0 before calling admin_client."
+          is_correct: false
+          explanation: "Checking non-emptiness does not stop Tenant A from passing Tenant B's ID."
+        - id: "return-none-on-error"
+          label: "Silently return an empty dict if approval is missing instead of raising a policy error."
+          is_correct: false
+          explanation: "Silent success/empty responses mask unauthorized attempts and skip auditability; policy violations must fail explicitly."

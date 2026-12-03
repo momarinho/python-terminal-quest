@@ -22,17 +22,17 @@ def test_health_and_curriculum_endpoints(tmp_path: Path) -> None:
     health = client.get("/api/health")
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
-    assert health.json()["modules"] == 8
-    assert health.json()["lessons"] == 57
+    assert health.json()["modules"] == 11
+    assert health.json()["lessons"] == 77
 
     curr = client.get("/api/curriculum")
     assert curr.status_code == 200
     body = curr.json()
-    assert body["totalLessons"] == 57
+    assert body["totalLessons"] == 77
     assert body["completedLessons"] == 0
     assert body["hero"]["tier"] == 1
     assert body["hero"]["title"] == "Apprentice"
-    assert len(body["modules"]) == 8
+    assert len(body["modules"]) == 11
     assert body["modules"][0]["id"] == "module-00"
     assert body["modules"][0]["optional"] is True
     assert body["modules"][0]["track"] == "Optional Fast-Track"
@@ -40,6 +40,8 @@ def test_health_and_curriculum_endpoints(tmp_path: Path) -> None:
     assert body["modules"][1]["insight"]["shareMode"] == "linkedin"
     assert body["modules"][7]["id"] == "module-07"
     assert body["modules"][7]["insight"]["shareMode"] == "linkedin"
+    assert body["modules"][10]["id"] == "module-10"
+    assert body["modules"][10]["insight"]["shareMode"] == "linkedin"
 
 
 def test_lesson_run_draft_notes_flag_reset_and_oracle(tmp_path: Path) -> None:

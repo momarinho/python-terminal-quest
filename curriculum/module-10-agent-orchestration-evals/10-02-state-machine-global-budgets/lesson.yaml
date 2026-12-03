@@ -1,0 +1,14 @@
+id: "10-02"
+moduleId: "module-10"
+moduleTitle: "Module 10: Agent Orchestration, HITL & CI Evals"
+title: "Deterministic State Machine & Global Budgets"
+objective: "Implement an explicit PLAN -> ACT -> VERIFY -> DONE agent state machine with strict transition validation, exact Decimal USD accounting, and atomic step/token/cost budget enforcement."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "AI Systems"
+  - "State Machine"
+  - "Global Budgets"
+  - "Decimal"
+entryFile: "state_machine.py"

@@ -1,4 +1,0 @@
-hints:
-  - "Extract JSON objects defensively from noisy LLM prose/fences, validate against strict Pydantic v2 schemas, and feed `ValidationError` diagnostics back into a bounded repair prompt loop."
-  - "Extract ```json fences first (falling back to `{`..`}` slicing) in `extract_json_block`, validate via `IncidentTriage.model_validate_json(...)` in `generate_structured_triage`, and retry up to `max_retries` times quoting `exc`."
-  - "Edge cases: run up to `1 + max_retries` total `client.complete(...)` calls; always interpolate `str(exc)` into the follow-up repair prompt; raise `StructuredOutputExhaustedError` once retries exhaust."
