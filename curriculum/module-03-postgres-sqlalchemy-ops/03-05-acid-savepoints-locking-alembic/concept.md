@@ -23,3 +23,5 @@ Production data mutations must survive partial sub-operation failures, detect co
 
 * `upgrade()`: Add non-null `tier` (`sa.String(32)`, `server_default="standard"`) to `wallets`, backfill `UPDATE wallets SET tier = 'vip' WHERE owner_name LIKE 'vip-%'`, and create index `idx_wallets_tier_owner` on `["tier", "owner_name"]`.
 * `downgrade()`: Drop `idx_wallets_tier_owner` and drop column `tier` in reverse order.
+
+> **Why single-migration DDL only fits empty/dev tables or maintenance windows:** Here we practice basic reversible `upgrade()`/`downgrade()` mechanics on a small table. On a large live production table serving concurrent rolling deploys, putting a full-table `UPDATE` and a plain `CREATE INDEX` (without PostgreSQL `CONCURRENTLY`) inside one migration locks rows for the entire backfill, bloats MVCC dead tuples/WAL, acquires a `SHARE` lock that blocks writes during index creation, and risks breaking old/new application pods during rollout. Stage `03-06` solves those live-production hazards using **Expand-and-Contract** with bounded-batch backfills.

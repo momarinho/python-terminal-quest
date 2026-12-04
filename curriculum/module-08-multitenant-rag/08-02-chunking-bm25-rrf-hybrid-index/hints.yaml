@@ -1,4 +1,4 @@
 hints:
-  - "In chunker.py, normalize whitespace before splitting sentences and guarantee forward cursor movement with step = max(1, len(current) - overlap_sentences) so overlap never creates an infinite loop."
-  - "In HybridIndex.bm25_score, precompute or inspect document lengths, avgdl, and document frequencies (df) for unique query terms using math.log((N - df + 0.5) / (df + 0.5) + 1.0) so IDF never goes negative on small corpora."
-  - "When computing RRF in search(), assign bm25_rank only to chunks with bm25_score > 0 (otherwise None, contributing 0.0 to RRF), rank all chunks for vector_rank, and break all ties deterministically by chunk.chunk_id."
+  - "In chunker.py, what should happen to irregular whitespace before splitting sentences, and how do you guarantee the sentence cursor advances even when overlap_sentences meets or exceeds the number of sentences in the current chunk?"
+  - "In HybridIndex.bm25_score, which corpus-wide statistics (N, df, dl, avgdl) must be tracked per indexed chunk, and why should unique query terms use the +1 non-negative IDF variant on small corpora?"
+  - "In HybridIndex.search, how do zero-score BM25 chunks differ from zero-score vector chunks when assigning 1-based RRF ranks, and what tie-breaker chain guarantees deterministic output order?"

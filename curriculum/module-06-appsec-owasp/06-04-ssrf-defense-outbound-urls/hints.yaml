@@ -1,9 +1,10 @@
 hints:
-- Check URL structure (`urlsplit`), allowed schemes, embedded credentials, and empty
-  hostnames before invoking `resolver(hostname)`.
-- 'Every IP returned by `resolver` must pass validation: unwrap `addr.ipv4_mapped`
-  on IPv6 addresses and block all non-public flags (`is_private`, `is_loopback`, `is_link_local`,
-  `is_multicast`, `is_reserved`, `is_unspecified`).'
-- In `resolve_redirect_chain`, validate `start_url` immediately and validate `urljoin(target.url,
-  location)` before every redirect hop (`{301, 302, 303, 307, 308}`), enforcing `redirects
-  <= max_redirects`.
+- Before performing any DNS lookup, which structural parts of a parsed URL
+  (scheme, userinfo credentials, hostname, default port) can smuggle an
+  attacker-controlled protocol or destination?
+- Why is checking IPv4 private ranges alone insufficient when DNS returns IPv6 or
+  multiple records—and what happens if you access an IPv6-only mapping attribute
+  on an IPv4Address without checking its type first?
+- When an allowed public endpoint responds with a 3xx redirect, at what exact
+  moment must relative Location targets be resolved and re-validated so the
+  fetcher never contacts an internal hop or loops past the redirect budget?

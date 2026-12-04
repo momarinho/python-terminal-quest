@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, Literal, Protocol
 
@@ -8,6 +9,11 @@ from checkpoint import SqliteTriageStore, TriageSnapshot
 from knowledge import TenantKnowledgeBase
 from mcp_tools import HardenedMcpRegistry
 from pydantic import BaseModel, ConfigDict, Field
+
+_EVAL_STOPWORDS = frozenset(
+    {"the", "and", "for", "with", "that", "this", "from", "are", "was", "were", "into", "not"}
+)
+_EVAL_TOKEN_RE = re.compile(r"[a-z0-9]{3,}")
 
 
 class TriageBudget(BaseModel):
@@ -66,6 +72,7 @@ class TriageEvalCase:
     case_id: str
     expected_doc_ids: list[str]
     expected_tool: str | None
+    expected_tool_sequence: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -73,9 +80,12 @@ class TriageEvalObservation:
     case_id: str
     retrieved_doc_ids: list[str]
     chosen_tool: str | None
-    grounded: bool
+    answer_text: str
+    cited_doc_ids: list[str]
+    context_snippets: dict[str, str]
     latency_ms: float
     cost_usd: Decimal
+    tool_trajectory: list[str] = field(default_factory=list)
 
 
 class TriageEvalPolicy(BaseModel):
@@ -87,6 +97,8 @@ class TriageEvalPolicy(BaseModel):
     min_tool_accuracy: float = Field(ge=0.0, le=1.0)
     max_p95_latency_ms: float = Field(gt=0.0)
     max_total_cost_usd: Decimal = Field(gt=Decimal("0"))
+    max_cost_regression_ratio: Decimal | None = Field(default=None, gt=Decimal("0"))
+    min_trajectory_accuracy: float = Field(default=0.0, ge=0.0, le=1.0)
 
 
 @dataclass(frozen=True)
@@ -96,6 +108,7 @@ class EvalSummary:
     mean_mrr_at_k: float
     mean_groundedness: float
     tool_accuracy: float
+    trajectory_accuracy: float
     p95_latency_ms: float
     total_cost_usd: Decimal
 
@@ -138,12 +151,22 @@ class GovernedTriageOrchestrator:
         raise NotImplementedError("TODO: GovernedTriageOrchestrator.resume")
 
 
+def compute_groundedness(
+    answer_text: str,
+    cited_doc_ids: list[str],
+    context_snippets: dict[str, str],
+) -> float:
+    # TODO: Fail closed on empty/hallucinated citations and score lexical overlap over _EVAL_TOKEN_RE.
+    raise NotImplementedError("TODO: compute_groundedness")
+
+
 def evaluate_triage_suite(
     cases: list[TriageEvalCase],
     observations: list[TriageEvalObservation],
     policy: TriageEvalPolicy,
     *,
     k: int = 3,
+    baseline_cost_usd: Decimal | None = None,
 ) -> EvalReport:
-    # TODO: Compute Recall@K, MRR@K, groundedness, tool accuracy, p95, and USD gate report.
+    # TODO: Compute Recall@K, MRR@K, real groundedness, tool/trajectory accuracy, p95, and USD/regression gates.
     raise NotImplementedError("TODO: evaluate_triage_suite")

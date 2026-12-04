@@ -23,12 +23,13 @@ class ProbeClient:
         self._sem = asyncio.Semaphore(max_concurrency)
 
     async def probe(self, service: str, url: str) -> dict[str, object]:
-        """Probe one service endpoint with semaphore + timeout + 503 retry, returning status dict."""
+        """Probe one service endpoint with per-attempt semaphore + timeout + 503 retry, returning status dict."""
         attempts = self.max_retries + 1
         last_error = "unknown error"
 
-        async with self._sem:
-            for attempt in range(attempts):
+        for attempt in range(attempts):
+            retry_delay: float | None = None
+            async with self._sem:
                 start = time.perf_counter()
                 try:
                     async with asyncio.timeout(self.per_probe_timeout):
@@ -36,14 +37,14 @@ class ProbeClient:
                 except (TimeoutError, httpx.TimeoutException):
                     last_error = "timeout"
                     if attempt + 1 < attempts:
-                        await self.sleep_fn(0.02 * (attempt + 1))
-                        continue
-                    return {
-                        "service": service,
-                        "status": "DOWN",
-                        "latency_ms": None,
-                        "error": last_error,
-                    }
+                        retry_delay = 0.02 * (attempt + 1)
+                    else:
+                        return {
+                            "service": service,
+                            "status": "DOWN",
+                            "latency_ms": None,
+                            "error": last_error,
+                        }
                 except httpx.HTTPError as exc:
                     return {
                         "service": service,
@@ -51,37 +52,38 @@ class ProbeClient:
                         "latency_ms": None,
                         "error": str(exc),
                     }
+                else:
+                    elapsed_ms = int((time.perf_counter() - start) * 1000)
+                    if resp.status_code == 503 and attempt + 1 < attempts:
+                        last_error = "HTTP 503"
+                        retry_delay = 0.02 * (attempt + 1)
+                    elif resp.status_code != 200:
+                        return {
+                            "service": service,
+                            "status": "DOWN",
+                            "latency_ms": None,
+                            "error": f"HTTP {resp.status_code}",
+                        }
+                    else:
+                        try:
+                            body = resp.json()
+                        except ValueError:
+                            return {
+                                "service": service,
+                                "status": "DOWN",
+                                "latency_ms": None,
+                                "error": "invalid json",
+                            }
 
-                elapsed_ms = int((time.perf_counter() - start) * 1000)
-                if resp.status_code == 503 and attempt + 1 < attempts:
-                    last_error = "HTTP 503"
-                    await self.sleep_fn(0.02 * (attempt + 1))
-                    continue
+                        is_ok = bool(body.get("ok", True)) if isinstance(body, dict) else True
+                        return {
+                            "service": service,
+                            "status": "UP" if is_ok else "DEGRADED",
+                            "latency_ms": elapsed_ms,
+                            "error": None if is_ok else "dependency degraded",
+                        }
 
-                if resp.status_code != 200:
-                    return {
-                        "service": service,
-                        "status": "DOWN",
-                        "latency_ms": None,
-                        "error": f"HTTP {resp.status_code}",
-                    }
-
-                try:
-                    body = resp.json()
-                except ValueError:
-                    return {
-                        "service": service,
-                        "status": "DOWN",
-                        "latency_ms": None,
-                        "error": "invalid json",
-                    }
-
-                is_ok = bool(body.get("ok", True)) if isinstance(body, dict) else True
-                return {
-                    "service": service,
-                    "status": "UP" if is_ok else "DEGRADED",
-                    "latency_ms": elapsed_ms,
-                    "error": None if is_ok else "dependency degraded",
-                }
+            if retry_delay is not None:
+                await self.sleep_fn(retry_delay)
 
         return {"service": service, "status": "DOWN", "latency_ms": None, "error": last_error}

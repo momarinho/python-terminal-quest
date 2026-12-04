@@ -19,30 +19,42 @@ assessment:
       multi_select: false
       options:
         - id: "event-loop-block"
-          label: "All coroutines share one OS thread's event loop; synchronous blocking calls prevent any other coroutine from running until they return."
+          label: "All coroutines share one OS thread's event loop; synchronous blocking calls hold that thread and prevent task switching until they return."
           is_correct: true
-          explanation: "asyncio uses cooperative multitasking on a single event-loop thread; blocking calls freeze every in-flight request, healthcheck, and timer on that loop."
-        - id: "gil-deadlock"
-          label: "Python raises RuntimeError whenever sync functions are called from async def."
+          explanation: "asyncio uses cooperative multitasking on a single event-loop thread; blocking calls freeze every in-flight request, healthcheck, and timer on that loop until control yields at an await."
+        - id: "gil-sleep-yield"
+          label: "CPython's GIL blocks sibling coroutines only during CPU-bound JSON parsing, whereas time.sleep(2) releases the GIL and yields to other tasks."
           is_correct: false
-          explanation: "Python does not raise an error—it silently stalls the entire event loop thread until the blocking work completes."
-        - id: "sem-bypass"
-          label: "Coroutines bypass asyncio.Semaphore limits unless ProcessPoolExecutor is used."
+          explanation: "time.sleep(2) releases the GIL for other OS threads, but all asyncio coroutines share a single OS thread—so the event loop still cannot switch tasks without await."
+        - id: "anyio-offload"
+          label: "FastAPI offloads blocking calls inside async def to AnyIO's threadpool only after they exceed one tick, stalling the loop during detection."
           is_correct: false
-          explanation: "Semaphore limits work normally for async tasks; the stall happens purely because the thread cannot switch tasks without await."
+          explanation: "FastAPI offloads synchronous def endpoints to AnyIO's threadpool automatically, never async def endpoints; blocking inside async def freezes the event loop directly."
+        - id: "create-task-preempt"
+          label: "Direct awaits block the worker thread, whereas wrapping synchronous calls in asyncio.create_task() lets the loop preempt them on timer ticks."
+          is_correct: false
+          explanation: "asyncio.create_task() schedules the coroutine on the same single-threaded event loop and has no preemptive scheduler for synchronous calls."
     - id: "q2"
       prompt: "Which two runtime controls prevent cascading failures during upstream slowdowns?"
       multi_select: true
       options:
         - id: "phase-timeouts"
-          label: "Enforce distinct connect and read timeout budgets instead of one large combined timeout."
+          label: "Enforce separate connect and read timeout budgets so unreachable hosts fail fast without starving healthy slow responses."
           is_correct: true
           explanation: "Dead hosts fail quickly under a tight connect timeout (e.g. 0.5-2s) while healthy slow responses get a bounded read timeout."
         - id: "bounded-sem"
-          label: "Cap concurrent outbound requests via asyncio.Semaphore using async with so slots release on failure."
+          label: "Bound concurrent outbound calls with asyncio.Semaphore via async with, releasing slots before any retry backoff sleep."
           is_correct: true
-          explanation: "Unbounded asyncio.gather spikes open sockets and memory; async with guarantees slot release even on exceptions or cancellation."
-        - id: "catch-base"
-          label: "Catch BaseException inside async helpers so CancelledError never stops background jobs."
+          explanation: "Unbounded fan-out spikes open sockets and memory; async with guarantees slot release on failure, and releasing before backoff prevents idle sleeps from starving healthy calls."
+        - id: "shared-retry-timeout"
+          label: "Wrap all retry attempts and backoff sleeps in one shared timeout and single semaphore acquisition to cap total fan-out."
           is_correct: false
-          explanation: "Swallowing asyncio.CancelledError breaks structured TaskGroup shutdown and causes hung tasks."
+          explanation: "Holding the semaphore during backoff sleep wastes concurrency slots on idle waiting, and a single combined timeout fails to fail-fast on dead TCP connects."
+        - id: "high-sem-limit"
+          label: "Set asyncio.Semaphore(5000) with a 60s combined timeout so burst traffic queues cleanly inside the event loop without errors."
+          is_correct: false
+          explanation: "A limit of 5000 provides no effective backpressure against typical OS file-descriptor or pool limits and turns slow upstreams into memory and socket exhaustion."
+        - id: "catch-base"
+          label: "Catch BaseException in worker tasks to suppress asyncio.CancelledError so partially completed upstream calls finish cleanly."
+          is_correct: false
+          explanation: "Swallowing asyncio.CancelledError breaks structured TaskGroup and timeout cancellation, leaking hung tasks and sockets."

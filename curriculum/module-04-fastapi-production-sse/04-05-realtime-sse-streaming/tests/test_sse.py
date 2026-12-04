@@ -105,3 +105,55 @@ def test_sse_clean_disconnect_and_cancellation_cleanup() -> None:
         assert disconnects == 2
 
     asyncio.run(_run())
+
+
+def test_sse_bounded_queue_backpressure_drops_oldest() -> None:
+    async def _run() -> None:
+        broker = EventBroker(max_queue_size=2, history_size=10)
+        queue = broker.subscribe()
+        assert queue.maxsize == 2
+
+        broker.publish("job.step", {"step": 1})
+        broker.publish("job.step", {"step": 2})
+        broker.publish("job.step", {"step": 3})
+
+        assert queue.qsize() == 2
+        kept = [queue.get_nowait(), queue.get_nowait()]
+        assert [item.id for item in kept] == ["evt-2", "evt-3"]
+        broker.unsubscribe(queue)
+
+    asyncio.run(_run())
+
+
+def test_sse_last_event_id_replay_and_unknown_id() -> None:
+    async def _run() -> None:
+        broker = EventBroker(max_queue_size=4, history_size=10)
+        app = create_app(broker, heartbeat_interval=0.02)
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            r1 = await client.post("/events", json={"event": "job.step", "data": {"step": 1}})
+            r2 = await client.post("/events", json={"event": "job.step", "data": {"step": 2}})
+            r3 = await client.post("/events", json={"event": "job.step", "data": {"step": 3}})
+            assert r1.status_code == 201 and r2.status_code == 201 and r3.status_code == 201
+
+            chunks: list[str] = []
+            async with client.stream(
+                "GET",
+                "/events/stream?max_events=2",
+                headers={"Last-Event-ID": "evt-1"},
+            ) as resp:
+                assert resp.status_code == 200
+                async for text in resp.aiter_text():
+                    chunks.append(text)
+
+        replayed = "".join(chunks)
+        assert "id: evt-1\n" not in replayed
+        assert "id: evt-2\n" in replayed
+        assert "id: evt-3\n" in replayed
+        assert broker.active_subscribers == 0
+
+        unknown_queue = broker.subscribe(last_event_id="evt-missing")
+        assert unknown_queue.empty()
+        broker.unsubscribe(unknown_queue)
+
+    asyncio.run(_run())

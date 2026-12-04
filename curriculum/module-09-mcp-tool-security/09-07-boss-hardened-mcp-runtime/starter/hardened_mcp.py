@@ -25,6 +25,10 @@ class MCPRPCError(Exception):
         self.data = data
 
 
+class ToolExecutionError(Exception):
+    """Raised for recoverable application-level tool failures returned as isError=True."""
+
+
 @dataclass(frozen=True)
 class CallerContext:
     tenant_id: str
@@ -57,6 +61,7 @@ class HardenedMCPServer:
         base_dir: Path,
         resolver: Callable[[str], list[str]],
         fetcher: Callable[[str], tuple[int, str | None, str]],
+        cmd_runner: Callable[[list[str]], str] | None = None,
         clock: Callable[[], str] | None = None,
         max_bytes: int = 16_384,
         max_redirects: int = 3,
@@ -64,6 +69,7 @@ class HardenedMCPServer:
         self._base_dir = base_dir
         self._resolver = resolver
         self._fetcher = fetcher
+        self._cmd_runner = cmd_runner or (lambda argv: " ".join(argv))
         self._clock = clock or _default_clock
         self._max_bytes = max_bytes
         self._max_redirects = max_redirects

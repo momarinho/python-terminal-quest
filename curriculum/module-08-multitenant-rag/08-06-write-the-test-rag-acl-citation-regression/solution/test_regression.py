@@ -16,6 +16,7 @@ def test_cross_tenant_isolation_blocks_other_tenant_docs(
     assert resp.abstained is True
     assert resp.grounded is False
     assert resp.citations == ()
+    assert resp.reason == "insufficient_evidence"
     assert "globex-vault:0" not in resp.answer
     assert "secret-globex-991" not in resp.answer
 
@@ -35,6 +36,7 @@ def test_fabricated_citation_triggers_abstention(
     assert resp.abstained is True
     assert resp.grounded is False
     assert resp.citations == ()
+    assert resp.reason == "invalid_citations"
 
 
 def test_ungrounded_claim_triggers_abstention(
@@ -55,3 +57,4 @@ def test_ungrounded_claim_triggers_abstention(
     assert resp.abstained is True
     assert resp.grounded is False
     assert resp.citations == ()
+    assert resp.reason == "uncited_sentence"

@@ -29,31 +29,36 @@ class AsyncBatchFetcher:
 
     async def fetch_one(self, path: str) -> dict[str, object]:
         attempts = self.max_retries + 1
-        async with self._sem:
-            for attempt in range(attempts):
+        for attempt in range(attempts):
+            retry_delay: float | None = None
+            async with self._sem:
                 try:
                     resp = await self.client.get(path)
                 except httpx.TimeoutException as exc:
                     if attempt + 1 < attempts:
-                        await self.sleep_fn(self.base_delay * (2**attempt))
-                        continue
-                    raise FetchClientError(f"Timeout fetching {path}") from exc
+                        retry_delay = self.base_delay * (2**attempt)
+                    else:
+                        raise FetchClientError(f"Timeout fetching {path}") from exc
                 except httpx.HTTPError as exc:
                     raise FetchClientError(f"HTTP error fetching {path}: {exc}") from exc
+                else:
+                    if resp.status_code in self._RETRYABLE and attempt + 1 < attempts:
+                        retry_delay = self.base_delay * (2**attempt)
+                    else:
+                        try:
+                            resp.raise_for_status()
+                            data = resp.json()
+                        except (httpx.HTTPStatusError, ValueError) as exc:
+                            raise FetchClientError(
+                                f"Bad response {resp.status_code} for {path}"
+                            ) from exc
 
-                if resp.status_code in self._RETRYABLE and attempt + 1 < attempts:
-                    await self.sleep_fn(self.base_delay * (2**attempt))
-                    continue
+                        if not isinstance(data, dict):
+                            raise FetchClientError(f"Expected JSON object for {path}")
+                        return data
 
-                try:
-                    resp.raise_for_status()
-                    data = resp.json()
-                except (httpx.HTTPStatusError, ValueError) as exc:
-                    raise FetchClientError(f"Bad response {resp.status_code} for {path}") from exc
-
-                if not isinstance(data, dict):
-                    raise FetchClientError(f"Expected JSON object for {path}")
-                return data
+            if retry_delay is not None:
+                await self.sleep_fn(retry_delay)
 
         raise FetchClientError(f"Exhausted retries for {path}")
 

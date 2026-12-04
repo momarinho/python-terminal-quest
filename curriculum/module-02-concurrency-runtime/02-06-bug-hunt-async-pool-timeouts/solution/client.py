@@ -46,18 +46,14 @@ class AsyncPoolClient:
     async def fetch(self, url: str) -> dict[str, object]:
         async with self._semaphore:
             try:
-                conn = await asyncio.wait_for(
-                    self._transport.connect(url),
-                    timeout=self.connect_timeout,
-                )
+                async with asyncio.timeout(self.connect_timeout):
+                    conn = await self._transport.connect(url)
             except TimeoutError as exc:
                 raise PoolTimeoutError("connect", url) from exc
 
             try:
-                body = await asyncio.wait_for(
-                    self._transport.read(conn),
-                    timeout=self.read_timeout,
-                )
+                async with asyncio.timeout(self.read_timeout):
+                    body = await self._transport.read(conn)
                 return {"url": url, "ok": True, "body": body}
             except TimeoutError as exc:
                 raise PoolTimeoutError("read", url) from exc

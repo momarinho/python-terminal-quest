@@ -1,4 +1,4 @@
 hints:
-  - "Parse each log token cleanly with `dict(part.split('=', 1) for part in line.split() if '=' in part)`."
-  - "Use a `set` comprehension for distinct services (`sorted(unique_services)`) and `Counter` for `ERROR` frequencies."
-  - "Back `RollingLatencyWindow` with `deque(maxlen=maxlen)` so evictions happen automatically in O(1) without calling `pop(0)`."
+  - "Token Parsing: How can you split each log line into `key=value` pairs safely without breaking if a value itself contains `=`, and when should lines missing `level` or `service` be skipped?"
+  - "Aggregation Primitives: Which built-in collection tracks distinct service names before sorting, and how can `Counter` tally case-insensitive `ERROR` occurrences and return the top `k` pairs in one step?"
+  - "Bounded Window Invariant: What `collections` structure automatically discards the oldest sample in O(1) time once capacity is reached, and which invalid arguments must `RollingLatencyWindow` reject with `ValueError`?"

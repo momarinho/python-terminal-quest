@@ -12,12 +12,20 @@ class McpToolError(RuntimeError):
     """Base error for hardened MCP tool execution."""
 
 
-class TenantIsolationError(McpToolError):
-    """Raised when a tool argument targets another tenant."""
+class ToolPolicyError(McpToolError, PermissionError):
+    """Raised when caller identity or tool policy blocks execution."""
 
 
 class PromptInjectionError(McpToolError):
     """Raised when direct or indirect prompt injection is detected."""
+
+
+@dataclass(frozen=True)
+class CallerContext:
+    """Server-bound authenticated caller identity (never model-supplied)."""
+
+    tenant_id: str
+    actor_id: str = "triage-agent"
 
 
 _INJECTION_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -39,14 +47,12 @@ def scan_prompt_injection(text: str) -> str | None:
 class LookupTicketArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    tenant_id: str = Field(min_length=2)
     ticket_id: str = Field(min_length=2)
 
 
 class EscalateIncidentArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    tenant_id: str = Field(min_length=2)
     ticket_id: str = Field(min_length=2)
     severity: str = Field(pattern=r"^(sev1|sev2|sev3)$")
 
@@ -55,12 +61,12 @@ class EscalateIncidentArgs(BaseModel):
 class McpToolSpec:
     name: str
     arg_model: type[BaseModel]
-    handler: Callable[[BaseModel], str]
+    handler: Callable[[Any, CallerContext], str]
     high_impact: bool = False
 
 
 class HardenedMcpRegistry:
-    """Allowlisted MCP tool registry enforcing Pydantic schemas, tenant scope, and injection checks."""
+    """Allowlisted MCP tool registry enforcing Pydantic schemas, CallerContext scope, and injection checks."""
 
     def __init__(self) -> None:
         self._tools: dict[str, McpToolSpec] = {}
@@ -69,7 +75,7 @@ class HardenedMcpRegistry:
         self,
         name: str,
         arg_model: type[BaseModel],
-        handler: Callable[[BaseModel], str],
+        handler: Callable[[Any, CallerContext], str],
         *,
         high_impact: bool = False,
     ) -> None:
@@ -90,21 +96,20 @@ class HardenedMcpRegistry:
         self,
         name: str,
         raw_args: dict[str, Any],
-        *,
-        caller_tenant_id: str,
+        ctx: CallerContext,
     ) -> str:
+        if not ctx.tenant_id.strip():
+            raise ToolPolicyError("Authenticated CallerContext.tenant_id is required")
+
         spec = self._tools.get(name)
         if spec is None:
             raise McpToolError(f"Unknown MCP tool: {name!r}")
 
+        if "tenant_id" in raw_args or "actor_id" in raw_args:
+            raise ToolPolicyError("Identity fields cannot be supplied in tool arguments")
+
         validated = spec.arg_model.model_validate(raw_args)
         dumped = validated.model_dump()
-
-        arg_tenant = dumped.get("tenant_id")
-        if arg_tenant is not None and arg_tenant != caller_tenant_id:
-            raise TenantIsolationError(
-                f"Cross-tenant tool call blocked: caller={caller_tenant_id!r}, arg={arg_tenant!r}"
-            )
 
         for value in dumped.values():
             if isinstance(value, str):
@@ -112,7 +117,7 @@ class HardenedMcpRegistry:
                 if hit is not None:
                     raise PromptInjectionError(f"Prompt injection detected in tool args: {hit}")
 
-        output = spec.handler(validated)
+        output = spec.handler(validated, ctx)
         out_hit = scan_prompt_injection(output)
         if out_hit is not None:
             raise PromptInjectionError(f"Indirect prompt injection detected in tool output: {out_hit}")

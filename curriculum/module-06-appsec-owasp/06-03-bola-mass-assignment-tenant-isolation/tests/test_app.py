@@ -33,6 +33,18 @@ def test_bola_blocks_cross_tenant_and_non_owner_with_404() -> None:
     )
     assert own.status_code == 200
     assert own.json()["title"] == "Q4 Audit"
+    assert "internal_risk_flag" not in own.json()
+    assert "audit_secret" not in own.json()
+
+    updated = client.patch(
+        f"/notes/{note_id}",
+        headers={"X-Tenant-ID": "acme", "X-User-ID": "alice"},
+        json={"body": "Updated review"},
+    )
+    assert updated.status_code == 200
+    assert updated.json()["body"] == "Updated review"
+    assert "internal_risk_flag" not in updated.json()
+    assert "audit_secret" not in updated.json()
 
     patch_mass = client.patch(
         f"/notes/{note_id}",

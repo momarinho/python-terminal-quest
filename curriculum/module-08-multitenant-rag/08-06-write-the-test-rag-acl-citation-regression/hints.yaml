@@ -1,4 +1,4 @@
 hints:
-  - "Inspect rag_reference.py to see Principal, RagResponse, and the pre-seeded acme vs globex chunks."
-  - "Pass a custom generator(query, context) callable into engine.answer(principal, query, generator=...) to deterministically inject [fake-doc:99] or an uncited second sentence."
-  - "On every failure mode (cross-tenant query, fabricated citation, uncited claim), assert resp.abstained is True, resp.grounded is False, and resp.citations == ()."
+  - "Start by reading rag_reference.py to identify the seeded tenants, their visibility/role policies, the sensitive terms in each chunk, and how MultiTenantRagReference.answer accepts an optional generator callback."
+  - "For cross-tenant isolation, what query from an authorized tenant's Principal targets terms that exist only in the other tenant's public chunk—and why must your test verify both abstention flags and the absence of leaked foreign chunk IDs or terms?"
+  - "For citation and sentence-grounding regressions, how can a deterministic generator callable simulate (1) a plausible-looking unknown citation tag and (2) a valid cited sentence followed by an uncited or unsupported claim while asserting the full abstention contract?"

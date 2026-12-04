@@ -1,4 +1,4 @@
 hints:
-  - "In `settings.py`, configure `SettingsConfigDict(env_prefix='SVC_', extra='ignore')` and unwrap `SecretStr.get_secret_value()` only when checking for blank tokens."
-  - "In `events_schema.py`, annotate `PaymentPayload = Annotated[CardChargeEvent | PixTransferEvent | RefundEvent, Field(discriminator='kind')]` and validate raw payloads directly with `TypeAdapter(PaymentPayload).validate_python(raw)`."
-  - "Put `model_config = ConfigDict(extra='forbid')` on `WebhookEnvelope` so unexpected JSON keys fail boundary validation immediately, and use `model_dump(mode='json')` in `serialize_envelope`."
+  - "Keep boundary validation at the outer edge: how does `pydantic-settings` load prefixed environment variables while keeping secrets masked in `repr()`?"
+  - "How can a field validator reject whitespace-only values without exposing a `SecretStr` in logs, and how do you attach a discriminator field to a union of event models so `TypeAdapter` picks the right variant?"
+  - "Check two edge cases: what should `WebhookEnvelope` do when unexpected JSON keys arrive, and how does `RefundEvent` validate that a reason exists whenever a refund is marked partial?"

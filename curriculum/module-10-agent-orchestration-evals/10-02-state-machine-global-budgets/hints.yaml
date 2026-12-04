@@ -1,4 +1,4 @@
 hints:
-  - "Validate inputs in `BudgetLedger.can_afford` first (rejecting negative values with `ValueError`), then check step, token, and `Decimal` USD ceilings before mutating any counter in `consume`."
-  - "Use the `ALLOWED_TRANSITIONS` mapping inside `transition()` so illegal phase jumps or transitions out of terminal states (`DONE`, `HALTED`) always raise `InvalidTransitionError`."
-  - "In `AgentStateMachine.run()`, check step availability before calling the handler, catch `BudgetExceededError` from `ledger.consume(...)` to transition cleanly to `HALTED`, and guard `VERIFY -> PLAN` loops with `max_verify_cycles`."
+  - "Atomicity First: How should `BudgetLedger.can_afford` validate negative inputs and evaluate step, token, and `Decimal` USD ceilings so `consume` never partially mutates counters on failure?"
+  - "Transition Safety: What happens if a caller calls `transition()` directly from a terminal phase (`DONE` or `HALTED`), or if a handler proposes an edge absent from `ALLOWED_TRANSITIONS`?"
+  - "Bounded Execution: In `AgentStateMachine.run()`, which budget check must happen *before* invoking a handler, how should `BudgetExceededError` map to `HALTED`, and when must `VERIFY -> PLAN` retries trip `VERIFICATION_EXHAUSTED`?"

@@ -1,4 +1,4 @@
 hints:
-  - "Use dict.fromkeys(CITATION_RE.findall(answer)) in extract_citations so duplicate [doc:0] tags preserve first-seen order without repeating IDs."
-  - "In content_tokens, strip or ignore stopwords and keep numeric tokens (tok.isdigit()) alongside >=4-char words so hallucinated numbers like 999 or 30 cannot hide behind short length."
-  - "When verifying sentences, always strip [chunk_id] markers via CITATION_RE.sub(' ', sentence) BEFORE computing claim_tokens—otherwise the chunk_id text itself artificially inflates lexical overlap."
+  - "In extract_citations, how can you deduplicate [chunk_id] matches while strictly preserving first-appearance order?"
+  - "In content_tokens, why should purely numeric tokens bypass the >=4-character length filter alongside non-stopword words?"
+  - "In verify_grounded_answer, why must [chunk_id] markers be stripped from a sentence before measuring claim overlap, and in what priority order must evidence score, citation existence, uncited sentences, and low overlap be evaluated?"

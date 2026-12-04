@@ -40,3 +40,30 @@ async def run_resilient_batch[T](
     async with asyncio.TaskGroup() as tg:
         tasks = [tg.create_task(_run_one(fn)) for fn in task_fns]
     return [task.result() for task in tasks]
+
+
+async def run_classified_taskgroup[T](
+    task_fns: list[Callable[[], Awaitable[T]]],
+) -> dict[str, object]:
+    """Run tasks in a TaskGroup and classify ValueError/TimeoutError via PEP 654 except*."""
+    if not task_fns:
+        return {"results": [], "value_errors": [], "timeouts": 0}
+
+    results: list[T] = []
+    value_errors: list[str] = []
+    timeouts = 0
+
+    try:
+        async with asyncio.TaskGroup() as tg:
+            tasks = [tg.create_task(fn()) for fn in task_fns]
+        results = [task.result() for task in tasks]
+    except* ValueError as eg:
+        value_errors = [str(exc) for exc in eg.exceptions]
+    except* TimeoutError as eg:
+        timeouts = len(eg.exceptions)
+
+    return {
+        "results": results,
+        "value_errors": value_errors,
+        "timeouts": timeouts,
+    }

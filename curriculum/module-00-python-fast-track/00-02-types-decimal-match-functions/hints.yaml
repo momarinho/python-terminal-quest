@@ -1,4 +1,4 @@
 hints:
-  - "Remember `isinstance(True, int)` is `True` in Python—guard pattern captures with `not isinstance(vol, bool)` so booleans never match integer volume thresholds."
-  - "Quantize both parsed `amount` and `(amount * rate)` to `Decimal('0.01')` using `rounding=ROUND_HALF_UP`, and chain invalid parse exceptions via `raise ValueError(...) from exc`."
-  - "Keep `override_rate` and `tags` keyword-only after `*`, default `tags: list[str] | None = None`, and allocate a fresh `list(tags) if tags is not None else []` per call."
+  - "Pattern Orientation: Why can a boolean like `True` sneak past an integer pattern capture in `match/case`, and how can a pattern guard exclude booleans before checking the volume threshold?"
+  - "Precision & Error Flow: Which values in `quote_charge` need `ROUND_HALF_UP` cent quantization before computing `net`, and how do you preserve the original `InvalidOperation` cause when rejecting invalid `amount_str` inputs?"
+  - "Signature Safety: How do keyword-only parameters prevent positional mix-ups for `override_rate` and `tags`, and how can you ensure mutating the returned `tags` list never leaks into subsequent calls?"

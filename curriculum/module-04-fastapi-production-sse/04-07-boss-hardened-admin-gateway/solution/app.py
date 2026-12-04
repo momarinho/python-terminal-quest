@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
+from collections import deque
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Annotated
@@ -28,17 +30,40 @@ class AuditEvent:
     data: dict[str, object]
 
 
+def _enqueue_bounded(queue: asyncio.Queue[AuditEvent], item: AuditEvent) -> None:
+    try:
+        queue.put_nowait(item)
+    except asyncio.QueueFull:
+        with contextlib.suppress(asyncio.QueueEmpty):
+            queue.get_nowait()
+        queue.put_nowait(item)
+
+
 class AuditEventBroker:
-    def __init__(self) -> None:
+    def __init__(self, max_queue_size: int = 100, history_size: int = 100) -> None:
+        if max_queue_size <= 0:
+            raise ValueError("max_queue_size must be > 0")
+        if history_size < 0:
+            raise ValueError("history_size must be >= 0")
+        self._max_queue_size = max_queue_size
         self._subscribers: set[asyncio.Queue[AuditEvent]] = set()
+        self._history: deque[AuditEvent] = deque(maxlen=history_size)
         self._seq = 0
 
     @property
     def active_subscribers(self) -> int:
         return len(self._subscribers)
 
-    def subscribe(self) -> asyncio.Queue[AuditEvent]:
-        queue: asyncio.Queue[AuditEvent] = asyncio.Queue()
+    def subscribe(self, last_event_id: str | None = None) -> asyncio.Queue[AuditEvent]:
+        queue: asyncio.Queue[AuditEvent] = asyncio.Queue(maxsize=self._max_queue_size)
+        target_id = last_event_id.strip() if last_event_id else ""
+        if target_id:
+            history = list(self._history)
+            for idx, item in enumerate(history):
+                if item.id == target_id:
+                    for missed in history[idx + 1 :]:
+                        _enqueue_bounded(queue, missed)
+                    break
         self._subscribers.add(queue)
         return queue
 
@@ -48,8 +73,9 @@ class AuditEventBroker:
     def publish(self, event: str, data: dict[str, object]) -> AuditEvent:
         self._seq += 1
         item = AuditEvent(id=f"aud-{self._seq}", event=event, data=data)
+        self._history.append(item)
         for queue in list(self._subscribers):
-            queue.put_nowait(item)
+            _enqueue_bounded(queue, item)
         return item
 
 
@@ -149,9 +175,10 @@ def create_app(
         request: Request,
         _actor: Annotated[AuthUser, Depends(require_roles("admin", "auditor"))],
         max_events: Annotated[int | None, Query(ge=1)] = None,
+        last_event_id: Annotated[str | None, Header(alias="Last-Event-ID")] = None,
     ) -> StreamingResponse:
         async def _event_stream() -> AsyncIterator[str]:
-            queue = broker.subscribe()
+            queue = broker.subscribe(last_event_id=last_event_id)
             sent = 0
             try:
                 while True:

@@ -1,4 +1,4 @@
 hints:
-  - "Read `incident.log` carefully: notice `pool_slots_available=0` after just two upstream errors, and cancellations turning into fake 200/empty responses."
-  - "Replace manual `acquire()/release()` with `async with self._semaphore:`, split `asyncio.wait_for` around `connect()` (`connect_timeout`) and `read()` (`read_timeout`), and always `await transport.close(conn)` in `finally:`."
-  - "Remove the `except BaseException:` blanket swallow in `fetch()`, use `raise PoolTimeoutError(...) from exc` on `TimeoutError`, and ensure `fetch_many` explicitly re-raises `asyncio.CancelledError` while recording `Exception` outcomes."
+  - "Start with incident.log rather than guessing: why do available pool slots drop to zero after just two failed requests, and why does a caller-triggered cancellation still return a successful empty response?"
+  - "Trace every exit path in fetch: what happens to the semaphore permit if connect or read fails, why are connect and read budgets currently indistinguishable, and what ensures an opened connection is always closed even when reading times out?"
+  - "Look at the exception hierarchy caught in fetch and fetch_many: why must task cancellation never be suppressed as a normal error, which phase identifier should PoolTimeoutError carry on each timeout, and how should fetch_many report per-URL failures without hiding cancellations?"

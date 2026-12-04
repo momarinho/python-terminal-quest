@@ -10,7 +10,7 @@ Allowing users to submit webhook URLs, avatar links, or PDF importers turns your
   - Allow `"https"` (and `"http"` only when `allow_http=True`); reject other schemes (`file`, `ftp`, etc.) with `BlockedTargetError`.
   - Reject missing `hostname`, or non-None `username`/`password` (`https://ok.com@127.0.0.1`), with `BlockedTargetError`.
   - Call `resolver(hostname)`. Reject empty result lists or unparseable IP strings with `BlockedTargetError`.
-  - For **every** resolved IP string: unwrap IPv4-mapped IPv6 (`addr.ipv4_mapped`) and raise `BlockedTargetError` if `is_private`, `is_loopback`, `is_link_local`, `is_multicast`, `is_reserved`, or `is_unspecified`.
+  - For **every** resolved IP string: guard `isinstance(addr, ipaddress.IPv6Address)` before unwrapping IPv4-mapped IPv6 (`addr.ipv4_mapped`) and raise `BlockedTargetError` if `is_private`, `is_loopback`, `is_link_local`, `is_multicast`, `is_reserved`, or `is_unspecified`.
   - Default `port` is `80` for `"http"` and `443` for `"https"` if omitted. Return `ValidatedTarget(url=url.strip(), host=hostname.lower(), port=port, resolved_ips=tuple(resolved))`.
 - `resolve_redirect_chain(start_url: str, fetcher: Callable[[str], tuple[int, str | None]], resolver: Callable[[str], list[str]], *, allow_http: bool = False, max_redirects: int = 3) -> ValidatedTarget`:
   - Validate `start_url` first with `validate_outbound_url`.

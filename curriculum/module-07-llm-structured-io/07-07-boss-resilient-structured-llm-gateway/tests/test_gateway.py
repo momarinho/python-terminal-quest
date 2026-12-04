@@ -7,6 +7,7 @@ from gateway import (
     StructuredRepairExhaustedError,
     StructuredTriage,
 )
+from pydantic import BaseModel, ConfigDict, Field
 from router import (
     NoAvailableProviderError,
     ProviderCallError,
@@ -110,6 +111,7 @@ def test_scrubbing_trimming_fallback_repair_and_decimal_ledger() -> None:
 
     assert res.provider == "secondary"
     assert res.fallback_used is True
+    assert res.cache_hit is False
     assert res.attempts == 2
     assert res.data.severity == "critical"
     assert gw.breaker_state("primary") == "OPEN"
@@ -222,3 +224,153 @@ def test_sse_streaming_scrubs_falls_back_bills_ledger_and_cancels() -> None:
     gw_none = ResilientLlmGateway([ProviderEndpoint("primary", failing_primary, pricing)])
     with pytest.raises(NoAvailableProviderError):
         list(gw_none.stream_sse(system_prompt="Sys", history=[], current_query="Hi"))
+
+
+class AlternateSummary(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    title: str = Field(min_length=3)
+    urgent: bool
+
+
+def test_tenant_isolated_ttl_cache_and_expiration() -> None:
+    clock = FakeClock(start=100.0)
+    pricing = ModelPricing(input_per_1k=Decimal("0.010"), output_per_1k=Decimal("0.020"))
+
+    with pytest.raises(ValueError):
+        ResilientLlmGateway(
+            [ProviderEndpoint("primary", ScriptedEndpointClient("primary"), pricing)],
+            cache_ttl_sec=-1.0,
+        )
+
+    triage_json = (
+        '{"severity": "medium", "summary": "Cache miss on cold start", '
+        '"retryable": true, "actions": ["Inspect cache key"]}'
+    )
+    alt_json = '{"title": "Cache hit summary", "urgent": false}'
+    client = ScriptedEndpointClient(
+        "primary",
+        responses=[
+            ProviderUsage(text=triage_json, output_tokens=20),
+            ProviderUsage(text=triage_json, output_tokens=20),
+            ProviderUsage(text=alt_json, output_tokens=15),
+            ProviderUsage(text="not-json", output_tokens=5),
+            ProviderUsage(text=triage_json, output_tokens=20),
+            ProviderCallError("primary", "503 down", retryable=True, status_code=503),
+        ],
+    )
+    gw = ResilientLlmGateway(
+        [ProviderEndpoint("primary", client, pricing)],
+        cache_ttl_sec=60.0,
+        failure_threshold=1,
+        clock=clock,
+    )
+
+    first = gw.complete_structured(
+        tenant_id="tenant-a",
+        system_prompt="Triage ops@acme.io",
+        history=[ChatMessage(role="user", content="Prior context")],
+        current_query="Latency spike",
+        schema=StructuredTriage,
+        max_output_tokens=128,
+    )
+    assert first.cache_hit is False
+    assert first.attempts == 1
+    assert gw.cache_hits == 0
+    ledger_after_first = gw.ledger_total_usd
+    assert len(client.seen_messages) == 1
+
+    # Same tenant, schema, scrubbed/trimmed messages, and max_output_tokens within TTL -> cache hit
+    clock.now += 59.0
+    hit = gw.complete_structured(
+        tenant_id="tenant-a",
+        system_prompt="Triage ops@acme.io",
+        history=[ChatMessage(role="user", content="Prior context")],
+        current_query="Latency spike",
+        schema=StructuredTriage,
+        max_output_tokens=128,
+    )
+    assert hit.cache_hit is True
+    assert hit.attempts == 0
+    assert hit.fallback_used is False
+    assert hit.total_cost_usd == Decimal("0.000000")
+    assert hit.data == first.data
+    assert hit.provider == "primary"
+    assert gw.cache_hits == 1
+    assert gw.ledger_total_usd == ledger_after_first
+    assert len(client.seen_messages) == 1
+
+    # Different tenant must miss (zero cross-tenant leakage)
+    other_tenant = gw.complete_structured(
+        tenant_id="tenant-b",
+        system_prompt="Triage ops@acme.io",
+        history=[ChatMessage(role="user", content="Prior context")],
+        current_query="Latency spike",
+        schema=StructuredTriage,
+        max_output_tokens=128,
+    )
+    assert other_tenant.cache_hit is False
+    assert other_tenant.attempts == 1
+    assert gw.ledger_total_usd > ledger_after_first
+    assert len(client.seen_messages) == 2
+
+    # Different Pydantic schema with same tenant/prompt must miss
+    other_schema = gw.complete_structured(
+        tenant_id="tenant-a",
+        system_prompt="Triage ops@acme.io",
+        history=[ChatMessage(role="user", content="Prior context")],
+        current_query="Latency spike",
+        schema=AlternateSummary,
+        max_output_tokens=128,
+    )
+    assert other_schema.cache_hit is False
+    assert isinstance(other_schema.data, AlternateSummary)
+    assert len(client.seen_messages) == 3
+
+    # Failed validation must not populate the cache
+    with pytest.raises(StructuredRepairExhaustedError):
+        gw.complete_structured(
+            tenant_id="tenant-a",
+            system_prompt="Broken prompt",
+            history=[],
+            current_query="Fail once",
+            schema=StructuredTriage,
+            max_retries=0,
+        )
+    assert len(client.seen_messages) == 4
+
+    # Advancing past TTL expires tenant-a's cached StructuredTriage entry
+    clock.now += 1.0
+    expired = gw.complete_structured(
+        tenant_id="tenant-a",
+        system_prompt="Triage ops@acme.io",
+        history=[ChatMessage(role="user", content="Prior context")],
+        current_query="Latency spike",
+        schema=StructuredTriage,
+        max_output_tokens=128,
+    )
+    assert expired.cache_hit is False
+    assert expired.attempts == 1
+    assert len(client.seen_messages) == 5
+
+    # Open circuit blocks uncached misses, yet fresh cached entries still serve
+    with pytest.raises(NoAvailableProviderError):
+        gw.complete_structured(
+            tenant_id="tenant-a",
+            system_prompt="Triage ops@acme.io",
+            history=[],
+            current_query="Uncached outage",
+            schema=StructuredTriage,
+        )
+    assert gw.breaker_state("primary") == "OPEN"
+
+    cached_under_outage = gw.complete_structured(
+        tenant_id="tenant-a",
+        system_prompt="Triage ops@acme.io",
+        history=[ChatMessage(role="user", content="Prior context")],
+        current_query="Latency spike",
+        schema=StructuredTriage,
+        max_output_tokens=128,
+    )
+    assert cached_under_outage.cache_hit is True
+    assert gw.cache_hits == 2

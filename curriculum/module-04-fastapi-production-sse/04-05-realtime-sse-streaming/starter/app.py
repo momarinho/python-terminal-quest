@@ -20,5 +20,5 @@ def create_app(
 ) -> FastAPI:
     app = FastAPI(title="Real-Time SSE Gateway")
     _ = broker, heartbeat_interval, on_disconnect
-    # TODO: mount POST /events (201) and GET /events/stream (text/event-stream)
+    # TODO: mount POST /events (201) and GET /events/stream (text/event-stream, Last-Event-ID replay)
     return app

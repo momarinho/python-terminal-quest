@@ -1,4 +1,4 @@
 hints:
-  - "Strip markdown code fences first if present, then scan braces while tracking JSON string state and backslash escapes so trailing commentary or braces inside strings do not corrupt slicing."
-  - "Lock IncidentTriage with ConfigDict(extra='forbid', strict=True) and validate with schema.model_validate_json(...) inside generate_structured_output."
-  - "Validate max_retries >= 0 (raising ValueError if negative), run up to 1 + max_retries attempts interpolating str(exc) into the repair prompt, and raise StructuredOutputExhaustedError once attempts run out."
+  - "Fence & String Boundaries: If an LLM reply includes prose after a JSON object—or puts '}' inside a quoted string value—why does naive rfind('}') break, and how should fence stripping interact with balanced brace tracking?"
+  - "Strict Validation Boundary: Why does passing raw strings through schema.model_validate_json with ConfigDict(extra='forbid', strict=True) catch mistakes that json.loads + dict unpacking or permissive validation would let slip?"
+  - "Repair Loop Termination: How many total calls correspond to max_retries, what exception details does the model need on follow-up attempts to self-correct, and which error signals negative retry config vs. exhausted attempts?"

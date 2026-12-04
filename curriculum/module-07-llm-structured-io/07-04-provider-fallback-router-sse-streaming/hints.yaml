@@ -1,4 +1,4 @@
 hints:
-  - "Separate retryable upstream failures (which increment ProviderCircuitBreaker and cascade) from non-retryable caller errors (retryable=False, re-raised immediately)."
-  - "In ProviderCircuitBreaker, derive HALF_OPEN dynamically when state is OPEN and clock() - opened_at >= recovery_timeout_sec; record_success resets to CLOSED while a HALF_OPEN failure refreshes opened_at in OPEN."
-  - "In stream_sse, pull the first token inside the route-selection loop so pre-token ProviderErrors can safely fall back, then wrap the rest of streaming in try/except GeneratorExit/finally to call on_cancel and close the upstream iterator."
+  - "Fault Classification: Which ProviderError cases should trip a provider's circuit breaker and trigger fallback versus immediately aborting to the caller without touching later routes?"
+  - "Breaker Recovery: How does an OPEN circuit transition to HALF_OPEN solely from elapsed clock time, and what happens to the failure counter vs. recovery window depending on whether a HALF_OPEN probe succeeds or fails?"
+  - "Pre-Token vs. Mid-Stream Boundary: Why must you pull the first token before committing to a streaming route, and how do you guarantee upstream iterators close and on_cancel fires under both is_cancelled() and GeneratorExit?"

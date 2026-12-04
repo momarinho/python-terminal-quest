@@ -29,7 +29,7 @@ def create_audit_app(
     *,
     base_dir: Path,
     resolver: Callable[[str], list[str]],
-    http_fetch: Callable[[str], tuple[int, dict[str, str], str]],
+    http_fetch: Callable[[str, str], tuple[int, dict[str, str], str]],
 ) -> FastAPI:
     """Hardened FastAPI app enforcing BOLA isolation, SSRF hop checks, and symlink confinement."""
     app = FastAPI()
@@ -54,11 +54,10 @@ def create_audit_app(
 
     @app.get("/artifacts/{file_path:path}")
     def read_artifact(file_path: str, tenant_id: str = Depends(_require_tenant)) -> dict[str, str]:
-        _ = tenant_id
         try:
-            safe_path = resolve_report_file(base_dir, file_path)
+            safe_path = resolve_report_file(base_dir / tenant_id, file_path)
         except SecurityAuditError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
+            raise HTTPException(status_code=400, detail="Invalid artifact path") from exc
         if not safe_path.is_file():
             raise HTTPException(status_code=404, detail="Artifact not found")
         return {"content": safe_path.read_text(encoding="utf-8")}
@@ -70,7 +69,7 @@ def create_audit_app(
         try:
             body = fetch_with_redirects(url, resolver, http_fetch)
         except SecurityAuditError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
+            raise HTTPException(status_code=400, detail="Invalid or blocked outbound URL") from exc
         return {"preview": body}
 
     return app

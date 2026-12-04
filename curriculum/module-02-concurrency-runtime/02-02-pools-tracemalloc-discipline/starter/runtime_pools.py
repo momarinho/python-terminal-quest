@@ -24,7 +24,7 @@ class ThreadSafeCounter:
 
     @property
     def value(self) -> int:
-        return self._value
+        raise NotImplementedError("Implement thread-safe value")
 
 
 def run_io_batch[T](tasks: list[Callable[[], T]], max_workers: int = 4) -> list[T]:

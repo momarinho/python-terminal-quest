@@ -1,4 +1,4 @@
 hints:
-  - "Use `asyncio.TaskGroup` + `asyncio.timeout` for structured concurrency—either failing fast with sibling cancellation (`strict`) or isolating timeouts/errors per task helper (`resilient`)."
-  - "Wrap `TaskGroup` inside `asyncio.timeout(overall_timeout)` in `run_strict_taskgroup`; in `run_resilient_batch`, run an isolated `async def _run_one(fn)` helper per task with `asyncio.timeout(per_task_timeout)` inside `TaskGroup` and collect results in input order."
-  - "Edge cases: return `{'ok': val, 'error': None}`, `{'ok': None, 'error': 'timeout'}` on `TimeoutError`, or `{'ok': None, 'error': str(exc)}` on `Exception`; never swallow `asyncio.CancelledError` unless re-raising."
+  - "Think about failure scope across the three orchestrators: when should one failing task cancel all siblings via a TaskGroup, vs. isolating failures inside each task wrapper, vs. classifying an ExceptionGroup after the group exits?"
+  - "In the strict orchestrator, should the overall deadline wrap the TaskGroup or sit inside each child task? In the resilient batch, how does wrapping each individual coroutine in a helper that handles its own timeout and Exception keep siblings alive while preserving input order?"
+  - "For ExceptionGroup classification, why does PEP 654 except* behave differently from a single except ExceptionGroup clause when an unexpected error like RuntimeError occurs alongside expected failures? Also check positive-timeout validation, empty inputs, and that cancellation is never swallowed."

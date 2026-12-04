@@ -3,13 +3,13 @@ from collections.abc import Callable
 from urllib.parse import urlsplit
 
 
-def validate_webhook_url(
+def pin_webhook_url(
     url: str,
     resolver: Callable[[str], list[str]],
     *,
     allow_http: bool = False,
-) -> str:
-    """Validate HTTPS webhook URL and block private/loopback/metadata/IPv4-mapped IPv6 IPs with ValueError."""
+) -> tuple[str, str]:
+    """Validate HTTPS webhook URL and return (cleaned_url, pinned_ip), blocking private/mapped IPs."""
     cleaned = url.strip()
     parts = urlsplit(cleaned)
     scheme = parts.scheme.lower()
@@ -24,6 +24,7 @@ def validate_webhook_url(
     if not ips:
         raise ValueError(f"Empty DNS resolution for {host}")
 
+    pinned_ip: str | None = None
     for raw_ip in ips:
         addr = ipaddress.ip_address(raw_ip.strip())
         eff = addr.ipv4_mapped or addr if isinstance(addr, ipaddress.IPv6Address) else addr
@@ -36,4 +37,19 @@ def validate_webhook_url(
             or eff.is_unspecified
         ):
             raise ValueError(f"Blocked forbidden resolved IP: {raw_ip}")
+        if pinned_ip is None:
+            pinned_ip = str(addr)
+    if pinned_ip is None:
+        raise ValueError(f"Empty DNS resolution for {host}")
+    return cleaned, pinned_ip
+
+
+def validate_webhook_url(
+    url: str,
+    resolver: Callable[[str], list[str]],
+    *,
+    allow_http: bool = False,
+) -> str:
+    """Validate HTTPS webhook URL and block private/loopback/metadata/IPv4-mapped IPv6 IPs with ValueError."""
+    cleaned, _ = pin_webhook_url(url, resolver, allow_http=allow_http)
     return cleaned

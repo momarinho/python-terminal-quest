@@ -141,11 +141,11 @@ def fetch_feed_page(
             """
             SELECT id, title, created_at
             FROM feed_events
-            WHERE (created_at < ?) OR (created_at = ? AND id < ?)
+            WHERE (created_at, id) < (?, ?)
             ORDER BY created_at DESC, id DESC
             LIMIT ?
             """,
-            (cursor_ts, cursor_ts, cursor_id, limit + 1),
+            (cursor_ts, cursor_id, limit + 1),
         ).fetchall()
 
     has_more = len(rows) > limit

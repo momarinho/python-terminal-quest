@@ -1,4 +1,4 @@
 hints:
-  - "Protect read paths with cache-aside TTL storage (pre-provided `InMemoryRedisCache`) + explicit write invalidation (`delete`), paired with a sliding-window timestamp `deque` rate limiter (`429` + `Retry-After`)."
-  - "Implement `SlidingWindowRateLimiter.allow` in `rate_limiter.py` pruning `<= now - window_seconds` and computing `math.ceil` cooldown when over limit, then wire `GET /products/{sku}` and `PUT /products/{sku}` in `app.py`."
-  - "Edge cases: read `X-Client-ID` defaulting to `'anon'`; return `HTTPException(429, headers={'Retry-After': str(max(1, retry_after))})`; inject `response: Response` on `GET /products/{sku}` setting `X-Cache: HIT | MISS` (`404` if missing); invalidate `cache.delete(f'product:{sku}')` on `PUT`."
+  - "Layer the two protections cleanly: enforce the sliding-window rate limit before serving `/products/{sku}`, and separate cache-aside reads (`X-Cache: HIT` vs `MISS`) from explicit cache invalidation on writes."
+  - "In `SlidingWindowRateLimiter.allow`, evict timestamps older than or equal to the window cutoff from the left of the client's `deque` before checking the limit; when rejecting, round up the wait time until the oldest remaining timestamp expires."
+  - "Check the endpoint edge cases: default missing `X-Client-ID` headers to `\"anon\"`, attach `Retry-After` (minimum `1` second) on `429` responses, avoid caching `404` misses on `GET`, and delete the SKU cache key after a successful `PUT`."

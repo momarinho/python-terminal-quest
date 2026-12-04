@@ -71,7 +71,7 @@ class CircuitBreaker:
 
         try:
             result = fn()
-        except BaseException:
+        except Exception:
             with self._lock:
                 if is_probe:
                     if call_generation == self._generation and self._state == "HALF_OPEN":

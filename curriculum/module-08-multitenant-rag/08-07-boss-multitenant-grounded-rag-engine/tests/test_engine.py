@@ -84,6 +84,7 @@ def test_end_to_end_grounded_answer_and_pre_retrieval_acl() -> None:
     assert resp.grounded is True
     assert resp.abstained is False
     assert resp.used_fallback is False
+    assert resp.reason == "verified"
     assert resp.citations == ("acme-sec:0",)
     assert len(llm.calls) == 1
     assert "globex" not in llm.calls[0][2].lower()
@@ -102,6 +103,7 @@ def test_cross_tenant_and_restricted_queries_abstain_without_calling_llm() -> No
     assert cross.abstained is True
     assert cross.grounded is False
     assert cross.citations == ()
+    assert cross.reason == "insufficient_evidence"
     assert len(llm.calls) == 0
 
     restricted = engine.answer(alice, "cold HSM storage")
@@ -120,6 +122,7 @@ def test_hallucinated_citation_or_unsupported_claim_abstains() -> None:
     resp_cite = bad_cite_engine.answer(alice, "API keys rotate")
     assert resp_cite.abstained is True
     assert resp_cite.grounded is False
+    assert resp_cite.reason == "invalid_citations"
     assert resp_cite.answer == ABSTENTION_TEXT
 
     bad_claim_engine = MultiTenantRagEngine(

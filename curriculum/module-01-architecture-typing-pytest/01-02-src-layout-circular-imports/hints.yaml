@@ -1,4 +1,4 @@
 hints:
-  - "Break circular dependencies unidirectionally (`domain <- ports <- service`) so models import nothing local and `ports.py` references domain types only inside `if TYPE_CHECKING:`."
-  - "Remove the circular `service` import from `domain.py` adding `ShipmentOrder` invariant checks, put `CarrierPort` behind `TYPE_CHECKING` in `ports.py`, and wire `DispatchService` (`dispatch`, `dispatch_batch`, `booked_history`) in `service.py`."
-  - "Edge cases: strip `order_id` and `destination` in `ShipmentOrder`/`DispatchService` rejecting blank values with `ValueError`, use `status='DISPATCHED'`, and return a shallow copy from `booked_history()`."
+  - "Trace the import graph across `domain.py`, `ports.py`, and `service.py`—which layer is creating the cycle by reaching upward into a higher layer?"
+  - "If `ports.py` only mentions a domain class in a type annotation, how can you defer annotation evaluation so `ports.py` never loads `domain.py` at runtime? What invariant should `ShipmentOrder` reject right after initialization?"
+  - "Check your `DispatchService` boundaries: what happens when inputs carry leading/trailing whitespace, or when a caller mutates the list returned by `booked_history()`?"

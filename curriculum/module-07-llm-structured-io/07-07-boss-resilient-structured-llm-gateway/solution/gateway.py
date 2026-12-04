@@ -5,7 +5,7 @@ import time
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Literal
+from typing import Literal, cast
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from router import (
@@ -49,6 +49,19 @@ class StructuredGatewayResponse[ModelT: BaseModel]:
     total_cost_usd: Decimal
     fallback_used: bool
     scrubbed_messages: list[ChatMessage]
+    cache_hit: bool = False
+
+
+type _CacheKey = tuple[str, type[BaseModel], tuple[tuple[str, str], ...], int]
+
+
+@dataclass(frozen=True)
+class _CachedStructuredEntry:
+    provider: str
+    data: BaseModel
+    input_tokens: int
+    output_tokens: int
+    stored_at: float
 
 
 _FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL | re.IGNORECASE)
@@ -102,13 +115,18 @@ class ResilientLlmGateway:
         self,
         endpoints: Sequence[ProviderEndpoint],
         *,
+        cache_ttl_sec: float = 60.0,
         failure_threshold: int = 2,
         recovery_timeout_sec: float = 30.0,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         if not endpoints:
             raise ValueError("At least one ProviderEndpoint is required")
+        if cache_ttl_sec < 0:
+            raise ValueError("cache_ttl_sec must be >= 0")
         self._endpoints = list(endpoints)
+        self._cache_ttl_sec = cache_ttl_sec
+        self._clock = clock
         self._breakers = {
             ep.name: ProviderCircuitBreaker(
                 failure_threshold=failure_threshold,
@@ -117,11 +135,17 @@ class ResilientLlmGateway:
             )
             for ep in self._endpoints
         }
+        self._cache: dict[_CacheKey, _CachedStructuredEntry] = {}
+        self._cache_hits = 0
         self._ledger_total_usd = Decimal("0.000000")
 
     @property
     def ledger_total_usd(self) -> Decimal:
         return self._ledger_total_usd
+
+    @property
+    def cache_hits(self) -> int:
+        return self._cache_hits
 
     def breaker_state(self, provider_name: str) -> CircuitState:
         return self._breakers[provider_name].state
@@ -154,6 +178,7 @@ class ResilientLlmGateway:
     def complete_structured[ModelT: BaseModel](
         self,
         *,
+        tenant_id: str = "default",
         system_prompt: str,
         history: list[ChatMessage],
         current_query: str,
@@ -165,6 +190,8 @@ class ResilientLlmGateway:
     ) -> StructuredGatewayResponse[ModelT]:
         if max_retries < 0:
             raise ValueError("max_retries must be non-negative")
+        if max_request_cost_usd is not None and max_request_cost_usd < Decimal("0"):
+            raise ValueError("max_request_cost_usd must be non-negative")
 
         base_messages, base_input_tokens = trim_and_scrub_messages(
             system_prompt,
@@ -173,9 +200,30 @@ class ResilientLlmGateway:
             max_input_tokens,
         )
 
+        cache_key: _CacheKey = (
+            tenant_id,
+            schema,
+            tuple((m.role, m.content) for m in base_messages),
+            max_output_tokens,
+        )
+        now = self._clock()
+        cached = self._cache.get(cache_key)
+        if cached is not None and now - cached.stored_at < self._cache_ttl_sec:
+            self._cache_hits += 1
+            cached_data = cast(ModelT, cached.data.model_copy(deep=True))
+            return StructuredGatewayResponse(
+                provider=cached.provider,
+                data=cached_data,
+                attempts=0,
+                input_tokens=cached.input_tokens,
+                output_tokens=cached.output_tokens,
+                total_cost_usd=Decimal("0.000000"),
+                fallback_used=False,
+                scrubbed_messages=base_messages,
+                cache_hit=True,
+            )
+
         if max_request_cost_usd is not None:
-            if max_request_cost_usd < Decimal("0"):
-                raise ValueError("max_request_cost_usd must be non-negative")
             active_eps = [ep for ep in self._endpoints if self._breakers[ep.name].state != "OPEN"]
             if active_eps and all(
                 calculate_cost_usd(base_input_tokens, 0, ep.pricing) > max_request_cost_usd
@@ -209,6 +257,13 @@ class ResilientLlmGateway:
             try:
                 json_text = extract_json_object(usage.text)
                 parsed = schema.model_validate_json(json_text)
+                self._cache[cache_key] = _CachedStructuredEntry(
+                    provider=ep.name,
+                    data=parsed.model_copy(deep=True),
+                    input_tokens=base_input_tokens,
+                    output_tokens=usage.output_tokens,
+                    stored_at=self._clock(),
+                )
                 return StructuredGatewayResponse(
                     provider=ep.name,
                     data=parsed,
@@ -218,6 +273,7 @@ class ResilientLlmGateway:
                     total_cost_usd=request_cost,
                     fallback_used=any_fallback,
                     scrubbed_messages=base_messages,
+                    cache_hit=False,
                 )
             except (ValidationError, ValueError) as exc:
                 last_error = str(exc)

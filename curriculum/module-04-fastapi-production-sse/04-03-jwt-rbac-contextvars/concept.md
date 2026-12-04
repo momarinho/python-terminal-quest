@@ -2,6 +2,8 @@
 
 Production APIs must distinguish **authentication** (`401 Unauthorized`: who are you?) from **authorization** (`403 Forbidden`: you are authenticated, but lack the role), while propagating `X-Request-ID` safely across concurrent async handlers using `contextvars.ContextVar`.
 
+> **Pedagogical Transition (`04-02 -> 04-03 -> 04-07`):** In `04-02`, you built RFC 9457 `application/problem+json` exception handlers. Here in `04-03`, we deliberately step back to FastAPI's built-in `HTTPException` (`401` / `403`) so you can isolate PyJWT claim verification, RBAC dependency factories, and `contextvars` middleware lifecycle without repeating RFC 9457 wiring. In the `04-07` Boss Fight, you will unify both—translating JWT/RBAC (`UnauthorizedError`, `ForbiddenError`), validation, and rate-limit failures into RFC 9457 responses tagged with `REQUEST_ID_CTX`.
+
 ### Explicit Contracts
 
 1. **`security.py` (PyJWT HS256 & RBAC):**

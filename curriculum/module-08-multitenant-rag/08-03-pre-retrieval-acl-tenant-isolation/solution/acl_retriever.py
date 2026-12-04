@@ -91,7 +91,10 @@ class MultiTenantRetriever:
         self._dim: int | None = None
 
     def add_chunks(self, chunks: Sequence[AclDocumentChunk]) -> None:
-        """Validate and store tenant document chunks."""
+        """Validate all chunks atomically and store tenant document chunks."""
+        expected_dim = self._dim
+        batch_ids: set[str] = set()
+        validated: list[AclDocumentChunk] = []
         for chunk in chunks:
             if not chunk.tenant_id.strip():
                 raise ValueError(f"Blank tenant_id for chunk {chunk.chunk_id}")
@@ -99,14 +102,18 @@ class MultiTenantRetriever:
                 raise ValueError(f"Invalid visibility: {chunk.visibility}")
             if not chunk.embedding:
                 raise ValueError(f"Empty embedding for chunk {chunk.chunk_id}")
-            if self._dim is None:
-                self._dim = len(chunk.embedding)
-            elif len(chunk.embedding) != self._dim:
+            if expected_dim is None:
+                expected_dim = len(chunk.embedding)
+            elif len(chunk.embedding) != expected_dim:
                 raise ValueError(f"Embedding dimension mismatch for {chunk.chunk_id}")
-            if chunk.chunk_id in self._seen_ids:
+            if chunk.chunk_id in self._seen_ids or chunk.chunk_id in batch_ids:
                 raise ValueError(f"Duplicate chunk_id: {chunk.chunk_id}")
-            self._seen_ids.add(chunk.chunk_id)
-            self._chunks.append(chunk)
+            batch_ids.add(chunk.chunk_id)
+            validated.append(chunk)
+
+        self._dim = expected_dim
+        self._seen_ids.update(batch_ids)
+        self._chunks.extend(validated)
 
     def authorized_chunks(self, principal: Principal) -> list[AclDocumentChunk]:
         """Return only chunks authorized for principal."""

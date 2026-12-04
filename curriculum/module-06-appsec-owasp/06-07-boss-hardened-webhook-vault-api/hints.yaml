@@ -1,9 +1,4 @@
 hints:
-- Split `auth.py`, `ssrf_guard.py`, and `vault.py` into pure security helpers so `app.py`
-  handles HTTP status mapping (`401`, `400`, `404`, `422`) and middleware cleanly.
-- On missing/unknown `X-API-Key`, ensure `authenticate_tenant` always calls `verify_api_secret`
-  against `dummy_hash`, and attach the 3 required security headers inside `@app.middleware('http')`
-  so errors receive them too.
-- Scope artifacts to `base_dir / tenant_id`, forbid unknown fields with `ConfigDict(extra='forbid')`,
-  map `BlockedTargetError`/`ValueError` from SSRF or vault checks to HTTP `400`, and
-  let missing files return HTTP `404`.
+- "How can you structure auth.py, ssrf_guard.py, and vault.py as pure, independently testable guards so app.py only handles request schemas, dependency injection, security headers, and safe HTTP status mapping?"
+- "Which invalid X-API-Key shapes (missing header, wrong dot count, unknown tenant) could short-circuit before scrypt verification if you aren't careful, and where must security headers be applied so 4xx responses receive them too?"
+- "Trace each route's failure modes: how does pin_webhook_url prevent DNS rebinding before fetcher runs, how does vault confinement distinguish unsafe paths/extensions/oversized payloads (400) from missing files (404), and why must HTTP 400 details never embed raw ValueError messages?"

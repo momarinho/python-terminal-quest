@@ -1,4 +1,4 @@
 hints:
-  - "In `security.py`, verify HS256 JWTs with `algorithms=['HS256']` and `options={'require': ['exp', 'sub', 'role']}`, raising `HTTPException(401)` on any missing header, bad scheme, or `jwt.PyJWTError`, and `HTTPException(403)` in `require_roles`."
-  - "In `observability.py`, store `token = REQUEST_ID_CTX.set(req_id)` before `await call_next(request)` and always call `REQUEST_ID_CTX.reset(token)` inside `finally:`."
-  - "Edge cases: strip incoming `X-Request-ID` (fall back to `uuid.uuid4()` if blank), default `status_code = 500` before `try:` so unhandled exceptions still record `errors_total` and emit a structured log entry."
+  - "Separate authentication from authorization in `security.py`: when a `Bearer` token is missing, malformed, expired, or fails HS256 claim checks, return `401`; when a valid user's role is not allowed, return `403`."
+  - "What happens to `REQUEST_ID_CTX` if a downstream route raises an exception before the HTTP middleware finishes? Save the token returned when setting `REQUEST_ID_CTX` and always reset it inside a `finally:` block."
+  - "Check two edge cases in `observability.py`: strip incoming `X-Request-ID` values before falling back to a generated UUID, and initialize the tracked status code to `500` before `try:` so unhandled exceptions still emit a log record and increment `errors_total`."

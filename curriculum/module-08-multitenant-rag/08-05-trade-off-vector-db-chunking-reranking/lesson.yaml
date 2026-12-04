@@ -12,53 +12,65 @@ tags:
   - "Chunking"
   - "Reranking"
 assessment:
-  scenario: "Your platform team is reviewing the architecture of a multi-tenant B2B RAG system storing 400,000 document chunks alongside PostgreSQL billing and RBAC tables."
+  scenario: "Your platform team is reviewing the architecture of a multi-tenant B2B RAG system storing 400,000 document chunks alongside PostgreSQL billing and RBAC tables under a strict p95 latency and accuracy budget."
   questions:
     - id: "q-pgvector-vs-dedicated"
       prompt: "Decision A: Your SaaS already runs PostgreSQL 16 with strict tenant_id and role tables, and expects ~400,000 chunks over the next year. A colleague proposes deploying a separate managed Vector DB cluster. What is the strongest engineering decision?"
       multi_select: false
       options:
         - id: "stay-on-postgres"
-          label: "Use PostgreSQL + pgvector (HNSW) + native tsvector/GIN FTS inside the existing database so pre-retrieval ACL joins and chunk updates stay ACID-consistent without dual-write drift."
+          label: "Keep chunks in PostgreSQL with pgvector (HNSW) and tsvector/GIN FTS so pre-retrieval ACL joins and chunk updates stay ACID-consistent without sync drift."
           is_correct: true
-          explanation: "At ~400k chunks, pgvector + tsvector in PostgreSQL provides hybrid search with transactional ACL consistency and zero cross-system sync pipelines."
-        - id: "separate-vectordb-always"
-          label: "Always deploy a dedicated Vector DB even at 400k chunks because PostgreSQL cannot filter rows by tenant_id before vector search."
+          explanation: "At ~400k chunks (well below tens-of-millions scale, though larger than a <200k-token single prompt), pgvector + tsvector in PostgreSQL gives hybrid search, structured SQL filtering, and ACID-consistent pre-retrieval ACLs with zero dual-write sync pipelines."
+        - id: "separate-vectordb-required"
+          label: "Provision a dedicated Vector DB cluster now because pgvector cannot combine HNSW vector search with relational WHERE tenant_id predicates in one query."
           is_correct: false
-          explanation: "PostgreSQL natively supports relational WHERE tenant_id = ... AND role IN (...) filters alongside pgvector and GIN FTS indexes in one query plan."
-        - id: "drop-acl-sync"
-          label: "Move chunks to a separate Vector DB without storing tenant metadata, and filter permissions in Python after fetching top-100 vectors."
+          explanation: "PostgreSQL natively supports relational WHERE tenant_id = ... AND role IN (...) predicates alongside pgvector HNSW and GIN FTS indexes in one query plan; dedicated vector DBs pay off only at tens-of-millions scale or independent high-QPS ANN workloads."
+        - id: "mirror-without-acl"
+          label: "Sync chunks to a separate Vector DB without RBAC metadata and filter permissions in FastAPI after fetching top-200 vectors to avoid role-update backfills."
           is_correct: false
-          explanation: "Post-retrieval filtering risks top-K starvation and cross-tenant data leakage."
+          explanation: "Post-retrieval filtering risks top-K starvation and cross-tenant data leakage; ACL predicates must be pushed down pre-retrieval (and into any semantic cache)."
+        - id: "stuff-full-corpus"
+          label: "Skip vector and FTS indexing altogether and pass all 400,000 chunks into a single long-context LLM prompt with prompt caching on every user request."
+          is_correct: false
+          explanation: "400,000 chunks (~200M+ tokens) vastly exceeds the <200k-token (~500-page) full-context gate; context stuffing only replaces retrieval for genuinely small corpora."
     - id: "q-chunk-size-tradeoff"
       prompt: "Decision B: Engineers debate chunk sizes for technical runbooks. Which two trade-offs accurately describe going too small (40 tokens) vs too large (2,000 tokens)?"
       multi_select: true
       options:
         - id: "too-small-fragments"
-          label: "Overly tiny chunks fragment procedures and conditions across boundaries, forcing retrieval to pull many disconnected fragments to reconstruct one rule."
+          label: "Overly tiny chunks (40 tokens) sever preconditions and headers from rules, forcing retrieval to stitch disconnected fragments to rebuild one answer."
           is_correct: true
-          explanation: "When a rule spans 3-4 sentences, tiny chunks split preconditions from actions and reduce self-contained evidence."
+          explanation: "When a procedural rule or exception spans multiple sentences, 40-token chunks sever preconditions and entities—whereas 500–800 token policy chunks (or small-to-big parent expansion) keep rules intact."
         - id: "too-large-dilutes"
-          label: "Overly huge chunks dilute embedding specificity and inject irrelevant paragraphs into the prompt, increasing token cost and 'lost-in-the-middle' distraction."
+          label: "Overly huge chunks (2,000 tokens) dilute embedding specificity across topics, inflate prompt token cost, and risk silent embedding-model truncation."
           is_correct: true
-          explanation: "Large chunks blend unrelated topics into one vector and waste context budget on off-topic text."
+          explanation: "2,000-token chunks blend unrelated topics into one vector, risk silent embedding-model truncation at token limits, and bloat context with off-topic text."
         - id: "larger-always-higher-precision"
-          label: "Larger chunks always improve precision@K and citation granularity because the LLM receives entire manuals per chunk."
+          label: "Flat 2,000-token chunks improve citation precision and recall simultaneously because every retrieved hit already includes surrounding manual sections."
           is_correct: false
-          explanation: "Coarse 2,000-token chunks worsen citation precision and bury the relevant sentence inside noisy surrounding text."
+          explanation: "Coarse 2,000-token chunks degrade citation precision; if full-section reasoning is required on structured rule-and-exception manuals, use small-to-big parent expansion or tree-based Vectorless RAG rather than oversized flat chunks."
+        - id: "agentic-chunking-bulk"
+          label: "Running LLM agentic chunking over all 400,000 runbook chunks produces deterministic chunk IDs with lower ingestion cost than sentence splitting."
+          is_correct: false
+          explanation: "LLM agentic chunking is slow, expensive, and non-deterministic on bulk corpora; reserve it for small sets of complex tables or contracts, and use deterministic sentence/header chunking at scale."
     - id: "q-reranking-strategy"
       prompt: "Decision C: Top-5 recall looks good in candidate generation (top-50 hybrid BM25+RRF), but irrelevant chunks still sneak into positions 1-3. How should you integrate a cross-encoder reranker without blowing p95 latency?"
       multi_select: false
       options:
         - id: "two-stage-rerank"
-          label: "Keep fast hybrid BM25+vector RRF as stage 1 to fetch top-K candidates (e.g. top-30 to top-50), and run the cross-encoder reranker only on those candidates to pick the final top-5."
+          label: "Keep ACL-filtered BM25+vector RRF as Stage 1 to fetch a bounded shortlist (e.g., top 30–50), and run the cross-encoder only on that shortlist for top-5."
           is_correct: true
-          explanation: "Two-stage retrieval bounds expensive query-document cross-attention to a small candidate set while dramatically improving top-5 ordering."
-        - id: "rerank-full-corpus"
-          label: "Score all 400,000 chunks directly with the cross-encoder on every user query and remove BM25 and embeddings."
+          explanation: "Two-stage retrieval bounds expensive joint [query; doc] cross-attention (which catches token interaction and negation nuances bi-encoders miss) to an already ACL-filtered shortlist (typically 30–200 candidates -> top 5–10)."
+        - id: "rerank-top-5000"
+          label: "Expand Stage-1 RRF to top-5,000 candidates per query before cross-encoder reranking so subtle negation clauses are never dropped before Stage 2."
           is_correct: false
-          explanation: "Cross-encoders require running a transformer forward pass per (query, chunk) pair, making full-corpus scoring orders of magnitude too slow."
+          explanation: "Cross-encoders run O(N) joint transformer forward passes per (query, chunk) pair; scoring 5,000 candidates per query blows p95 latency, whereas 30–200 candidates balances recall and latency."
         - id: "rerank-before-acl"
-          label: "Run the cross-encoder over all tenants' chunks first, then apply ACL checks to the top-5 reranked outputs."
+          label: "Batch global top-50 candidates across concurrent tenants in the cross-encoder first, then enforce tenant and role ACL checks on the top-5 outputs."
           is_correct: false
-          explanation: "Reranking before ACL filtering wastes compute on unauthorized chunks and suffers from top-K starvation."
+          explanation: "Reranking before ACL filtering wastes GPU/CPU budget on unauthorized chunks and reintroduces top-K starvation and cross-tenant leakage."
+        - id: "cross-encoder-only-partition"
+          label: "Replace Stage-1 BM25 and HNSW with direct cross-encoder scoring over the tenant's partition, since cross-encoders precompute chunk embeddings faster."
+          is_correct: false
+          explanation: "Cross-encoders cannot precompute independent chunk vectors; they execute joint [query; chunk] attention at query time, making full-partition scoring orders of magnitude too slow."

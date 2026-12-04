@@ -69,6 +69,10 @@ class MCPRPCError(Exception):
         self.data = data
 
 
+class ToolExecutionError(Exception):
+    """Raised for recoverable application-level tool failures returned as isError=True."""
+
+
 class _PolicyViolation(PermissionError):
     """Internal policy denial mapped to JSON-RPC POLICY_DENIED."""
 
@@ -110,6 +114,12 @@ class PurgeTenantDocArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
     relative_path: str = Field(min_length=1)
     reason: str = Field(min_length=3)
+
+
+class ExportAuditBundleArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    pattern: str = Field(min_length=1)
+    target_dir: str = Field(min_length=1)
 
 
 @dataclass(frozen=True)
@@ -167,6 +177,7 @@ class HardenedMCPServer:
         base_dir: Path,
         resolver: Callable[[str], list[str]],
         fetcher: Callable[[str], tuple[int, str | None, str]],
+        cmd_runner: Callable[[list[str]], str] | None = None,
         clock: Callable[[], str] | None = None,
         max_bytes: int = 16_384,
         max_redirects: int = 3,
@@ -174,6 +185,7 @@ class HardenedMCPServer:
         self._base_dir = base_dir
         self._resolver = resolver
         self._fetcher = fetcher
+        self._cmd_runner = cmd_runner or (lambda argv: " ".join(argv))
         self._clock = clock or _default_clock
         self._max_bytes = max_bytes
         self._max_redirects = max_redirects
@@ -200,6 +212,13 @@ class HardenedMCPServer:
                 args_model=PurgeTenantDocArgs,
                 side_effect=True,
                 requires_approval=True,
+            ),
+            "export_audit_bundle": _ToolDef(
+                name="export_audit_bundle",
+                description="Export an archive from a confined directory inside the caller tenant's workspace.",
+                args_model=ExportAuditBundleArgs,
+                side_effect=True,
+                requires_approval=False,
             ),
         }
 
@@ -296,9 +315,9 @@ class HardenedMCPServer:
 
         return None if not has_id else json.dumps(_error_response(req_id, METHOD_NOT_FOUND, f"Method not found: {method}"))
 
-    def _confine_tenant_file(self, ctx: CallerContext, relative_path: str) -> Path:
+    def _confine_tenant_path(self, ctx: CallerContext, relative_path: str, *, expect_dir: bool = False) -> Path:
         if not relative_path or not relative_path.strip():
-            raise _PolicyViolation("File path cannot be blank")
+            raise _PolicyViolation("Path cannot be blank")
         if "\x00" in relative_path:
             raise _PolicyViolation("Null byte detected in path")
 
@@ -318,14 +337,24 @@ class HardenedMCPServer:
                 raise _PolicyViolation(f"Symlink component forbidden: {part}")
 
         resolved_target = (tenant_root / rel).resolve()
-        if not resolved_target.is_relative_to(resolved_root) or resolved_target == resolved_root:
+        if not resolved_target.is_relative_to(resolved_root):
+            raise _PolicyViolation("Resolved path escapes tenant workspace")
+
+        if expect_dir:
+            if not resolved_target.exists():
+                raise ToolExecutionError(f"Directory not found: {relative_path}")
+            if not resolved_target.is_dir():
+                raise ToolExecutionError(f"Target is not a directory: {relative_path}")
+            return resolved_target
+
+        if resolved_target == resolved_root:
             raise _PolicyViolation("Resolved path escapes tenant workspace")
 
         if resolved_target.suffix.lower() not in _ALLOWED_EXTENSIONS:
             raise _PolicyViolation(f"Disallowed file extension: {resolved_target.suffix}")
 
         if not resolved_target.exists():
-            raise _BadParameters(f"File not found: {relative_path}")
+            raise ToolExecutionError(f"File not found: {relative_path}")
         if not resolved_target.is_file():
             raise _PolicyViolation("Target is not a regular file")
         return resolved_target
@@ -350,7 +379,7 @@ class HardenedMCPServer:
 
     def _run_tool(self, tool: _ToolDef, validated: BaseModel, ctx: CallerContext) -> Any:
         if isinstance(validated, ReadTenantDocArgs):
-            target = self._confine_tenant_file(ctx, validated.relative_path)
+            target = self._confine_tenant_path(ctx, validated.relative_path)
             raw = target.read_bytes()
             if len(raw) > self._max_bytes:
                 raise _PolicyViolation(f"File exceeds max_bytes={self._max_bytes}")
@@ -372,12 +401,27 @@ class HardenedMCPServer:
             if len(body.encode("utf-8")) > self._max_bytes:
                 raise _PolicyViolation(f"Response exceeds max_bytes={self._max_bytes}")
             host = urlsplit(current_url).hostname or "external"
-            return _sanitize_untrusted(body, source=f"http:{host}")
+            sanitized = _sanitize_untrusted(body, source=f"http:{host}")
+            if status_code >= 400:
+                raise ToolExecutionError(f"HTTP {status_code}: {sanitized}")
+            return sanitized
 
         if isinstance(validated, PurgeTenantDocArgs):
-            target = self._confine_tenant_file(ctx, validated.relative_path)
+            target = self._confine_tenant_path(ctx, validated.relative_path)
             target.unlink()
             return {"deleted": validated.relative_path, "tenant_id": ctx.tenant_id}
+
+        if isinstance(validated, ExportAuditBundleArgs):
+            pattern = validated.pattern.strip()
+            target_dir = validated.target_dir.strip()
+            if not pattern or "\x00" in pattern or pattern.startswith("-"):
+                raise _PolicyViolation("Export pattern cannot be blank, contain null bytes, or start with '-'")
+            if not target_dir or "\x00" in target_dir or target_dir.startswith("-"):
+                raise _PolicyViolation("Target directory cannot be blank, contain null bytes, or start with '-'")
+            resolved_dir = self._confine_tenant_path(ctx, target_dir, expect_dir=True)
+            argv = ["tar", "-czf", "audit.tar.gz", "--", pattern, str(resolved_dir)]
+            output = self._cmd_runner(argv)
+            return {"argv": argv, "output": output, "tenant_id": ctx.tenant_id}
 
         raise RuntimeError(f"Unhandled tool: {tool.name}")
 
@@ -415,6 +459,9 @@ class HardenedMCPServer:
 
         try:
             output = self._run_tool(tool, validated, ctx)
+        except ToolExecutionError as exc:
+            self._record_audit(ctx, "tools/call", tool_name, "ALLOW", f"Tool error: {exc}")
+            return _success_response(req_id, {"content": [{"type": "text", "text": str(exc)}], "isError": True})
         except _PolicyViolation as exc:
             self._record_audit(ctx, "tools/call", tool_name, "DENY", str(exc))
             return _error_response(req_id, POLICY_DENIED, str(exc))
@@ -442,7 +489,7 @@ class HardenedMCPServer:
 
         rel_path = parts.path.lstrip("/")
         try:
-            target = self._confine_tenant_file(ctx, rel_path)
+            target = self._confine_tenant_path(ctx, rel_path)
             raw = target.read_bytes()
             if len(raw) > self._max_bytes:
                 raise _PolicyViolation(f"Resource exceeds max_bytes={self._max_bytes}")
@@ -450,7 +497,7 @@ class HardenedMCPServer:
         except _PolicyViolation as exc:
             self._record_audit(ctx, "resources/read", uri, "DENY", str(exc))
             return _error_response(req_id, POLICY_DENIED, str(exc))
-        except _BadParameters as exc:
+        except (ToolExecutionError, _BadParameters) as exc:
             self._record_audit(ctx, "resources/read", uri, "DENY", str(exc))
             return _error_response(req_id, INVALID_PARAMS, str(exc))
         except Exception:

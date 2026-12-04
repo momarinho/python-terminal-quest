@@ -32,6 +32,13 @@ class SeedChunk:
 
 @dataclass(frozen=True)
 class RagResponse:
+    """Response from MultiTenantRagReference with standardized ``reason`` codes.
+
+    ``reason`` is one of: ``"verified"``, ``"insufficient_evidence"``,
+    ``"missing_citations"``, ``"invalid_citations"``, ``"uncited_sentence"``,
+    or ``"unsupported_claims"``.
+    """
+
     answer: str
     citations: tuple[str, ...]
     grounded: bool
@@ -96,7 +103,7 @@ class MultiTenantRagReference:
                 citations=(),
                 grounded=False,
                 abstained=True,
-                reason="no_authorized_evidence",
+                reason="insufficient_evidence",
             )
 
         context = "\n".join(f"[{c.chunk_id}] {c.text}" for c in hits)
@@ -137,7 +144,7 @@ class MultiTenantRagReference:
                 for cid in known_cids:
                     support |= _content_tokens(evidence_by_id[cid].text)
                 if len(claim_tokens & support) / len(claim_tokens) < 0.65:
-                    return RagResponse(ABSTENTION_TEXT, (), False, True, "unsupported_claim")
+                    return RagResponse(ABSTENTION_TEXT, (), False, True, "unsupported_claims")
 
         return RagResponse(
             answer=raw_answer.strip(),

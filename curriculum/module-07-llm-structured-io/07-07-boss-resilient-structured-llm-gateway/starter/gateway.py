@@ -39,6 +39,7 @@ class StructuredGatewayResponse[ModelT: BaseModel]:
     total_cost_usd: Decimal
     fallback_used: bool
     scrubbed_messages: list[ChatMessage]
+    cache_hit: bool = False
 
 
 _FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL | re.IGNORECASE)
@@ -57,13 +58,18 @@ class ResilientLlmGateway:
         self,
         endpoints: Sequence[ProviderEndpoint],
         *,
+        cache_ttl_sec: float = 60.0,
         failure_threshold: int = 2,
         recovery_timeout_sec: float = 30.0,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         if not endpoints:
             raise ValueError("At least one ProviderEndpoint is required")
+        if cache_ttl_sec < 0:
+            raise ValueError("cache_ttl_sec must be >= 0")
         self._endpoints = list(endpoints)
+        self._cache_ttl_sec = cache_ttl_sec
+        self._clock = clock
         self._breakers = {
             ep.name: ProviderCircuitBreaker(
                 failure_threshold=failure_threshold,
@@ -73,10 +79,15 @@ class ResilientLlmGateway:
             for ep in self._endpoints
         }
         self._ledger_total_usd = Decimal("0.000000")
+        self._cache_hits = 0
 
     @property
     def ledger_total_usd(self) -> Decimal:
         return self._ledger_total_usd
+
+    @property
+    def cache_hits(self) -> int:
+        return self._cache_hits
 
     def breaker_state(self, provider_name: str) -> CircuitState:
         return self._breakers[provider_name].state
@@ -84,6 +95,7 @@ class ResilientLlmGateway:
     def complete_structured[ModelT: BaseModel](
         self,
         *,
+        tenant_id: str = "default",
         system_prompt: str,
         history: list[ChatMessage],
         current_query: str,
@@ -93,7 +105,7 @@ class ResilientLlmGateway:
         max_retries: int = 2,
         max_request_cost_usd: Decimal | None = None,
     ) -> StructuredGatewayResponse[ModelT]:
-        # TODO: Scrub/trim, enforce USD caps, cascade endpoints, and run bounded ValidationError repair loop
+        # TODO: Scrub/trim, check tenant-isolated TTL cache, enforce USD caps, cascade endpoints, and run bounded ValidationError repair loop
         raise NotImplementedError("TODO: ResilientLlmGateway.complete_structured")
 
     def stream_sse(

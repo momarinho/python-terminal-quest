@@ -1,51 +1,49 @@
 # Deterministic State Machine & Global Budgets
 
-Unbounded `while True:` agent loops turn transient verification failures into runaway bills. Production orchestrators use an **explicit finite-state machine** paired with an **atomic global budget ledger**.
+Unbounded `while True:` agent loops turn transient verification failures into runaway bills. Because an LLM is stateless and executes zero tools on its own, production reliability comes from **loop engineering** inside a deterministic harness: an **explicit finite-state machine** paired with an **atomic global budget ledger**.
 
-## 1. Allowed State Transitions (`ALLOWED_TRANSITIONS`)
+## FDE Production Framing & Failure Modes
 
-Model phases explicitly using `AgentPhase`:
+Every agent turn follows `Think (LLM) -> Act (Harness executes tool) -> Observe (Harness appends trimmed result)`. In production deployments, relying solely on the model's self-reported completion (`is_done`) creates three classic failure modes:
 
-* `"PLAN"` -> `{"ACT", "DONE", "HALTED"}`
-* `"ACT"` -> `{"VERIFY", "HALTED"}`
-* `"VERIFY"` -> `{"PLAN", "DONE", "HALTED"}`
-* `"DONE"` -> `set()` (terminal)
-* `"HALTED"` -> `set()` (terminal)
+* **The Lying Loop:** The model claims the task is complete even though tests, schemas, or invariants failed. Never trust `is_done` on faith—enforce a deterministic `VERIFY` phase before transitioning to `DONE`, and feed verification failures back into context (`VERIFY -> PLAN`) so the loop self-corrects.
+* **Infinite Re-Planning / Endless Loops:** ReAct pays for a heavy reasoning call on every step, whereas Plan-and-Execute plans upfront and re-plans on failure—but both can spiral if re-planning is uncapped. Binding `max_verify_cycles` alongside hard code safety stops (`max_steps`, `max_tokens`, `max_usd`) guarantees termination even when an LLM refuses to converge.
+* **Partial-Charge & Float-Drift Leaks:** Using binary `float` for USD metering or charging counters *after* budget checks fail corrupts spend telemetry and lets multi-step retries overshoot customer caps.
 
-Any transition outside `ALLOWED_TRANSITIONS` (such as `"PLAN" -> "VERIFY"` or moving out of `"DONE"` / `"HALTED"`) must raise `InvalidTransitionError`.
+## 1. Phase Transition Contract (`ALLOWED_TRANSITIONS`)
 
-## 2. Exact `GlobalBudget` & `BudgetLedger`
+Model execution phases explicitly via `AgentPhase` (`"PLAN"`, `"ACT"`, `"VERIFY"`, `"DONE"`, `"HALTED"`):
 
-* `GlobalBudget` (Pydantic `BaseModel` with `extra="forbid"`):
-  * `max_steps: int` (`>= 1`)
-  * `max_tokens: int` (`>= 1`)
-  * `max_usd: Decimal` (`> 0`)
-* `BudgetLedger`:
-  * Tracks `steps_used: int = 0`, `tokens_used: int = 0`, and `usd_spent: Decimal = Decimal("0")` (always use `Decimal`, never binary `float`).
-  * `can_afford(steps: int, tokens: int, cost_usd: Decimal) -> HaltReason | None`:
-    * Raises `ValueError` if `steps < 0`, `tokens < 0`, or `cost_usd < 0`.
-    * Checks in order:
-      1. `steps_used + steps > budget.max_steps` -> `"STEP_BUDGET_EXCEEDED"`
-      2. `tokens_used + tokens > budget.max_tokens` -> `"TOKEN_BUDGET_EXCEEDED"`
-      3. `usd_spent + cost_usd > budget.max_usd` -> `"USD_BUDGET_EXCEEDED"`
-      4. Otherwise returns `None`.
-  * `consume(steps: int, tokens: int, cost_usd: Decimal) -> None`:
-    * Calls `can_afford(...)`. If a `HaltReason` is returned, raises `BudgetExceededError(reason)` **without mutating** `steps_used`, `tokens_used`, or `usd_spent`.
-    * Otherwise updates all three counters atomically.
-  * Expose `remaining_steps`, `remaining_tokens`, and `remaining_usd` properties.
+* `"PLAN"` may transition to `"ACT"`, `"DONE"`, or `"HALTED"`.
+* `"ACT"` may transition to `"VERIFY"` or `"HALTED"`.
+* `"VERIFY"` may transition to `"PLAN"`, `"DONE"`, or `"HALTED"`.
+* `"DONE"` and `"HALTED"` are **terminal** phases (`frozenset()`): no outbound transitions are permitted.
 
-## 3. `AgentStateMachine` Execution (`run`)
+**Invariant:** Any transition outside `ALLOWED_TRANSITIONS`—whether proposed by a handler during execution or invoked via `AgentStateMachine.transition(...)`—must raise `InvalidTransitionError` without altering `self.phase` or `self.history`.
 
-`AgentStateMachine(budget: GlobalBudget, handler: PhaseHandler)` drives `PLAN -> ACT -> VERIFY -> DONE`:
+## 2. Atomic Global Budget Contract (`GlobalBudget` & `BudgetLedger`)
 
-1. Initialize `phase = "PLAN"`, `context = {"goal": goal}`, and `verify_failures = 0`.
-2. Before running the handler for the current phase:
-   * Check `ledger.can_afford(steps=1, tokens=0, cost_usd=Decimal("0"))`. If `"STEP_BUDGET_EXCEEDED"`, transition to `"HALTED"` with `halt_reason = "STEP_BUDGET_EXCEEDED"` and stop.
-3. Dispatch to `handler.on_plan(context, step)` / `on_act(...)` / `on_verify(...)` (where `step = ledger.steps_used + 1`), receiving a `PhaseOutput(next_phase, summary, tokens_used, cost_usd)`.
-4. Charge `ledger.consume(steps=1, tokens=output.tokens_used, cost_usd=output.cost_usd)`.
-   * If `BudgetExceededError` is raised, transition `self.phase -> "HALTED"` with `halt_reason = exc.reason` and stop cleanly.
-5. Validate `output.next_phase in ALLOWED_TRANSITIONS[self.phase]` (raise `InvalidTransitionError` on illegal jumps).
-6. If `self.phase == "VERIFY"` and `output.next_phase == "PLAN"`:
-   * Increment `verify_failures`. If `verify_failures >= max_verify_cycles`, transition `"VERIFY" -> "HALTED"` with `halt_reason = "VERIFICATION_EXHAUSTED"` and stop.
-7. Otherwise transition to `output.next_phase`, record a `TransitionRecord` in `history`, and if `"DONE"`, stop with `halt_reason = "COMPLETED"`.
-8. Return a `RunResult` containing `final_phase`, `halt_reason`, `steps_used`, `tokens_used`, `usd_spent`, `remaining_steps`, `remaining_tokens`, `remaining_usd`, and `history`.
+* `GlobalBudget` (`BaseModel`, `extra="forbid"`): enforces hard ceilings `max_steps >= 1`, `max_tokens >= 1`, and `max_usd: Decimal > 0`.
+* `BudgetLedger`: initializes `steps_used = 0`, `tokens_used = 0`, and `usd_spent = Decimal("0")` (exact `Decimal` arithmetic throughout—never binary `float`), and exposes `remaining_steps`, `remaining_tokens`, and `remaining_usd` properties.
+* `can_afford(steps: int, tokens: int, cost_usd: Decimal) -> HaltReason | None`:
+  * **Input invariant:** Negative `steps`, `tokens`, or `cost_usd` must raise `ValueError`.
+  * **Precedence invariant:** Checks ceilings in order—steps (`"STEP_BUDGET_EXCEEDED"`), tokens (`"TOKEN_BUDGET_EXCEEDED"`), then USD (`"USD_BUDGET_EXCEEDED"`)—returning the first breached `HaltReason` or `None` if affordable.
+* `consume(steps: int, tokens: int, cost_usd: Decimal) -> None`:
+  * **Atomicity invariant:** If `can_afford(...)` returns a `HaltReason`, raise `BudgetExceededError(reason)` with **zero mutation** to `steps_used`, `tokens_used`, or `usd_spent`. Only when all three ceilings hold may all three counters advance together.
+
+## 3. State Machine Execution Invariants (`AgentStateMachine`)
+
+`AgentStateMachine(budget: GlobalBudget, handler: PhaseHandler)` orchestrates `PhaseHandler` (`on_plan`, `on_act`, `on_verify`) returning `PhaseOutput(next_phase, summary, tokens_used, cost_usd)` and records `TransitionRecord` entries into `RunResult(final_phase, halt_reason, steps_used, tokens_used, usd_spent, remaining_steps, remaining_tokens, remaining_usd, history)`.
+
+* **Initialization & context:** `run(goal: str, *, max_verify_cycles: int = 3) -> RunResult` requires `max_verify_cycles >= 1`, starts in `"PLAN"` with `context = {"goal": goal}`, and passes `(context, step)` (1-based `step = ledger.steps_used + 1`) to the active phase callback.
+* **Pre-dispatch step guard:** Before calling a handler, verify at least `1` step remains in `BudgetLedger`; if not, transition to `"HALTED"` with `halt_reason = "STEP_BUDGET_EXCEEDED"`.
+* **Non-overshoot charging:** Charge every handler invocation via `ledger.consume(steps=1, tokens=output.tokens_used, cost_usd=output.cost_usd)`. If `BudgetExceededError` is raised, transition to `"HALTED"` with `halt_reason = exc.reason` so `RunResult` never exceeds configured ceilings.
+* **Illegal transition rejection:** Validate `output.next_phase` against `ALLOWED_TRANSITIONS[self.phase]`, raising `InvalidTransitionError` on illegal jumps (such as `"PLAN" -> "VERIFY"`).
+* **Bounded verification retries:** Count `"VERIFY" -> "PLAN"` failure cycles; upon reaching `max_verify_cycles` failures, halt cleanly with `final_phase = "HALTED"` and `halt_reason = "VERIFICATION_EXHAUSTED"` instead of cycling again.
+* **Completion:** Transitioning to `"DONE"` terminates the run with `halt_reason = "COMPLETED"`.
+
+## Recommended FDE Reading
+
+* [Building effective agents — Anthropic](https://www.anthropic.com/research/building-effective-agents)
+* [Semantic Conventions for GenAI Agent & Framework Spans](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md)
+* [What is Loop Engineering?](https://outcomeschool.com/blog/what-is-loop-engineering)

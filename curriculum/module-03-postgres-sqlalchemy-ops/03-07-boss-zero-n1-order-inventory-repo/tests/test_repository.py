@@ -92,3 +92,53 @@ def test_optimistic_locking_conflict_and_cancel_order_restores_stock() -> None:
 
     with Session(engine) as session, pytest.raises(ValueError):
         cancel_order(session, reserved.id)
+
+
+def test_reserve_and_cancel_order_enforce_query_count_budgets() -> None:
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+
+    items = [(f"BATCH-{i}", 1) for i in range(1, 7)]
+    with Session(engine) as session, session.begin():
+        session.add_all([Product(sku=sku, stock=10) for sku, _ in items])
+
+    reserve_queries: list[str] = []
+
+    def _track_reserve(_c: object, _cur: object, stmt: str, *_args: object) -> None:
+        reserve_queries.append(stmt)
+
+    with Session(engine) as session, session.begin():
+        event.listen(engine, "before_cursor_execute", _track_reserve)
+        try:
+            reserved = reserve_order(session, "budget@acme.dev", items)
+        finally:
+            event.remove(engine, "before_cursor_execute", _track_reserve)
+
+    reserve_selects = [q for q in reserve_queries if q.lstrip().upper().startswith("SELECT")]
+    assert len(reserve_selects) <= 1, (
+        f"Expected <= 1 SELECT in reserve_order, got {len(reserve_selects)}"
+    )
+    assert len(reserve_queries) <= 2 + 2 * len(items), (
+        f"Expected <= {2 + 2 * len(items)} total statements in reserve_order, got {len(reserve_queries)}"
+    )
+
+    cancel_queries: list[str] = []
+
+    def _track_cancel(_c: object, _cur: object, stmt: str, *_args: object) -> None:
+        cancel_queries.append(stmt)
+
+    with Session(engine) as session, session.begin():
+        event.listen(engine, "before_cursor_execute", _track_cancel)
+        try:
+            cancelled = cancel_order(session, reserved.id)
+        finally:
+            event.remove(engine, "before_cursor_execute", _track_cancel)
+
+    assert cancelled.status == "CANCELLED"
+    cancel_selects = [q for q in cancel_queries if q.lstrip().upper().startswith("SELECT")]
+    assert len(cancel_selects) <= 3, (
+        f"Expected <= 3 SELECTs in cancel_order, got {len(cancel_selects)}"
+    )
+    assert len(cancel_queries) <= 4 + len(items), (
+        f"Expected <= {4 + len(items)} total statements in cancel_order, got {len(cancel_queries)}"
+    )

@@ -108,3 +108,33 @@ def test_search_validation_and_empty_authorized_set() -> None:
         retriever.search(Principal("tenant-a"), "Secret", (1.0,))
     with pytest.raises(ValueError):
         retriever.build_context_window([], max_chars=0)
+
+
+def test_add_chunks_is_atomic_and_rrf_rules_are_deterministic() -> None:
+    retriever = MultiTenantRetriever(rrf_k=60)
+    with pytest.raises(ValueError):
+        retriever.add_chunks(
+            [
+                _chunk("a-1:0", "tenant-a", "public", [], "Rotate keys.", (1.0, 0.0)),
+                _chunk("a-2:0", "tenant-a", "public", [], "Bad dim.", (1.0,)),
+            ]
+        )
+    alice = Principal("tenant-a")
+    assert retriever.authorized_chunks(alice) == []
+
+    # After failed batch, a different valid dimension is still accepted cleanly
+    retriever.add_chunks(
+        [
+            _chunk("a-z:0", "tenant-a", "public", [], "rotate keys", (0.0, 1.0, 0.0)),
+            _chunk("a-a:0", "tenant-a", "public", [], "other text", (0.0, 1.0, 0.0)),
+        ]
+    )
+    single_q = retriever.search(alice, "rotate", (1.0, 0.0, 0.0), top_k=2)
+    dup_q = retriever.search(alice, "rotate rotate rotate", (1.0, 0.0, 0.0), top_k=2)
+    assert [r.bm25_score for r in dup_q] == pytest.approx([r.bm25_score for r in single_q])
+    # a-a:0 has bm25_score == 0.0 and vector_score == 0.0, still participates in 1-based vector rank
+    assert single_q[0].chunk.chunk_id == "a-z:0"
+    assert single_q[0].rrf_score == pytest.approx(1.0 / 61.0 + 1.0 / 62.0)
+    assert single_q[1].chunk.chunk_id == "a-a:0"
+    assert single_q[1].bm25_score == 0.0
+    assert single_q[1].rrf_score == pytest.approx(1.0 / 61.0)

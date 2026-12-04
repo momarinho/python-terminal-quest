@@ -1,4 +1,4 @@
 hints:
-  - "In `StrictToolRegistry.register`, check `spec.args_model.model_config.get('extra') != 'forbid'` and raise `ValueError` immediately before storing the `ToolSpec`."
-  - "In `invoke`, guard identity spoofing first (`'tenant_id' in raw_args or 'actor_id' in raw_args` -> `ToolPolicyError`), then run `spec.args_model.model_validate(raw_args)` catching `ValidationError` -> `ToolValidationError`, then check `allow_side_effects` and `approved_tools`."
-  - "Configure `GetNoteArgs`, `AppendNoteArgs`, and `DeleteNoteArgs` with `model_config = ConfigDict(extra='forbid')` and `Field(min_length=1)`, and pass `ctx.tenant_id` (never anything from args) to `TenantNoteStore` methods."
+  - "Which configuration property on a Pydantic v2 `BaseModel` confirms that extra keys are forbidden at registration time, and how should `list_tools(read_only=True)` filter mutating tools?"
+  - "In `invoke`, why must identity-spoofing checks (`'tenant_id'` / `'actor_id'` in `raw_args`) map to `ToolPolicyError` independently of `ToolValidationError`, and which context flags guard side effects vs. approval-required actions?"
+  - "In `build_notes_registry`, where must `tenant_id` come from inside each handler so `TenantNoteStore` queries remain isolated even when a caller asks for another tenant's `note_id`?"

@@ -20,46 +20,58 @@ assessment:
       multi_select: false
       options:
         - id: "predictable-control-flow"
-          label: "When the task decomposes into well-understood steps with predictable control flow—deterministic workflows keep latency, USD cost, and failure modes bounded, reserving autonomous tool loops only for open-ended exploration."
+          label: "When steps and branching are well-defined upfront, because explicit code paths bound latency, USD spend, and failure modes while reserving open-ended loops for exploratory tasks."
           is_correct: true
-          explanation: "Deterministic workflows (prompt chaining, routing, evaluator-optimizer loops) minimize variance, cost, and debugging surface. Autonomous agent loops are justified only when step count and tool sequences cannot be predetermined."
+          explanation: "Deterministic workflows (prompt chaining, routing, evaluator-optimizer loops) sit on the high-predictability end of the orchestration spectrum—minimizing variance, cost, and debugging surface. Autonomous agent loops are justified only when step count and tool sequences cannot be predetermined."
         - id: "always-autonomous-swarm"
-          label: "Always prefer an autonomous multi-agent loop even for fixed ETL or classification tasks because dynamic planning eliminates the need for schemas."
+          label: "Only as a temporary prototype before migrating to an autonomous loop, because dynamic model planning usually achieves higher accuracy on structured ETL and routing tasks."
           is_correct: false
-          explanation: "Unbounded loops add unnecessary token cost, nondeterministic latency, and failure surface without improving predictable workflows."
+          explanation: "Open-ended planning loops add unnecessary token overhead, nondeterministic latency, and failure modes on well-structured tasks without outperforming explicit workflows."
         - id: "no-budgets-needed"
-          label: "Only when the LLM provider offers unlimited rate limits, since workflows do not require step or USD budgets."
+          label: "Only when provider latency SLAs are strict and cost is fixed, since deterministic pipelines cannot enforce per-step token caps or conditional fallbacks at runtime."
           is_correct: false
-          explanation: "Production workflows still enforce token, latency, and USD budgets alongside deterministic state transitions."
+          explanation: "Explicit workflows still enforce step, token, latency, and USD budgets alongside deterministic conditional routing and fallback branches."
+        - id: "single-turn-tool-limit"
+          label: "Whenever multiple tools are registered on the backend, because single-turn model invocations cannot validate structured outputs or handle retries inside an explicit workflow."
+          is_correct: false
+          explanation: "Deterministic workflows routinely validate structured schemas, invoke multiple typed tools across chained stages, and apply bounded retry policies."
     - id: "q2-supervisor-workers-handoff"
-      prompt: "In a Supervisor -> Workers architecture, why must the supervisor hand off a minimal typed WorkerTaskDTO instead of passing the full conversation transcript and raw tool logs?"
+      prompt: "In a Supervisor -> Workers architecture, why must the supervisor pass a minimal, schema-validated task payload instead of forwarding the full conversation transcript and raw tool logs?"
       multi_select: false
       options:
         - id: "context-isolation-and-cost"
-          label: "Minimal typed DTOs isolate worker context (preventing prompt-injection bleed, quadratic token growth, and irrelevant history noise) while keeping routing decisions and allowed tools explicitly validated."
+          label: "Scoped payloads isolate worker context—curbing rising token overhead, attention dilution, and cross-task prompt-injection bleed—while explicitly bounding each worker's permitted tools."
           is_correct: true
-          explanation: "Passing entire transcripts causes context bloat, degrades attention across irrelevant turns, and risks leaking cross-task or untrusted text into downstream workers."
-        - id: "workers-need-all-logs"
-          label: "Workers actually require the entire raw transcript so they can freely call any tool registered on the supervisor."
+          explanation: "Passing entire transcripts causes superlinear context bloat, degrades attention across irrelevant turns, and risks leaking cross-task or untrusted text into downstream workers; isolating sub-loop traces keeps the harness fast and auditable."
+        - id: "payload-http-limits"
+          label: "Sharing the raw multi-turn transcript across workers violates JSON serialization limits in most LLM APIs, whereas compact task payloads keep network requests within HTTP payload caps."
           is_correct: false
-          explanation: "Granting every worker full history and unrestricted tools violates least privilege and causes context explosion."
+          explanation: "Modern LLM context windows accommodate large JSON payloads; the real constraints are token cost, attention degradation over noisy traces, and untrusted-input isolation."
         - id: "dtos-bypass-ping-pong"
-          label: "DTOs automatically eliminate ping-pong loops between Worker A and Worker B without needing cycle detection or hop caps."
+          label: "Typed handoff payloads automatically detect and break alternating A-to-B delegation cycles at runtime, eliminating the need for explicit hop limits or edge-history checks in the supervisor."
           is_correct: false
-          explanation: "Minimal DTOs control context scope, not routing cycles; the supervisor still needs explicit hop caps and ping-pong detection."
+          explanation: "Minimal payloads control context scope and tool permissions, not routing cycles; the supervisor still needs explicit hop caps and ping-pong detection."
+        - id: "workers-ignore-facts"
+          label: "Workers perform better when isolated from all prior step outputs, because passing even short scoped summaries causes models to skip tool execution and hallucinate final answers."
+          is_correct: false
+          explanation: "Workers need concise, schema-bounded context from prior steps to avoid redundant work; the risk comes from dumping unbounded raw transcripts and untrusted tool outputs."
     - id: "q3-hitl-and-when-not-multiagent"
       prompt: "Which two architectural decisions protect production reliability and engineering simplicity in agentic backends?"
       multi_select: true
       options:
         - id: "checkpoint-before-high-impact"
-          label: "Persist a durable state snapshot BEFORE executing high-impact/mutating actions (e.g., refunds, key rotation) and require idempotent Human-in-the-Loop (HITL) resume so retries never double-execute side effects."
+          label: "Persist a durable execution snapshot before running irreversible mutations, and guard resumed steps with idempotent execution keys so duplicate reviewer callbacks never trigger side effects twice."
           is_correct: true
-          explanation: "Pausing and persisting a checkpoint before irreversible tools guarantees humans approve blast radius, and idempotent action keys prevent duplicate mutations when approvals are retried."
+          explanation: "Pausing and persisting a durable checkpoint before irreversible tools (rather than blocking threads or firing blindly) guarantees humans review the exact blast radius, and idempotent action keys placed after the interrupt boundary prevent duplicate mutations on webhook retries."
         - id: "avoid-unneeded-multiagent"
-          label: "Avoid multi-agent orchestration when a single well-prompted model with typed read-only tools and a deterministic evaluator satisfies latency and accuracy targets in offline CI evals."
+          label: "Default to a single well-prompted model with typed tools and a deterministic evaluator whenever offline golden-suite checks already meet your production latency, cost, and accuracy targets."
           is_correct: true
-          explanation: "Multi-agent coordination introduces handoff latency, routing errors, and ping-pong risk. Start with the simplest composable workflow that passes your CI eval gates."
-        - id: "skip-ci-evals"
-          label: "Deploy prompt and tool-routing changes straight to production and replace offline golden eval suites with ad-hoc manual chat spot-checks."
+          explanation: "Multi-agent coordination introduces handoff latency, routing errors, and ping-pong risk. Default to a single-agent harness and add delegation only when prompt/tool overload, parallelism, model tiering, or untrusted-input isolation requires it."
+        - id: "in-memory-coroutine-wait"
+          label: "Hold the active worker coroutine open in memory with an asyncio event while waiting for reviewer sign-off, avoiding serialization overhead and keeping pending tool arguments out of the database."
           is_correct: false
-          explanation: "Without automated offline CI evals (Recall@K, MRR@K, groundedness, tool accuracy, p95, and USD gates), regressions silently ship to production."
+          explanation: "Waiting in memory ties up worker capacity and loses all pending approvals across container restarts or deploys; durable checkpointing is required for production HITL."
+        - id: "default-multiagent-benchmarks"
+          label: "Split every workflow into separate planner, retriever, and verifier agents by default, relying on public reasoning benchmarks to validate routing changes before shipping to production."
+          is_correct: false
+          explanation: "Unnecessary multi-agent splits inflate cost and latency, and public benchmarks suffer from saturation and miss domain-specific schemas, ACLs, and edge cases."

@@ -14,34 +14,46 @@ assessment:
   scenario: "You are an experienced engineer joining a Python 3.13 backend repo managed with uv and ruff."
   questions:
     - id: "q1"
-      prompt: "Why do financial services enforce Decimal('0.10') instead of float(0.10) with round(..., 2)?"
+      prompt: "Why do financial backends construct Decimal('0.10') from strings and quantize with ROUND_HALF_UP rather than using float(0.10) with round(..., 2)?"
       multi_select: false
       options:
         - id: "binary-drift"
-          label: "Binary IEEE-754 floats cannot represent base-10 fractions like 0.1 or 0.2 exactly, causing cumulative rounding drift."
+          label: "IEEE-754 binary floats cannot represent tenths like 0.1 exactly, and built-in round() uses half-to-even rather than accounting half-up rules."
           is_correct: true
-          explanation: "Decimal stores exact base-10 digits and deterministic rounding modes like ROUND_HALF_UP, avoiding 0.1 + 0.2 != 0.3 drift."
-        - id: "gil-speed"
-          label: "Decimal runs on multiple CPU cores bypassing the GIL automatically."
+          explanation: "Decimal stores exact base-10 digits when initialized from str and supports explicit ROUND_HALF_UP quantization, avoiding 0.1 + 0.2 != 0.3 drift."
+        - id: "float-small-values"
+          label: "Decimal('0.10') is only required above 2**53; for typical invoice cents under a billion, float(0.10) rounded to 2 decimals remains exact."
           is_correct: false
-          explanation: "Decimal does not bypass the GIL—in fact it is slower than C floats, so it is chosen strictly for exact base-10 accounting precision."
-        - id: "json-native"
-          label: "Python's json.dumps natively serializes Decimal objects as numbers without conversion."
+          explanation: "Even small base-10 fractions like 0.1 + 0.2 produce 0.30000000000000004 in binary float, causing cumulative cent drift regardless of magnitude."
+        - id: "fsum-half-up"
+          label: "float supports Decimal-style ROUND_HALF_UP quantization via math.fsum(), so Decimal mainly simplifies display formatting."
           is_correct: false
-          explanation: "json.dumps raises TypeError on raw Decimal instances unless converted via str() or Pydantic model_dump(mode='json')."
+          explanation: "math.fsum() reduces intermediate summation rounding error in binary float, but it provides neither exact base-10 storage nor ROUND_HALF_UP semantics."
+        - id: "decimal-from-float"
+          label: "Passing a float literal to Decimal(0.10) captures exact base-10 digits before precision loss, making str and float inputs equivalent."
+          is_correct: false
+          explanation: "Decimal(0.10) preserves the already-inexact IEEE-754 float value (0.10000000000000000555...), so monetary inputs must be passed as strings."
     - id: "q2"
-      prompt: "Which two practices prevent cross-request bugs and silent lint regressions in Python 3.13?"
+      prompt: "Which practices prevent shared-state bugs, typing pitfalls, and silent lint regressions in Python 3.13?"
       multi_select: true
       options:
         - id: "none-sentinel"
-          label: "Use tags: list[str] | None = None inside function signatures instead of tags: list[str] = []."
+          label: "Default mutable parameters to None (tags: list[str] | None = None) and allocate a fresh list inside the function or dataclass default_factory."
           is_correct: true
           explanation: "Default mutable lists are evaluated once at def time and shared across every call that omits the argument."
         - id: "uv-ruff"
-          label: "Pin runtime environments with uv.lock and run ruff checks on every PR."
+          label: "Lock runtime dependencies with uv.lock and enforce ruff checks for B006 mutable defaults, F401 dead imports, and B904 exception chaining."
           is_correct: true
           explanation: "Lockfiles eliminate environment drift and ruff catches unused imports, mutable defaults (B006), and broken exception chaining (B904)."
-        - id: "bare-except"
-          label: "Wrap service entrypoints in bare except: pass so background exceptions never crash."
+        - id: "copy-on-call"
+          label: "Annotate defaults as list[str] = [] because Python 3.13 type annotations clone empty literal defaults on each call."
           is_correct: false
-          explanation: "Bare except swallows KeyboardInterrupt, CancelledError, and real production bugs without tracebacks."
+          explanation: "Type annotations do not change default-argument evaluation; list[str] = [] still shares one list instance across calls."
+        - id: "bool-int-match"
+          label: "Match case int(val) without a bool guard because PEP 695 union types separate bool from int during structural matching."
+          is_correct: false
+          explanation: "bool subclasses int in Python, so isinstance(True, int) is True and case int(val) matches booleans unless guarded with not isinstance(val, bool)."
+        - id: "broad-except"
+          label: "Wrap helper entrypoints in except Exception: pass instead of raising with from exc so background failures do not interrupt callers."
+          is_correct: false
+          explanation: "Swallowing broad exceptions masks real bugs and strips causal tracebacks; catch specific errors and chain domain exceptions with from exc."

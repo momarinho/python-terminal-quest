@@ -25,8 +25,8 @@ def _is_forbidden_ip(raw_ip: str) -> bool:
     )
 
 
-def validate_outbound_url(url: str, resolver: Callable[[str], list[str]]) -> str:
-    """Validate HTTPS URL and every resolved IP (including unwrapped IPv4-mapped IPv6)."""
+def _validate_and_pin_url(url: str, resolver: Callable[[str], list[str]]) -> tuple[str, str]:
+    """Validate HTTPS URL and resolved IPs, returning (url, pinned_ip) for safe transport."""
     parsed = urlparse(url)
     if parsed.scheme != "https" or not parsed.hostname:
         raise SecurityAuditError(f"Unsupported or invalid URL: {url!r}")
@@ -37,32 +37,47 @@ def validate_outbound_url(url: str, resolver: Callable[[str], list[str]]) -> str
     if not resolved_ips:
         raise SecurityAuditError(f"No IPs resolved for host: {parsed.hostname}")
 
+    pinned_ip: str | None = None
     for raw_ip in resolved_ips:
+        cleaned_ip = raw_ip.strip()
         try:
-            if _is_forbidden_ip(raw_ip):
+            if _is_forbidden_ip(cleaned_ip):
                 raise SecurityAuditError(f"Blocked internal IP: {raw_ip}")
+            if pinned_ip is None:
+                pinned_ip = str(ipaddress.ip_address(cleaned_ip))
         except ValueError as exc:
             raise SecurityAuditError(f"Invalid resolved IP: {raw_ip}") from exc
-    return url
+    if pinned_ip is None:
+        raise SecurityAuditError(f"No IPs resolved for host: {parsed.hostname}")
+    return url, pinned_ip
+
+
+def validate_outbound_url(url: str, resolver: Callable[[str], list[str]]) -> str:
+    """Validate HTTPS URL and every resolved IP (including unwrapped IPv4-mapped IPv6)."""
+    validated_url, _ = _validate_and_pin_url(url, resolver)
+    return validated_url
 
 
 def fetch_with_redirects(
     url: str,
     resolver: Callable[[str], list[str]],
-    http_fetch: Callable[[str], tuple[int, dict[str, str], str]],
+    http_fetch: Callable[[str, str], tuple[int, dict[str, str], str]],
     *,
     max_hops: int = 3,
 ) -> str:
-    """Fetch HTTPS URL re-validating every redirect Location hop against SSRF."""
-    current = validate_outbound_url(url, resolver)
+    """Fetch HTTPS URL passing pinned IP and re-validating every redirect Location hop against SSRF."""
+    current, pinned_ip = _validate_and_pin_url(url, resolver)
     for _ in range(max_hops + 1):
-        status, headers, body = http_fetch(current)
+        status, headers, body = http_fetch(current, pinned_ip)
         if status in {301, 302, 307, 308}:
-            location = headers.get("Location") or headers.get("location")
-            if not location:
+            location = next(
+                (val for key, val in headers.items() if key.lower() == "location"),
+                None,
+            )
+            if not location or not location.strip():
                 raise SecurityAuditError("Redirect missing Location header")
-            next_url = urljoin(current, location)
-            current = validate_outbound_url(next_url, resolver)
+            next_url = urljoin(current, location.strip())
+            current, pinned_ip = _validate_and_pin_url(next_url, resolver)
             continue
         return body
     raise SecurityAuditError("Too many redirects")

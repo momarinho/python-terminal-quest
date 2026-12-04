@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections import deque
 from dataclasses import dataclass
 
 from fastapi import FastAPI
@@ -16,22 +17,29 @@ class AuditEvent:
 
 
 class AuditEventBroker:
-    def __init__(self) -> None:
+    def __init__(self, max_queue_size: int = 100, history_size: int = 100) -> None:
+        if max_queue_size <= 0:
+            raise ValueError("max_queue_size must be > 0")
+        if history_size < 0:
+            raise ValueError("history_size must be >= 0")
+        self._max_queue_size = max_queue_size
         self._subscribers: set[asyncio.Queue[AuditEvent]] = set()
+        self._history: deque[AuditEvent] = deque(maxlen=history_size)
         self._seq = 0
 
     @property
     def active_subscribers(self) -> int:
         return len(self._subscribers)
 
-    def subscribe(self) -> asyncio.Queue[AuditEvent]:
-        raise NotImplementedError("TODO: register SSE subscriber queue")
+    def subscribe(self, last_event_id: str | None = None) -> asyncio.Queue[AuditEvent]:
+        _ = last_event_id
+        raise NotImplementedError("TODO: register bounded SSE subscriber queue and replay after last_event_id")
 
     def unsubscribe(self, queue: asyncio.Queue[AuditEvent]) -> None:
         raise NotImplementedError("TODO: remove SSE subscriber queue")
 
     def publish(self, event: str, data: dict[str, object]) -> AuditEvent:
-        raise NotImplementedError("TODO: publish AuditEvent to subscribers")
+        raise NotImplementedError("TODO: record history and publish AuditEvent with bounded backpressure")
 
 
 class PolicyCreate(BaseModel):

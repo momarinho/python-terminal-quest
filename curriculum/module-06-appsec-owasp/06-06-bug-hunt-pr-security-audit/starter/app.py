@@ -29,7 +29,7 @@ def create_audit_app(
     *,
     base_dir: Path,
     resolver: Callable[[str], list[str]],
-    http_fetch: Callable[[str], tuple[int, dict[str, str], str]],
+    http_fetch: Callable[[str, str], tuple[int, dict[str, str], str]],
 ) -> FastAPI:
     """FastAPI app from PR #418 for report viewing, export, artifact download, and webhook preview."""
     app = FastAPI()

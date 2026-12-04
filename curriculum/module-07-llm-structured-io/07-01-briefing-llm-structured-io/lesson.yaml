@@ -19,46 +19,58 @@ assessment:
       multi_select: true
       options:
         - id: "scrub-and-decimal-budget"
-          label: "Scrub PII and secrets across system_prompt, history, and current_query BEFORE counting tokens, and enforce max_tokens + max_cost_usd using exact Decimal arithmetic."
+          label: "Redact PII and secrets across every prompt segment before counting tokens, and enforce token and USD ceilings using exact decimal arithmetic."
           is_correct: true
-          explanation: "Redacting all three prompt segments first guarantees no secrets leak into prompts or logs and ensures token counts reflect the exact redacted payload; Decimal avoids binary floating-point rounding drift in USD accounting."
+          explanation: "Redacting system instructions, history, and the current query first prevents secret leakage in prompts or logs and keeps token counts accurate for the redacted payload, while Decimal avoids binary float drift on micro-cent rates."
         - id: "reserve-system-and-query"
-          label: "Reserve token and USD budget for the scrubbed system prompt and current user query first, dropping the oldest conversation history turns when the window fills."
+          label: "Reserve window capacity for the scrubbed system instructions and latest user message first, dropping the oldest history turns when space fills."
           is_correct: true
-          explanation: "Dropping the system prompt destroys instructions/guardrails and dropping the latest query breaks coherence; oldest turns carry the lowest marginal signal and are trimmed first."
-        - id: "float-after-send"
-          label: "Estimate cost in float only after the provider responds, and scrub only the user's latest query string."
+          explanation: "Because LLMs are stateless across turns and recall drops in the middle of bloated prompts, dropping system rules destroys instructions and dropping the latest query breaks coherence; oldest turns carry the lowest marginal signal."
+        - id: "count-before-redacting-query"
+          label: "Validate token and USD budgets against raw prompt segments first, then apply PII redaction only to the newest user query right before dispatch."
           is_correct: false
-          explanation: "Post-flight accounting cannot stop runaway prompts before paying for them, and skipping system/history scrubbing still leaks tenant emails or API keys stored in earlier turns."
+          explanation: "Counting raw payloads before scrubbing leaves sensitive tokens exposed in pre-flight logs and shifts token lengths after replacement, while skipping system instructions and history still leaks re-transmitted tenant secrets."
+        - id: "fixed-turns-blended-float"
+          label: "Keep a fixed count of recent turns without reserving query space, and estimate request cost in binary float from an average blended token price."
+          is_correct: false
+          explanation: "Fixed turn counts without reserving capacity can silently truncate system rules or the active query, and blended binary float estimates both drift on micro-cents and miss the large price gap between input and output tokens."
     - id: "q2-structured-repair"
-      prompt: "Why do production AI backends avoid heavy 'magic' prompt frameworks in favor of explicit Protocol ports, Pydantic v2 validation, and a bounded repair loop?"
+      prompt: "Why do production AI backends avoid heavy 'magic' prompt frameworks in favor of explicit provider interfaces, strict schema validation, and bounded repair loops?"
       multi_select: false
       options:
         - id: "explicit-validation-repair"
-          label: "Explicit Protocol ports keep provider calls testable offline, Pydantic v2 (extra='forbid') catches markdown noise and schema drift immediately, and feeding ValidationError back into a capped retry loop recovers malformed outputs deterministically."
+          label: "Narrow provider interfaces keep tests offline, strict schema checks reject extra fields, and feeding errors into capped retries repairs invalid output."
           is_correct: true
-          explanation: "Thin Protocol adapters avoid hidden retries or prompt inflation, strict Pydantic validation rejects unknown fields or invalid enums, and bounded repair loops recover transient formatting errors without risking infinite token spend."
+          explanation: "Thin Protocol ports avoid hidden extra LLM calls, strict Pydantic v2 validation (extra='forbid') catches markdown wrappers and schema drift immediately, and bounded retries recover transient syntax errors without runaway cost."
+        - id: "temp-zero-lenient-schema"
+          label: "Set temperature to zero with lenient JSON parsing that ignores unknown keys so deterministic sampling avoids hallucinations without retry overhead."
+          is_correct: false
+          explanation: "Setting temperature=0 only makes flat-probability guesses repeatable rather than accurate, and ignoring unknown keys hides schema drift instead of catching hallucinated fields or malformed types."
         - id: "silent-fallback-defaults"
-          label: "Catching ValidationError and returning a hardcoded default object keeps HTTP 200 uptime at 100% with zero retries."
+          label: "Catch schema exceptions to return safe hardcoded defaults, keeping endpoint availability high while preventing malformed records from failing calls."
           is_correct: false
-          explanation: "Silent schema coercion hides real model failures and injects fabricated domain data (e.g., wrong severity) into downstream workflows."
-        - id: "regex-only-parsing"
-          label: "Using json.loads() without a schema is safer because Pydantic raises exceptions when the model adds helpful extra keys."
+          explanation: "Silent coercion—such as catching ValidationError to substitute defaults or using model_construct()—masks token-level hallucinations and injects fabricated domain values into downstream workflows."
+        - id: "framework-unbounded-retries"
+          label: "Use a full orchestration framework to prompt for JSON formatting and retry parse failures until valid rather than rejecting extra response keys."
           is_correct: false
-          explanation: "Rejecting unexpected keys and wrong types is precisely what protects downstream code from hallucinated or mismatched fields."
+          explanation: "Heavy frameworks hide opaque prompts and extra calls, prompt-only JSON instructions still break under flat token probabilities, and retrying without a retry cap or extra-field rejection risks runaway token spend."
     - id: "q3-gateway-resilience-sse"
       prompt: "Which two runtime patterns keep a multi-provider LLM gateway responsive under provider outages and SSE client disconnects?"
       multi_select: true
       options:
         - id: "cascade-with-breaker"
-          label: "Pair ordered provider fallback with a per-provider Circuit Breaker (CLOSED -> OPEN -> HALF_OPEN) so degraded providers are skipped immediately instead of adding timeout latency to every request."
+          label: "Route requests through an ordered fallback list guarded by per-provider circuit breakers so unhealthy upstreams fail fast instead of timing out."
           is_correct: true
-          explanation: "Retrying a dead provider on every request destroys p95 latency; opening its circuit routes traffic straight to the healthy fallback until a timed HALF_OPEN probe succeeds."
+          explanation: "Retrying a degraded provider on every call destroys TTFT and p95 latency; per-provider circuit breakers (CLOSED -> OPEN -> HALF_OPEN) skip broken upstreams immediately and route to healthy fallbacks until a probe succeeds."
         - id: "sse-finally-cleanup"
-          label: "Wrap SSE token generators in try/finally so upstream provider streams are closed and cancellation callbacks fire immediately when a client disconnects."
+          label: "Wrap SSE token generators in cleanup blocks so early client disconnects close the upstream provider stream and invoke cancellation hooks right away."
           is_correct: true
-          explanation: "When a browser or proxy closes an SSE connection early, Python raises GeneratorExit (or cancellation fires); closing the upstream stream in finally prevents leaked sockets and wasted token generation."
-        - id: "switch-mid-stream"
-          label: "If the primary provider fails after already streaming half a sentence over SSE, seamlessly switch to the secondary provider and append its new answer."
+          explanation: "Streaming over text/event-stream inside try/finally ensures upstream provider iterators are closed on GeneratorExit or cancellation, preventing leaked sockets and wasted decode token spend when clients disconnect early."
+        - id: "failover-all-non-200-shared"
+          label: "Fail over across backup providers on every non-200 status—including caller 400 errors—behind a single shared circuit breaker for simpler state."
           is_correct: false
-          explanation: "Switching providers after tokens have already been emitted corrupts the user-visible response; fallback is safe only before the first token is sent, while mid-stream failures must emit an explicit error event."
+          explanation: "Non-retryable caller 400 errors will fail on every fallback provider and waste budget, and a single shared breaker incorrectly trips healthy backup providers when only the primary upstream has an outage."
+        - id: "switch-mid-stream"
+          label: "If the primary upstream drops mid-response after emitting partial tokens, open a fallback stream with the same prompt and keep appending chunks."
+          is_correct: false
+          explanation: "Switching providers after tokens have already been streamed splices incompatible outputs together; fallback is safe only before the first token is emitted, while mid-stream failures must surface an explicit error event."

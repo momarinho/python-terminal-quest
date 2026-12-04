@@ -23,6 +23,10 @@ class MCPRPCError(Exception):
         self.data = data
 
 
+class ToolExecutionError(Exception):
+    """Raised by a tool handler to report an application-level tool error (isError=True)."""
+
+
 @dataclass(frozen=True)
 class RegisteredTool:
     name: str
@@ -48,6 +52,56 @@ def _error_response(req_id: Any, code: int, message: str, data: Any = None) -> d
 
 def _success_response(req_id: Any, result: dict[str, Any]) -> dict[str, Any]:
     return {"jsonrpc": "2.0", "id": req_id, "result": result}
+
+
+_SIMPLE_JSON_TYPES: dict[str, type[Any]] = {
+    "string": str,
+    "boolean": bool,
+    "array": list,
+    "object": dict,
+    "null": type(None),
+}
+
+
+def _matches_schema_type(value: Any, schema_type: str) -> bool:
+    if schema_type == "integer":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if schema_type == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    expected = _SIMPLE_JSON_TYPES.get(schema_type)
+    if expected is not None:
+        return isinstance(value, expected)
+    return True
+
+
+def _validate_tool_arguments(schema: dict[str, Any], arguments: dict[str, Any]) -> str | None:
+    if not isinstance(schema, dict):
+        return None
+    schema_type = schema.get("type")
+    if schema_type is not None and schema_type != "object":
+        return f"Unsupported tool schema type: {schema_type}"
+
+    required = schema.get("required", [])
+    if isinstance(required, list):
+        for field in required:
+            if isinstance(field, str) and field not in arguments:
+                return f"Missing required argument: {field}"
+
+    properties = schema.get("properties", {})
+    if isinstance(properties, dict):
+        for key, value in arguments.items():
+            prop_schema = properties.get(key)
+            if not isinstance(prop_schema, dict):
+                continue
+            expected_type = prop_schema.get("type")
+            if isinstance(expected_type, str):
+                if not _matches_schema_type(value, expected_type):
+                    return f"Invalid type for argument '{key}': expected {expected_type}"
+            elif isinstance(expected_type, list):
+                valid_types = [t for t in expected_type if isinstance(t, str)]
+                if valid_types and not any(_matches_schema_type(value, t) for t in valid_types):
+                    return f"Invalid type for argument '{key}': expected one of {valid_types}"
+    return None
 
 
 class MCPServer:
@@ -165,8 +219,15 @@ class MCPServer:
         if tool is None:
             return None if not has_id else _error_response(req_id, INVALID_PARAMS, f"Unknown tool: {tool_name}")
 
+        validation_error = _validate_tool_arguments(tool.input_schema, arguments)
+        if validation_error is not None:
+            return None if not has_id else _error_response(req_id, INVALID_PARAMS, validation_error)
+
         try:
             output = tool.handler(arguments)
+        except ToolExecutionError as exc:
+            result = {"content": [{"type": "text", "text": str(exc)}], "isError": True}
+            return None if not has_id else _success_response(req_id, result)
         except (ValueError, TypeError, KeyError) as exc:
             return None if not has_id else _error_response(req_id, INVALID_PARAMS, str(exc))
         except Exception:

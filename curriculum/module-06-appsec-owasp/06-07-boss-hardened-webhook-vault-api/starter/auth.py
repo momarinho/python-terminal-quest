@@ -4,12 +4,12 @@ import secrets  # noqa: F401
 
 
 def hash_api_secret(secret: str, *, salt: bytes | None = None) -> str:
-    """Hash API secret with scrypt (n=16384, r=8, p=1, dklen=32); ValueError if len < 8."""
+    """Hash API secret with scrypt (n=16384, r=8, p=1, dklen=32); ValueError if blank, len < 8, or len(salt) < 16."""
     return ""
 
 
 def verify_api_secret(secret: str, stored_hash: str) -> bool:
-    """Verify scrypt secret in constant time; return False on malformed inputs."""
+    """Verify scrypt secret in constant time via hmac.compare_digest; return False on malformed inputs."""
     return False
 
 
@@ -18,5 +18,5 @@ def authenticate_tenant(
     tenant_hashes: dict[str, str],
     dummy_hash: str,
 ) -> str | None:
-    """Parse '<tenant_id>.<secret>', verify scrypt hash with dummy_hash fallback, return tenant_id or None."""
+    """Parse '<tenant_id>.<secret>' (exactly one dot), run verify_api_secret(..., dummy_hash) on missing/malformed/unknown keys, return tenant_id or None."""
     return None

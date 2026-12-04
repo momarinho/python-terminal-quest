@@ -1,4 +1,4 @@
 hints:
-  - "In `RoutingDecision`, use `@model_validator(mode='after')` so `DELEGATE` enforces non-blank `target_worker` and `task_goal`, while `FINISH` enforces non-blank `final_answer`."
-  - "In `build_worker_task()`, slice `decision.scoped_facts[:self.max_scoped_facts]` and truncate each fact to `[:200]` so workers receive an isolated, bounded `WorkerTaskDTO`."
-  - "In `run()`, check `len(handoffs) >= self.max_handoffs`, lookup `target_worker` (raising `UnknownWorkerError` if missing), and check directed edge counts + reverse edge presence before calling `spec.handler.execute(task)`."
+  - "Schema Boundary: How can `RoutingDecision` enforce conditional required fields (`DELEGATE` vs `FINISH`) using a Pydantic post-validation hook while rejecting whitespace-only strings?"
+  - "Context & Privilege Isolation: In `build_worker_task()`, which fields belong in `WorkerTaskDTO`, how do you enforce `max_scoped_facts` and the 200-char cap, and where must `allowed_tools` originate?"
+  - "Escalation Order: In `run()`, what checks must happen *before* calling `spec.handler.execute(task)` to distinguish `MAX_HANDOFFS_EXCEEDED`, `UnknownWorkerError`, consecutive repeats, and alternating `A <-> B` ping-pong?"

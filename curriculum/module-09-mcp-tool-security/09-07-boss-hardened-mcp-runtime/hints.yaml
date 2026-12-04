@@ -1,4 +1,4 @@
 hints:
-  - "Share one `_read_confined_tenant_file(ctx, relative_path)` helper between `read_tenant_doc`, `resources/read`, and `purge_tenant_doc` path checks so symlink/traversal/extension rules are never duplicated."
-  - "Check `'tenant_id' in arguments or 'actor_id' in arguments` before Pydantic validation (`-32001`), convert `ValidationError` to `-32602`, and record an `AuditEvent` in both `ALLOW` and `DENY` branches."
-  - "Filter `tools/list` using `ctx.allow_side_effects` so read-only callers never even see destructive tools like `purge_tenant_doc` in their advertised tool catalog."
+  - "How can a single tenant path-confinement helper serve both file tools (`read_tenant_doc`, `purge_tenant_doc`, `resources/read`) and directory export (`export_audit_bundle`), while `export_audit_bundle` also blocks `'-'`-prefixed flags and inserts `'--'` before positional arguments?"
+  - "How should `HardenedMCPServer` partition failures across `-32001` (`POLICY_DENIED`), `-32602` (`INVALID_PARAMS`), and recoverable `isError: True` tool results (missing confined file/dir, HTTP `>= 400`, or `ToolExecutionError`), and which `AuditEvent` decision (`ALLOW` vs. `DENY`) belongs to each?"
+  - "Why must `tools/list` hide side-effecting tools when `allow_side_effects` is `False`, and how does `HardenedMCPClient` keep `CallerContext` bound outside tool arguments while letting `isError: True` payloads return without raising `MCPRPCError`?"

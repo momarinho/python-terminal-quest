@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
+from collections import deque
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 
@@ -30,17 +32,40 @@ def format_sse_heartbeat(comment: str = "heartbeat") -> str:
     return f": {comment}\n\n"
 
 
+def _enqueue_bounded(queue: asyncio.Queue[EventItem], item: EventItem) -> None:
+    try:
+        queue.put_nowait(item)
+    except asyncio.QueueFull:
+        with contextlib.suppress(asyncio.QueueEmpty):
+            queue.get_nowait()
+        queue.put_nowait(item)
+
+
 class EventBroker:
-    def __init__(self) -> None:
+    def __init__(self, max_queue_size: int = 100, history_size: int = 100) -> None:
+        if max_queue_size <= 0:
+            raise ValueError("max_queue_size must be > 0")
+        if history_size < 0:
+            raise ValueError("history_size must be >= 0")
+        self._max_queue_size = max_queue_size
         self._subscribers: set[asyncio.Queue[EventItem]] = set()
+        self._history: deque[EventItem] = deque(maxlen=history_size)
         self._seq = 0
 
     @property
     def active_subscribers(self) -> int:
         return len(self._subscribers)
 
-    def subscribe(self) -> asyncio.Queue[EventItem]:
-        queue: asyncio.Queue[EventItem] = asyncio.Queue()
+    def subscribe(self, last_event_id: str | None = None) -> asyncio.Queue[EventItem]:
+        queue: asyncio.Queue[EventItem] = asyncio.Queue(maxsize=self._max_queue_size)
+        target_id = last_event_id.strip() if last_event_id else ""
+        if target_id:
+            history = list(self._history)
+            for idx, item in enumerate(history):
+                if item.id == target_id:
+                    for missed in history[idx + 1 :]:
+                        _enqueue_bounded(queue, missed)
+                    break
         self._subscribers.add(queue)
         return queue
 
@@ -59,8 +84,9 @@ class EventBroker:
             event=event,
             data=data,
         )
+        self._history.append(item)
         for queue in list(self._subscribers):
-            queue.put_nowait(item)
+            _enqueue_bounded(queue, item)
         return item
 
 
@@ -70,9 +96,15 @@ async def stream_events(
     *,
     heartbeat_interval: float = 0.05,
     max_events: int | None = None,
+    last_event_id: str | None = None,
     on_disconnect: Callable[[], None] | None = None,
 ) -> AsyncIterator[str]:
-    queue = broker.subscribe()
+    resolved_last_id = last_event_id
+    if resolved_last_id is None:
+        headers = getattr(request, "headers", None)
+        if headers is not None:
+            resolved_last_id = headers.get("Last-Event-ID")
+    queue = broker.subscribe(last_event_id=resolved_last_id)
     sent = 0
     try:
         while True:

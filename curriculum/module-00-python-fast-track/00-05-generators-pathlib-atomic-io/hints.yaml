@@ -1,4 +1,4 @@
 hints:
-  - "Make `stream_parsed_amounts` a true generator function using `yield (account_id, amount)`—avoid building and returning a `list`."
-  - "Creating temp files inside `/tmp` and calling `os.replace` across mounts fails with `EXDEV`; always pass `dir=target.parent` to `NamedTemporaryFile`."
-  - "Wrap the temp-file write + `os.replace` inside `try/except:` so any write failure deletes the temporary file (`Path(tmp_name).unlink(missing_ok=True)`) before re-raising."
+  - "Streaming Generator: How can `stream_parsed_amounts` yield valid pairs lazily on demand instead of accumulating a list, and which blank, comment, malformed, or non-positive lines must be skipped?"
+  - "Context-Managed Timing: In a `@contextmanager` generator, why does code after `yield` get skipped when the `with` block raises an error unless wrapped in `finally`, and why must the yielded `metrics` dict be mutated in place before invoking `on_complete`?"
+  - "Crash-Safe Atomic Write: Why must the temporary file be created in `target.parent` rather than a separate temp directory, which flush/sync steps ensure bytes hit disk before `os.replace`, and how do you guarantee no orphan temp file remains if writing or replacing fails?"

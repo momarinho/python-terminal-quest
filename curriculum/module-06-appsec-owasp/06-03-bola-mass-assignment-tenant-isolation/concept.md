@@ -2,6 +2,12 @@
 
 The #1 vulnerability in real multi-tenant SaaS APIs is **Broken Object Level Authorization (BOLA / IDOR)**: trusting an object ID in the path (`GET /notes/42`) without checking `tenant_id` and `owner_id`. Equally dangerous is **API3 (BOPLA / Mass Assignment)**: binding raw request payloads onto internal models (`role`, `is_admin`, `tenant_id`) or returning internal DB fields in responses.
 
+### Trusted-Gateway Assumptions for `X-Tenant-ID` / `X-User-ID`
+Reading identity headers (`X-Tenant-ID`, `X-User-ID`) directly is **only safe behind a trusted API gateway or ingress proxy**. Never expose an app that trusts raw client-supplied identity headers directly to the public internet—an attacker could simply send `X-Tenant-ID: victim-corp` to impersonate any tenant. In production:
+1. The **API gateway** terminates external TLS and verifies the caller's cryptographic credential (e.g., JWT, OAuth2 token, mTLS client certificate, or API key).
+2. The gateway **strips and overwrites** any inbound `X-Tenant-ID` / `X-User-ID` headers from the client before forwarding.
+3. Backend services accept those headers **only** over a private/authenticated internal hop (VPC boundary or mTLS service mesh) where direct external traffic cannot bypass the gateway.
+
 ### Exact Specifications (`models.py` + `app.py`)
 1. **`models.py` (`extra="forbid"` + Explicit Output Projection):**
    - `Actor`: fields `tenant_id: str`, `user_id: str`.

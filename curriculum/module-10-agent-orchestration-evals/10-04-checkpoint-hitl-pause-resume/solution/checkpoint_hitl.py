@@ -178,8 +178,8 @@ class HitlWorkflowEngine:
             return snapshot
 
         pending = snapshot.pending_action
-        if snapshot.next_step_index >= len(steps):
-            raise InvalidResumeStateError("Checkpoint index exceeds workflow length")
+        if not (0 <= snapshot.next_step_index < len(steps)):
+            raise InvalidResumeStateError("Checkpoint index out of workflow bounds")
         step = steps[snapshot.next_step_index]
         if step.step_id != pending.step_id:
             raise InvalidResumeStateError(

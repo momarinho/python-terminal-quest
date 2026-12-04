@@ -1,4 +1,4 @@
 hints:
-  - "In `MCPServer.handle_raw`, catch `json.JSONDecodeError` first to return `-32700`, and only serialize a reply when `handle_request` returns a non-`None` dict."
-  - "Enforce `self._initialized` before dispatching `tools/list`, `tools/call`, or `resources/read`, returning `INVALID_REQUEST` (-32600) if `initialize` has not run yet."
-  - "In `MCPClient._request`, increment a sequential integer `id`, raise `MCPRPCError` whenever `'error'` is in the parsed response, and use a separate notification helper (without `'id'`) for `notifications/initialized`."
+  - "How should `handle_raw` and `handle_request` distinguish malformed JSON (`-32700`), an invalid envelope (`-32600`), and a valid notification omitting `'id'` (returning `None` instead of JSON)?"
+  - "Why must pre-handler schema validation explicitly exclude `bool` from `'integer'` and `'number'` in Python, and how does `ToolExecutionError` (`isError: True` inside `'result'`) differ on the wire from `INVALID_PARAMS` or `INTERNAL_ERROR`?"
+  - "In `MCPClient`, how does sending a request that expects a `'result'` (raising `MCPRPCError` only on `'error'`, never on `isError: True`) differ from sending `notifications/initialized` without an `'id'`?"

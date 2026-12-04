@@ -1,4 +1,4 @@
 hints:
-  - "Separate hexagonal layers cleanly (`config.py`, `domain.py`, `ports.py`, `service.py`) so `TypeAdapter` validation, exact `Decimal` math, and `Protocol` gateways compose with zero circular imports."
-  - "Enforce env config in `BillingSettings`, validate discriminated charge commands + `Receipt` in `domain.py`, guard ports with `TYPE_CHECKING`, and orchestrate `TypeAdapter(ChargeCommand).validate_python(...)` -> `gateway.charge` -> `repo.save` in `BillingOrchestrator.process`."
-  - "Edge cases: remove the empty `SecretStr` default in `config.py` and reject blank secrets; strip & reject blank `account_id`; quantize `subtotal`, `tax`, and `total` to `Decimal('0.01')` (`ROUND_HALF_UP`); unwrap `.get_secret_value()` at gateway call and return `receipt.model_dump(mode='json')`."
+  - "Map the four-layer dependency direction first (`config` and `domain` as leaf layers, `ports` guarded against runtime local imports, `service` wiring them together)—do any files import across or upward?"
+  - "In `BillingSettings` and the charge command models, which fields require defaults to be removed, whitespace stripped, or numeric bounds tightened, and how can `ports.py` reference `Receipt` statically without importing `domain` at runtime?"
+  - "Trace the money math and boundary serialization in `BillingOrchestrator.process`: are `subtotal` and `tax` both quantized to cents with `ROUND_HALF_UP` before summing `total`, is the secret unwrapped only at the gateway call, and is the returned receipt JSON-serialized?"

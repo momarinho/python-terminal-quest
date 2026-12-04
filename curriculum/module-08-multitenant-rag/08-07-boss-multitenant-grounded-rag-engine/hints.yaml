@@ -1,4 +1,4 @@
 hints:
-  - "Reuse your deterministic sentence chunker (chunking.py) and pre-retrieval ACL hybrid index (retrieval.py) so unauthorized tenants never enter BM25 IDF/TF calculations or RRF rankings."
-  - "In grounding.py, verify every [chunk_id] against hits AND strip [chunk_id] tags before checking per-sentence lexical overlap; in synthesize_offline_answer, strip any context_prefix line before picking the best supporting sentence."
-  - "In engine.py, wrap llm_client.generate(...) in try/except Exception to trigger deterministic offline fallback (used_fallback=True), abstain cleanly when verification fails (used_fallback=False), and record an AuditEvent on every exit path."
+  - "Keep responsibilities cleanly separated across modules: chunking.py owns sentence boundaries and overlap, retrieval.py owns fail-closed ACLs and pre-filtered BM25+RRF, grounding.py owns citation/overlap gating and extractive synthesis, and engine.py orchestrates the flow."
+  - "In grounding.py, how can citation tags artificially inflate sentence overlap if you do not remove them before extracting claim tokens, and why must any context_prefix header be stripped before selecting the best body sentence for offline synthesis?"
+  - "In engine.py, what distinguishes an online verification failure (no fallback) from an LLM exception or missing client (offline fallback), and how do you guarantee an AuditEvent is recorded on every exit path?"

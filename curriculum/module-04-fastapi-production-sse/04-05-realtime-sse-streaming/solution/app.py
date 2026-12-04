@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import FastAPI, Query, Request, status
+from fastapi import FastAPI, Header, Query, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sse import EventBroker, stream_events
@@ -32,6 +32,7 @@ def create_app(
     async def events_stream(
         request: Request,
         max_events: Annotated[int | None, Query(ge=1)] = None,
+        last_event_id: Annotated[str | None, Header(alias="Last-Event-ID")] = None,
     ) -> StreamingResponse:
         return StreamingResponse(
             stream_events(
@@ -39,6 +40,7 @@ def create_app(
                 active_broker,
                 heartbeat_interval=heartbeat_interval,
                 max_events=max_events,
+                last_event_id=last_event_id,
                 on_disconnect=on_disconnect,
             ),
             media_type="text/event-stream",

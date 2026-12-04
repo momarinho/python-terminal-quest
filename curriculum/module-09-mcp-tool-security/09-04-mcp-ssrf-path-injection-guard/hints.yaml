@@ -1,4 +1,4 @@
 hints:
-  - "In `sanitize_tool_output`, strip zero-width chars (`\\u200b`, `\\u200c`, `\\u200d`, `\\ufeff`) and non-printable control characters first so attackers cannot split keywords like `sys\\u200btem override`."
-  - "In `validate_http_target`, unwrap `addr = ip.ipv4_mapped or ip` for every IP returned by `resolver(hostname)`, and in `safe_http_fetch` call `validate_http_target(urljoin(current.url, location), ...)` before fetching the redirected hop."
-  - "In `read_confined_file`, iterate over `rel.parts` from `base_dir` checking `cursor.is_symlink()` on each segment before calling `resolve().is_relative_to(base_dir.resolve())`, and pass the read text through `sanitize_tool_output`."
+  - "Why must zero-width characters and non-printable control bytes be stripped before running injection regexes, and why should `source` itself be sanitized before interpolating into `<untrusted_data>`?"
+  - "In `validate_http_target`, why does checking `ipv4_mapped` require verifying the address is an `IPv6Address` first, and why must redirect targets in `safe_http_fetch` be resolved and re-validated before calling `fetcher`?"
+  - "In `read_confined_file`, why is checking `resolve().is_relative_to(...)` alone insufficient without walking each path segment for symlinks, and in what order should extension/confinement checks run relative to `FileNotFoundError`?"

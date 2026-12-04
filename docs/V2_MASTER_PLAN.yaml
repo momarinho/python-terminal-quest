@@ -178,3 +178,52 @@ waves:
       - "src/pyquest/rag/evaluator.py & src/pyquest/rag/pipeline.py (benchmark cases & citations updated for M0..M10)"
       - "tests/test_curriculum_smoke.py, tests/test_oracle_rag.py, tests/test_api.py, tests/test_grader_diagnostics.py, README.md"
       - "web/dist/ rebuilt via Docker node:22-alpine (npx tsc --noEmit && npm run build)"
+
+  wave-6-fde-enrichment:
+    status: "pending"
+    goal: "Enrich existing Track 3 (M7..M10) concepts, trade-offs, and assessments with curated Forward Deployed Engineer (FDE) production insights"
+    curatedFdeSources:
+      module-07:
+        - "https://outcomeschool.com/blog/context-window"
+        - "https://outcomeschool.com/blog/lost-in-the-middle-problem-in-llms"
+        - "https://outcomeschool.com/blog/why-do-llms-hallucinate-the-token-level-explanation"
+        - "https://outcomeschool.com/blog/how-does-token-streaming-work"
+        - "https://outcomeschool.com/blog/llm-routing"
+        - "https://outcomeschool.com/blog/context-engineering"
+        - "https://outcomeschool.com/blog/how-does-context-compaction-work"
+        - "https://outcomeschool.com/blog/how-does-prompt-caching-work"
+        - "https://outcomeschool.com/blog/prefill-vs-decode-llm-inference-optimization"
+        - "https://outcomeschool.com/blog/llm-gateway"
+      module-08:
+        - "https://outcomeschool.com/blog/retrieval-augmented-generation-rag"
+        - "https://outcomeschool.com/blog/bm25"
+        - "https://outcomeschool.com/blog/how-does-hybrid-search-work"
+        - "https://outcomeschool.com/blog/how-does-a-reranker-work"
+        - "https://outcomeschool.com/blog/chunking-strategies-for-rag"
+        - "https://outcomeschool.com/blog/how-does-contextual-retrieval-work"
+        - "https://outcomeschool.com/blog/how-do-query-rewriting-and-multi-query-retrieval-work"
+        - "https://outcomeschool.com/blog/how-does-semantic-caching-work"
+        - "https://outcomeschool.com/blog/vectorless-rag"
+      module-09:
+        - "https://outcomeschool.com/blog/how-does-function-calling-work-in-llms"
+        - "https://outcomeschool.com/blog/constrained-decoding"
+        - "https://outcomeschool.com/blog/what-is-mcp-model-context-protocol"
+        - "https://outcomeschool.com/blog/what-are-agent-skills"
+        - "https://outcomeschool.com/blog/how-do-llm-guardrails-work"
+        - "https://outcomeschool.com/blog/prompt-injection-in-llms"
+        - "https://outcomeschool.com/blog/data-poisoning"
+      module-10:
+        - "https://outcomeschool.com/blog/ai-agent-loop"
+        - "https://outcomeschool.com/blog/plan-and-execute-agent"
+        - "https://outcomeschool.com/blog/human-in-the-loop-agents"
+        - "https://outcomeschool.com/blog/multi-agent-systems"
+        - "https://outcomeschool.com/blog/ai-orchestration"
+        - "https://outcomeschool.com/blog/harness-engineering-in-ai"
+        - "https://outcomeschool.com/blog/what-is-loop-engineering"
+        - "https://outcomeschool.com/blog/ai-agent-evaluation"
+        - "https://outcomeschool.com/blog/ai-agent-observability"
+    targetModules:
+      - { moduleId: "module-07", dir: "curriculum/module-07-llm-structured-io" }
+      - { moduleId: "module-08", dir: "curriculum/module-08-multitenant-rag" }
+      - { moduleId: "module-09", dir: "curriculum/module-09-mcp-tool-security" }
+      - { moduleId: "module-10", dir: "curriculum/module-10-agent-orchestration-evals" }

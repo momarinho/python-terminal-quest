@@ -1,4 +1,4 @@
 hints:
-  - "In models.py, set __mapper_args__ = {'version_id_col': version} on Wallet so SQLAlchemy includes AND version = :old_version in UPDATE statements and raises StaleDataError on concurrent edits."
-  - "In credit_with_optional_audit, wrap session.add(AuditEntry(...)) + session.flush() in try: with session.begin_nested(): ... except IntegrityError: return False so only the nested SAVEPOINT rolls back."
-  - "In 0002_add_tier_and_index.py, downgrade() must drop idx_wallets_tier_owner before calling op.drop_column('wallets', 'tier')."
+  - "To detect concurrent edits without holding long pessimistic locks, verify that Wallet maps its version column via __mapper_args__ for optimistic concurrency control, and validate negative balances before flushing."
+  - "In credit_with_optional_audit, why would catching IntegrityError around the outer session fail to isolate the audit insert? Execute the audit insert and flush inside a nested savepoint (begin_nested()) so only the savepoint rolls back on constraint failure."
+  - "In 0002_add_tier_and_index.py, check dependency order between upgrade() and downgrade(): any index referencing the new column must be dropped before the column itself can be removed."

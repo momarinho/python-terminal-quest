@@ -29,3 +29,17 @@ def test_quote_charge_precision_tags_and_chaining() -> None:
     with pytest.raises(ValueError) as exc_info:
         quote_charge("bad", {"tier": "starter"})
     assert isinstance(exc_info.value.__cause__, InvalidOperation)
+
+
+def test_quote_charge_rejects_non_positive_amount_and_invalid_override_rate() -> None:
+    for bad_amount in ("0", "0.00", "-10.00", "0.004"):
+        with pytest.raises(ValueError):
+            quote_charge(bad_amount, {"tier": "starter"})
+
+    zero_rate = quote_charge("100.00", {"tier": "starter"}, override_rate=Decimal("0"))
+    assert zero_rate["fee"] == Decimal("0.00")
+    assert zero_rate["net"] == Decimal("100.00")
+
+    for bad_rate in (Decimal("-0.01"), Decimal("1"), Decimal("1.00"), Decimal("1.25")):
+        with pytest.raises(ValueError):
+            quote_charge("100.00", {"tier": "starter"}, override_rate=bad_rate)

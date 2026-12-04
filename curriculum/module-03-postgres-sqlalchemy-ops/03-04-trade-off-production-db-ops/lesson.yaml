@@ -22,43 +22,55 @@ assessment:
           label: "Keep jobs in PostgreSQL and claim batches with SELECT ... FOR UPDATE SKIP LOCKED, avoiding Kafka's operational complexity and dual-write failure modes."
           is_correct: true
           explanation: "At ~150 jobs/sec, PostgreSQL with FOR UPDATE SKIP LOCKED handles concurrent workers cleanly in one ACID transaction without dual-write drift or extra cluster ops."
-        - id: "deploy-kafka-anyway"
-          label: "Deploy Kafka immediately because PostgreSQL cannot allow two workers to read the same table concurrently."
+        - id: "dual-write-no-outbox"
+          label: "Stand up Kafka and publish from request handlers right after COMMIT, assuming modern async producers keep the broker and database permanently consistent."
           is_correct: false
-          explanation: "FOR UPDATE SKIP LOCKED explicitly allows concurrent workers to lock and process distinct pending rows without waiting on each other."
+          explanation: "Publishing to Kafka after COMMIT without a Transactional Outbox introduces dual-write drift: crashes between COMMIT and produce silently lose jobs."
         - id: "use-offset-workers"
-          label: "Have each worker poll with LIMIT 10 OFFSET (worker_id * 10) without row locking."
+          label: "Have each worker poll with LIMIT 10 OFFSET (worker_id * 10) without row locking so queries avoid acquiring tuple locks on the outbox table."
           is_correct: false
-          explanation: "Unlocked OFFSET polling causes duplicate job execution and missed jobs whenever rows change status."
+          explanation: "Unlocked OFFSET polling causes duplicate job execution and missed jobs whenever peer workers insert or update row statuses."
+        - id: "for-update-no-skip"
+          label: "Keep jobs in PostgreSQL using plain SELECT ... FOR UPDATE without SKIP LOCKED so every worker pod processes jobs in strict FIFO order."
+          is_correct: false
+          explanation: "Plain FOR UPDATE blocks every worker pod behind the first worker's uncommitted row locks, serializing throughput instead of letting pods claim disjoint batches."
     - id: "q-write-heavy-indexes"
-      prompt: "Decision B: An append/update-heavy `telemetry_events` table processes 8,000 writes/sec. Someone adds 9 composite and GIN indexes 'just in case analytics needs them later', and write p99 triples. Which two factors explain this?"
+      prompt: "Decision B: An append/update-heavy `telemetry_events` table processes 8,000 writes/sec. Someone adds 9 composite and GIN indexes 'just in case analytics needs them later', and write p99 triples. Which factors explain this regression?"
       multi_select: true
       options:
         - id: "write-amplification"
-          label: "Every INSERT/UPDATE must synchronously update all 9 B-tree/GIN index structures and generate extra WAL bytes."
+          label: "Every INSERT and UPDATE must maintain all 9 B-tree/GIN index structures synchronously, multiplying page splits, lock contention, and WAL bytes."
           is_correct: true
-          explanation: "Index maintenance happens on the write path, multiplying CPU, page splits, and WAL I/O on write-heavy tables."
+          explanation: "Index maintenance happens on the write path, multiplying CPU, page splits, GIN pending-list merges, and WAL I/O on write-heavy tables."
         - id: "hot-update-loss"
-          label: "Updating any column covered by an index blocks PostgreSQL HOT (Heap-Only Tuple) updates, forcing new entries in all 9 indexes."
+          label: "Modifying any column covered by an index blocks PostgreSQL HOT (Heap-Only Tuple) updates, forcing new index entries across all 9 indexes."
           is_correct: true
-          explanation: "When indexed columns are modified, PostgreSQL cannot keep the update local to the heap page and must insert new index tuples across every index."
-        - id: "indexes-block-selects"
-          label: "PostgreSQL forbids concurrent SELECT queries whenever a table has more than 3 indexes."
+          explanation: "When an updated column is referenced by any index, PostgreSQL cannot chain the new tuple inside the same heap page via HOT and must insert new index tuples in every index on the table."
+        - id: "planner-gin-slowdown"
+          label: "PostgreSQL's query planner must scan all 9 index definitions during each INSERT to pick which one stores the primary heap tuple location."
           is_correct: false
-          explanation: "PostgreSQL has no 3-index limit blocking SELECTs; the latency spike comes from write amplification, WAL pressure, and page contention."
+          explanation: "Heap tuples are not stored inside secondary indexes; write amplification comes from maintaining all 9 indexes and losing HOT updates, not from planner selection on INSERT."
+        - id: "autovacuum-stops-writes"
+          label: "Having more than 5 indexes forces autovacuum to take an ACCESS EXCLUSIVE lock on every batch, halting concurrent telemetry writes."
+          is_correct: false
+          explanation: "Normal autovacuum does not take ACCESS EXCLUSIVE locks during routine dead-tuple cleanup; the latency jump comes from synchronous index maintenance and WAL volume."
     - id: "q-offset-large-table"
       prompt: "Decision C: Customer audit export hits GET /events?page=10000&size=50 on a 40M-row table, using ORDER BY created_at DESC LIMIT 50 OFFSET 500000. CPU hits 100% and exported pages contain duplicate rows. Why, and what replaces it?"
       multi_select: false
       options:
         - id: "switch-to-keyset"
-          label: "OFFSET scans and discards 500,000 rows per call and shifts under concurrent inserts; replace it with keyset pagination over (created_at, id) plus a matching composite index."
+          label: "OFFSET scans and discards 500,000 rows per call and shifts under concurrent inserts; replace it with keyset pagination over (created_at, id) and a matching index."
           is_correct: true
-          explanation: "Keyset pagination seeks directly into the composite index at the last seen (created_at, id) tuple in O(log N) time with zero duplicate/skip drift."
+          explanation: "Keyset pagination seeks directly into the composite index at the last seen (created_at, id) tuple in O(log N) time with zero duplicate or skip drift."
         - id: "raise-work-mem"
-          label: "Keep OFFSET and raise work_mem to 2GB so PostgreSQL caches all 500,000 discarded rows in RAM."
+          label: "Raising work_mem lets PostgreSQL cache the first 500,000 sorted rows across paginated HTTP requests, eliminating repeated scans and page drift."
           is_correct: false
-          explanation: "Raising work_mem does not eliminate O(N) row scanning or prevent page drift when live rows are inserted."
-        - id: "drop-order-by"
-          label: "Remove ORDER BY while keeping OFFSET so PostgreSQL returns arbitrary heap pages faster."
+          explanation: "work_mem applies only per sort/hash node within a single query execution; it never caches state across HTTP requests or prevents concurrent insert drift."
+        - id: "add-brin-only"
+          label: "Keep OFFSET 500000 and replace the B-tree index with a tiny BRIN index on created_at so PostgreSQL jumps directly to row 500,000 without reading earlier pages."
           is_correct: false
-          explanation: "Pagination without deterministic ORDER BY produces nondeterministic, corrupted exports."
+          explanation: "BRIN tracks min/max ranges per page block to skip irrelevant blocks on range filters, but it cannot jump past 500,000 rows for OFFSET or prevent concurrent insert drift."
+        - id: "read-replica-offset"
+          label: "Route OFFSET pagination to an async read replica with repeatable snapshots so CPU leaves the primary, while keeping the existing OFFSET SQL unchanged."
+          is_correct: false
+          explanation: "Moving OFFSET 500000 to a replica still wastes O(N) CPU/buffers per page and does not fix drift across requests unless all pages share a pinned snapshot."

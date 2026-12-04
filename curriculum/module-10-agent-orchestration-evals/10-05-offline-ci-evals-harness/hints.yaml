@@ -1,4 +1,4 @@
 hints:
-  - "Validate `k < 1` and empty `expected_ids` at the top of `compute_recall_at_k` and `compute_mrr_at_k`; use `set(expected_ids)` so duplicate IDs in golden labels do not skew recall."
-  - "In `compute_groundedness`, return `0.0` immediately if `cited_doc_ids` is empty or contains any doc ID not in `context_snippets`, then measure lexical overlap over `>= 3`-char non-stopword tokens."
-  - "In `evaluate_suite`, align observations by `case_id`, sum costs with `Decimal('0')`, and append exact gate names (`'recall_at_k'`, `'mrr_at_k'`, `'groundedness'`, `'tool_accuracy'`, `'p95_latency_ms'`, `'max_total_cost_usd'`, `'cost_regression'`) to `failed_gates`."
+  - "Fail-Closed Citations: Why must `compute_groundedness` treat an empty citation list or any doc ID missing from `context_snippets` as `0.0` before comparing `_TOKEN_RE` non-stopword sets?"
+  - "Trajectory vs. Single Tool: How does checking exact ordered `expected_tool_sequence` catch failure modes that single-tool equality (`chosen_tool == expected_tool`) misses, and why should capability (`pass@k`) and stability (`pass^k`) use different combinatorial vs. exponential formulas?"
+  - "Gate & Alignment Integrity: In `evaluate_suite` and `evaluate_multi_trial_suite`, what input mismatches must raise `ValueError`, how do you keep USD math exact in `Decimal`, and which exact gate names must appear in `failed_gates` when thresholds fail?"

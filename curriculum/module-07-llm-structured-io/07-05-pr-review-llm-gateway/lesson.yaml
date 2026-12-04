@@ -48,30 +48,42 @@ assessment:
       multi_select: true
       options:
         - id: "system-pii-leak"
-          label: "Only query is scrubbed while system_prompt interpolates raw tenant_email and partner_key straight into the LLM prompt."
+          label: "Only `query` is scrubbed while `system_prompt` interpolates raw `tenant_email` and `partner_key` directly into the prompt."
           is_correct: true
-          explanation: "PII and secrets placed into system_prompt or history must be scrubbed before dispatch just like the user query."
+          explanation: "PII and secrets placed into system_prompt or history must be scrubbed before dispatch just like the user query; interpolating per-tenant identifiers at token 0 also breaks stable prefix assumptions for prompt caching."
         - id: "unbounded-retry-no-usd-cap"
-          label: "The `while True:` loop has no retry bound or USD budget guard and accumulates spent_usd in binary float, allowing runaway token spend."
+          label: "The `while True:` loop lacks a retry limit or USD ceiling and tracks `spent_usd` in binary `float`, enabling runaway token spend."
           is_correct: true
-          explanation: "Without max_retries and a Decimal max_cost_usd cap, malformed model outputs trigger an infinite paid loop that also bloats the prompt each turn."
+          explanation: "Because each stateless retry re-transmits the growing prompt, missing max_retries and Decimal max_cost_usd bounds triggers an infinite paid loop that drives up both USD cost and prefill TTFT."
         - id: "silent-model-construct"
-          label: "Catching ValueError and calling IncidentTriage.model_construct(...) silently coerces broken responses into fake valid data while skipping Pydantic validation."
+          label: "Catching `ValueError` to return `IncidentTriage.model_construct(...)` bypasses field validation and injects fabricated triage records."
           is_correct: true
-          explanation: "model_construct() bypasses field validators, enums, and length checks completely, turning parse failures into fabricated production decisions."
+          explanation: "model_construct() bypasses field validators, enums, and length checks completely, masking token-level parse or hallucination failures as fabricated production decisions."
         - id: "protocol-port-missing-sdk"
-          label: "Typing client as an explicit LlmClient Protocol instead of importing a concrete vendor SDK client breaks production routing."
+          label: "Injecting an abstract `LlmClient` `Protocol` instead of instantiating a vendor SDK inside `run_triage` blocks runtime provider routing."
           is_correct: false
-          explanation: "Injecting a narrow Protocol port is the recommended pattern so production adapters and offline tests share one clean contract."
+          explanation: "Injecting a narrow Protocol port is the recommended pattern so production provider routers and offline tests share one clean contract without coupling to a concrete SDK."
+        - id: "repair-prompt-validation-feedback"
+          label: "Passing `ValidationError` messages back into the retry prompt causes schema drift instead of helping the model repair malformed outputs."
+          is_correct: false
+          explanation: "Feeding ValidationError diagnostics into a bounded repair prompt is how the model identifies which fields or types failed; the actual bug in PR #412 is that the retry loop has no iteration or USD cap."
     - id: "q-pr-remediation"
       prompt: "What is the minimal sound fix for the repair and validation path in PR #412?"
       multi_select: false
       options:
         - id: "scrub-all-cap-and-raise"
-          label: "Scrub system_prompt, history, and query before measuring tokens/Decimal cost, cap retries with max_retries and max_cost_usd, and raise StructuredOutputExhaustedError instead of calling model_construct()."
+          label: "Scrub all prompt inputs before token and `Decimal` cost accounting, bound repair attempts by both retry count and USD cap, and raise on schema failure."
           is_correct: true
-          explanation: "Every trust and cost boundary stays deterministic: zero-PII inputs, exact Decimal budget enforcement, bounded repair attempts, and explicit failure on schema exhaustion."
-        - id: "keep-model-construct-with-warning"
-          label: "Keep IncidentTriage.model_construct(...) on ValueError, log a warning, and keep retrying up to 50 times in float."
+          explanation: "Every trust and cost boundary stays deterministic: zero-PII inputs across all segments, exact Decimal budget enforcement before/during retries, bounded repair attempts, and explicit failure when validation is exhausted."
+        - id: "cap-retries-keep-construct"
+          label: "Cap retries at `max_retries=2`, switch `spent_usd` to `Decimal`, and return `IncidentTriage.model_construct(...)` only after validation retries are exhausted."
           is_correct: false
-          explanation: "50 retries still risks budget exhaustion, float still introduces rounding drift, and model_construct() still injects unvalidated fallback records."
+          explanation: "Bounding retries and using Decimal still fails to protect downstream consumers if exhausted or ValueError paths fall back to model_construct(), which injects unvalidated fabricated triage records."
+        - id: "scrub-query-post-loop-cap"
+          label: "Scrub `query` before entering a `max_retries=2` loop, raise on `ValueError`, and check total `Decimal` spend against `max_cost_usd` once the loop finishes."
+          is_correct: false
+          explanation: "Scrubbing only query leaves tenant_email and partner_key exposed in system_prompt, and checking max_cost_usd after the loop completes cannot prevent overspending during retries."
+        - id: "count-before-scrub-no-budget"
+          label: "Count prompt tokens first, scrub `system_prompt` and `query` right before calling `client.complete`, cap retries at three attempts, and raise on `ValueError`."
+          is_correct: false
+          explanation: "Counting tokens before redaction computes budgets on the unredacted payload and exposes secrets to pre-flight telemetry, while omitting a Decimal USD ceiling leaves multi-attempt token spend uncapped."

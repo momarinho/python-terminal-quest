@@ -148,6 +148,7 @@ def verify_grounded_answer(
         if part.strip()
     ]
     unsupported: list[str] = []
+    first_reason: str | None = None
     for sentence in sentences:
         sent_cids = extract_citations(sentence)
         prose = CITATION_RE.sub(" ", sentence)
@@ -156,6 +157,8 @@ def verify_grounded_answer(
             continue
         if not sent_cids:
             unsupported.append(sentence)
+            if first_reason is None:
+                first_reason = "uncited_sentence"
             continue
         support_tokens: set[str] = set()
         for cid in sent_cids:
@@ -163,6 +166,8 @@ def verify_grounded_answer(
         overlap = len(claim_tokens & support_tokens) / len(claim_tokens)
         if overlap < min_token_overlap:
             unsupported.append(sentence)
+            if first_reason is None:
+                first_reason = "unsupported_claims"
 
     if unsupported:
         return GroundingReport(
@@ -172,7 +177,7 @@ def verify_grounded_answer(
             cited_chunk_ids=valid_cited,
             invalid_citations=(),
             unsupported_sentences=tuple(unsupported),
-            reason="unsupported_claims",
+            reason=first_reason or "unsupported_claims",
         )
 
     return GroundingReport(

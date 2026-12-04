@@ -1,15 +1,21 @@
 from __future__ import annotations
 
 import math
+import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, Literal, Protocol
 
 from checkpoint import PendingMcpAction, SqliteTriageStore, TriageSnapshot
 from knowledge import TenantKnowledgeBase
-from mcp_tools import HardenedMcpRegistry
+from mcp_tools import CallerContext, HardenedMcpRegistry
 from pydantic import BaseModel, ConfigDict, Field
+
+_EVAL_STOPWORDS = frozenset(
+    {"the", "and", "for", "with", "that", "this", "from", "are", "was", "were", "into", "not"}
+)
+_EVAL_TOKEN_RE = re.compile(r"[a-z0-9]{3,}")
 
 
 class TriageBudget(BaseModel):
@@ -68,6 +74,7 @@ class TriageEvalCase:
     case_id: str
     expected_doc_ids: list[str]
     expected_tool: str | None
+    expected_tool_sequence: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -75,9 +82,12 @@ class TriageEvalObservation:
     case_id: str
     retrieved_doc_ids: list[str]
     chosen_tool: str | None
-    grounded: bool
+    answer_text: str
+    cited_doc_ids: list[str]
+    context_snippets: dict[str, str]
     latency_ms: float
     cost_usd: Decimal
+    tool_trajectory: list[str] = field(default_factory=list)
 
 
 class TriageEvalPolicy(BaseModel):
@@ -89,6 +99,8 @@ class TriageEvalPolicy(BaseModel):
     min_tool_accuracy: float = Field(ge=0.0, le=1.0)
     max_p95_latency_ms: float = Field(gt=0.0)
     max_total_cost_usd: Decimal = Field(gt=Decimal("0"))
+    max_cost_regression_ratio: Decimal | None = Field(default=None, gt=Decimal("0"))
+    min_trajectory_accuracy: float = Field(default=0.0, ge=0.0, le=1.0)
 
 
 @dataclass(frozen=True)
@@ -98,6 +110,7 @@ class EvalSummary:
     mean_mrr_at_k: float
     mean_groundedness: float
     tool_accuracy: float
+    trajectory_accuracy: float
     p95_latency_ms: float
     total_cost_usd: Decimal
 
@@ -256,7 +269,7 @@ class GovernedTriageOrchestrator:
             output = self.mcp.call(
                 pending.tool_name,
                 pending.args,
-                caller_tenant_id=snapshot.tenant_id,
+                CallerContext(tenant_id=snapshot.tenant_id, actor_id=pending.worker_name),
             )
             snapshot.executed_action_ids.append(pending.action_id)
             snapshot.handoff_summaries.append(f"{pending.worker_name}: {output[:160]}")
@@ -267,12 +280,34 @@ class GovernedTriageOrchestrator:
         return self._drive(snapshot)
 
 
+def _tokenize_eval(text: str) -> set[str]:
+    return {tok for tok in _EVAL_TOKEN_RE.findall(text.lower()) if tok not in _EVAL_STOPWORDS}
+
+
+def compute_groundedness(
+    answer_text: str,
+    cited_doc_ids: list[str],
+    context_snippets: dict[str, str],
+) -> float:
+    if not cited_doc_ids:
+        return 0.0
+    if any(doc_id not in context_snippets for doc_id in cited_doc_ids):
+        return 0.0
+    answer_tokens = _tokenize_eval(answer_text)
+    if not answer_tokens:
+        return 0.0
+    cited_text = " ".join(context_snippets[doc_id] for doc_id in cited_doc_ids)
+    cited_tokens = _tokenize_eval(cited_text)
+    return round(len(answer_tokens & cited_tokens) / len(answer_tokens), 4)
+
+
 def evaluate_triage_suite(
     cases: list[TriageEvalCase],
     observations: list[TriageEvalObservation],
     policy: TriageEvalPolicy,
     *,
     k: int = 3,
+    baseline_cost_usd: Decimal | None = None,
 ) -> EvalReport:
     if not cases or k < 1 or len(cases) != len(observations):
         raise ValueError("Invalid eval suite inputs")
@@ -283,8 +318,9 @@ def evaluate_triage_suite(
 
     recalls: list[float] = []
     mrrs: list[float] = []
-    grounded_hits = 0
+    grounded_scores: list[float] = []
     tool_hits = 0
+    trajectory_hits = 0
     latencies: list[float] = []
     total_cost = Decimal("0")
 
@@ -292,6 +328,8 @@ def evaluate_triage_suite(
         obs = obs_by_id.get(case.case_id)
         if obs is None:
             raise ValueError(f"Missing observation for {case.case_id}")
+        if not case.expected_doc_ids:
+            raise ValueError(f"expected_doc_ids must not be empty for {case.case_id}")
         expected = set(case.expected_doc_ids)
         top_k = obs.retrieved_doc_ids[:k]
         recalls.append(len(expected & set(top_k)) / len(expected))
@@ -301,10 +339,16 @@ def evaluate_triage_suite(
                 mrr = 1.0 / rank
                 break
         mrrs.append(mrr)
-        if obs.grounded:
-            grounded_hits += 1
+        grounded_scores.append(
+            compute_groundedness(obs.answer_text, obs.cited_doc_ids, obs.context_snippets)
+        )
         if obs.chosen_tool == case.expected_tool:
             tool_hits += 1
+        if case.expected_tool_sequence:
+            if obs.tool_trajectory == case.expected_tool_sequence:
+                trajectory_hits += 1
+        elif obs.chosen_tool == case.expected_tool:
+            trajectory_hits += 1
         latencies.append(obs.latency_ms)
         total_cost += (
             Decimal(str(obs.cost_usd)) if not isinstance(obs.cost_usd, Decimal) else obs.cost_usd
@@ -317,8 +361,9 @@ def evaluate_triage_suite(
         total_cases=total,
         mean_recall_at_k=round(sum(recalls) / total, 4),
         mean_mrr_at_k=round(sum(mrrs) / total, 4),
-        mean_groundedness=round(grounded_hits / total, 4),
+        mean_groundedness=round(sum(grounded_scores) / total, 4),
         tool_accuracy=round(tool_hits / total, 4),
+        trajectory_accuracy=round(trajectory_hits / total, 4),
         p95_latency_ms=round(ordered_latencies[p95_rank - 1], 4),
         total_cost_usd=total_cost,
     )
@@ -332,10 +377,18 @@ def evaluate_triage_suite(
         failed_gates.append("groundedness")
     if summary.tool_accuracy < policy.min_tool_accuracy:
         failed_gates.append("tool_accuracy")
+    if summary.trajectory_accuracy < policy.min_trajectory_accuracy:
+        failed_gates.append("trajectory_accuracy")
     if summary.p95_latency_ms > policy.max_p95_latency_ms:
         failed_gates.append("p95_latency_ms")
     if summary.total_cost_usd > policy.max_total_cost_usd:
         failed_gates.append("max_total_cost_usd")
+    if (
+        baseline_cost_usd is not None
+        and policy.max_cost_regression_ratio is not None
+        and summary.total_cost_usd > baseline_cost_usd * policy.max_cost_regression_ratio
+    ):
+        failed_gates.append("cost_regression")
 
     return EvalReport(
         passed=len(failed_gates) == 0,

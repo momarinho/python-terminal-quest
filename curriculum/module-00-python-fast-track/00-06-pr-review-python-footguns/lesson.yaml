@@ -33,19 +33,23 @@ assessment:
       prompt: "Which defects in PR #104 would break production correctness or reliability?"
       multi_select: true
       options:
-        - id: "mutable-default"
-          label: "audit_log: list[str] = [] creates one shared list across all calls that omit audit_log."
+        - id: "shared-audit-state"
+          label: "Callers that omit audit_log mutate the same list object across batches, leaking prior skipped entries into later invoices."
           is_correct: true
-          explanation: "Default values are evaluated once when def runs; every subsequent batch appends to and inherits previous errors."
-        - id: "float-money"
-          label: "Using float(raw) + round(total, 2) introduces binary IEEE-754 drift instead of exact Decimal."
+          explanation: "Default argument expressions evaluate once when def executes, so every call omitting audit_log appends to the same shared list."
+        - id: "binary-rounding-drift"
+          label: "Accumulating per-item round(float(raw), 2) into total = 0.0 introduces base-2 representation error during invoice reconciliation."
           is_correct: true
-          explanation: "Binary floats cannot represent tenths cleanly, causing cent-level reconciliation mismatches at scale."
-        - id: "bare-except"
-          label: "Bare except: catches BaseException (including KeyboardInterrupt/CancelledError) and masks bugs."
+          explanation: "IEEE-754 binary floats cannot represent tenths like 0.10 exactly, so repeated additions and round() drift away from exact Decimal totals."
+        - id: "unscoped-handler"
+          label: "The catch-all handler inside the loop intercepts shutdown signals and programming errors, turning them into skipped-charge records."
           is_correct: true
-          explanation: "Always catch specific expected exceptions like (InvalidOperation, ValueError) rather than bare except."
-        - id: "tuple-return"
-          label: "Returning tuple[float, list[str]] triggers a SyntaxError in Python 3.13."
+          explanation: "A bare except: catches BaseException (including KeyboardInterrupt and asyncio.CancelledError) as well as TypeError/NameError bugs instead of only (InvalidOperation, ValueError)."
+        - id: "loop-var-scope"
+          label: "Iterating with for raw in charges inside the loop causes raw to become unbound if an exception occurs inside the try block."
           is_correct: false
-          explanation: "Built-in generic annotations like tuple[float, list[str]] are valid PEP 585 syntax in Python 3.9+."
+          explanation: "raw is bound by the for statement before entering the try block and remains bound in the function scope even when an exception is caught."
+        - id: "tuple-packing"
+          label: "Returning round(total, 2), audit_log without parentheses violates the tuple[float, list[str]] annotation at runtime."
+          is_correct: false
+          explanation: "Comma-separated return expressions construct a 2-tuple in Python without requiring outer parentheses, matching tuple[float, list[str]]."

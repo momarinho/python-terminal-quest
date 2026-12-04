@@ -1,14 +1,15 @@
 id: 01-02
 moduleId: module-01
 moduleTitle: 'Module 1: Architecture, Typing & pytest'
-title: Modular src/ Layout, pyproject.toml & Breaking Circular Imports
-objective: Untangle circular dependencies using unidirectional layering (domain <-
-  ports <- service) and TYPE_CHECKING guards.
+title: Unidirectional Module Layering & Breaking Circular Imports
+objective: Untangle circular dependencies across flat domain.py, ports.py, and service.py
+  modules using unidirectional layering (domain <- ports <- service) and TYPE_CHECKING
+  guards.
 mode: PYTEST_TDD
 kind: STANDARD
 xp: 100
 tags:
 - Architecture
 - Circular Imports
-- uv / pyproject
+- TYPE_CHECKING
 entryFile: service.py

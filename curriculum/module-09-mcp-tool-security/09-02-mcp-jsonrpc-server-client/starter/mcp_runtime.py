@@ -22,6 +22,10 @@ class MCPRPCError(Exception):
         self.data = data
 
 
+class ToolExecutionError(Exception):
+    """Raised by a tool handler to report an application-level tool error (isError=True)."""
+
+
 @dataclass(frozen=True)
 class RegisteredTool:
     name: str
@@ -81,9 +85,11 @@ class MCPServer:
         )
 
     def handle_raw(self, raw_payload: str) -> str | None:
+        """Parse raw JSON-RPC 2.0 payload, dispatch request, and return JSON string or None for notifications."""
         raise NotImplementedError("Implement handle_raw")
 
     def handle_request(self, request: Any) -> dict[str, Any] | None:
+        """Dispatch a parsed JSON-RPC 2.0 request, enforcing initialize gates and input_schema validation on tools/call."""
         raise NotImplementedError("Implement handle_request")
 
 

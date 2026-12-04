@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 
 import httpx
 from app import AuditEventBroker, create_app
@@ -115,10 +116,77 @@ def test_gateway_audit_sse_stream_with_rbac_and_cleanup() -> None:
             await pub_task
 
         stream_text = "".join(chunks)
-        assert ": heartbeat\n\n" in stream_text
-        assert "event: policy.created\n" in stream_text
-        assert '"policy_id": "p-sse"' in stream_text
-        assert '"request_id": "trace-sse"' in stream_text
+        frames = [frame for frame in stream_text.split("\n\n") if frame.strip()]
+        assert any(frame == ": heartbeat" for frame in frames)
+        policy_frames = [
+            frame for frame in frames if "event: policy.created" in frame.splitlines()
+        ]
+        assert len(policy_frames) == 1
+        data_lines = [
+            line.removeprefix("data: ")
+            for line in policy_frames[0].splitlines()
+            if line.startswith("data: ")
+        ]
+        assert data_lines
+        payload = json.loads("\n".join(data_lines))
+        assert payload == {
+            "policy_id": "p-sse",
+            "rate_limit": 250,
+            "actor": "adm-1",
+            "request_id": "trace-sse",
+        }
         assert broker.active_subscribers == 0
+
+    asyncio.run(_run())
+
+
+def test_gateway_audit_sse_last_event_id_replay_and_bounded_backpressure() -> None:
+    async def _run() -> None:
+        broker = AuditEventBroker(max_queue_size=2, history_size=10)
+        slow_queue = broker.subscribe()
+        assert slow_queue.maxsize == 2
+        broker.publish("policy.created", {"policy_id": "q1"})
+        broker.publish("policy.created", {"policy_id": "q2"})
+        broker.publish("policy.created", {"policy_id": "q3"})
+        assert slow_queue.qsize() == 2
+        drained = [slow_queue.get_nowait(), slow_queue.get_nowait()]
+        assert [ev.id for ev in drained] == ["aud-2", "aud-3"]
+        broker.unsubscribe(slow_queue)
+
+        replay_broker = AuditEventBroker(max_queue_size=5, history_size=10)
+        app = create_app(audit_broker=replay_broker, heartbeat_interval=0.02)
+        admin_tok = create_token("adm-1", "admin")
+        auditor_tok = create_token("aud-1", "auditor")
+        transport = httpx.ASGITransport(app=app)
+
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            for pid in ("p-1", "p-2", "p-3"):
+                res = await client.post(
+                    "/admin/policies",
+                    json={"policy_id": pid, "rate_limit": 100},
+                    headers={"Authorization": f"Bearer {admin_tok}"},
+                )
+                assert res.status_code == 201
+
+            chunks: list[str] = []
+            async with client.stream(
+                "GET",
+                "/admin/audit/stream?max_events=2",
+                headers={
+                    "Authorization": f"Bearer {auditor_tok}",
+                    "Last-Event-ID": "aud-1",
+                },
+            ) as resp:
+                assert resp.status_code == 200
+                async for chunk in resp.aiter_text():
+                    chunks.append(chunk)
+
+        replayed = "".join(chunks)
+        assert "id: aud-1\n" not in replayed
+        assert "id: aud-2\n" in replayed
+        assert "id: aud-3\n" in replayed
+        assert '"policy_id": "p-2"' in replayed
+        assert '"policy_id": "p-3"' in replayed
+        assert replay_broker.active_subscribers == 0
 
     asyncio.run(_run())

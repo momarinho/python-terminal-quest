@@ -19,6 +19,7 @@ def init_engine_schema(conn: sqlite3.Connection) -> None:
             payload_json TEXT NOT NULL,
             status TEXT NOT NULL DEFAULT 'PENDING',
             attempts INTEGER NOT NULL DEFAULT 0,
+            next_retry_at REAL NOT NULL DEFAULT 0.0,
             last_error TEXT NOT NULL DEFAULT ''
         );
         """

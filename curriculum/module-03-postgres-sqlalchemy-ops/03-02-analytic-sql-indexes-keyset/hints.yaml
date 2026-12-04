@@ -1,4 +1,4 @@
 hints:
-  - "For NULL-safe anti-joins, prefer WHERE NOT EXISTS (SELECT 1 FROM refunds r WHERE r.customer_id = c.id) because NOT IN returns empty results whenever any subquery row is NULL."
-  - "In create_audit_index, put equality predicates before the ORDER BY column: (tenant_id, severity, created_at DESC). Check row[3] of EXPLAIN QUERY PLAN for 'USING INDEX' vs 'SCAN '."
-  - "For keyset pagination, fetch limit + 1 rows to compute has_more without a COUNT(*), slice [:limit], and filter next pages with WHERE (created_at < ?) OR (created_at = ? AND id < ?)."
+  - "In SQL three-valued logic, why does NOT IN return an empty set when the subquery yields any NULL? Choose an anti-join construct that tests row-by-row existence without tripping on NULLs, and aggregate non-cancelled orders in a CTE before joining customers."
+  - "In create_audit_index, order index columns with equality predicates first and the sort column last so SQLite avoids both a table scan and a temporary B-tree sort. In audit_index_health, inspect row[3] of EXPLAIN QUERY PLAN for index usage vs. full scans."
+  - "For keyset pagination, requesting limit + 1 rows reveals has_more without a separate COUNT(*). On subsequent pages, filter using a row-value comparison on (created_at, id) to handle timestamp ties deterministically, and validate limit >= 1 plus malformed cursors with ValueError."

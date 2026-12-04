@@ -1,4 +1,4 @@
 hints:
-  - "Implement `fingerprint_command` first (`json.dumps({'event_type': event_type, 'payload': payload}, sort_keys=True, separators=(',', ':'))`) and build the lock-releasing `CircuitBreaker` in `breaker.py`."
-  - "In `submit_command`, keep the `idempotency_keys` check and both `INSERT` statements inside one `with self._conn:` transaction; in `dispatch_pending`, check `self._shutdown_event.is_set()` before processing each row."
-  - "Handle `CircuitOpenError` in its own `except` clause before `except Exception` so `OPEN` circuits increment `skipped_circuit_open` without incrementing `attempts` or quarantining healthy rows to `'DEAD_LETTER'`, and track `_closed` so `close()` invokes `on_close()` at most once."
+  - "Notice how the relay integrates four boundaries: atomic idempotent enqueueing, due-row selection via next_retry_at, outbound HMAC headers, and lock-free CircuitBreaker calls—which pieces belong inside the SQLite transaction versus outside?"
+  - "When running transport.send on a daemon worker thread for bounded drain, why must all SQLite reads and writes stay on the caller thread, and what should happen to row status and attempts if drain_timeout_sec expires?"
+  - "Distinguish why an outage trips CircuitOpenError versus a normal transport Exception: which one must leave attempts and next_retry_at untouched, and how do you ensure close() cleans up at most once?"

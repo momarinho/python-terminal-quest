@@ -27,14 +27,14 @@ def validate_outbound_url(url: str, resolver: Callable[[str], list[str]]) -> str
 def fetch_with_redirects(
     url: str,
     resolver: Callable[[str], list[str]],
-    http_fetch: Callable[[str], tuple[int, dict[str, str], str]],
+    http_fetch: Callable[[str, str], tuple[int, dict[str, str], str]],
     *,
     max_hops: int = 3,
 ) -> str:
     """Fetch URL following HTTP redirects up to max_hops."""
     current = validate_outbound_url(url, resolver)
     for _ in range(max_hops + 1):
-        status, headers, body = http_fetch(current)
+        status, headers, body = http_fetch(current, urlparse(current).hostname or "")
         if status in {301, 302, 307, 308}:
             location = headers.get("Location") or headers.get("location")
             if not location:

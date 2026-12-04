@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import os
 import tempfile
-from collections.abc import Iterable, Iterator
+import time
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -13,6 +15,19 @@ def stream_parsed_amounts(lines: Iterable[str]) -> Iterator[tuple[str, Decimal]]
     if False:
         yield ("", Decimal("0"))
     raise NotImplementedError("Implement stream_parsed_amounts")
+
+
+@contextmanager
+def timed_scope(
+    on_complete: Callable[[float], None] | None = None,
+    *,
+    clock: Callable[[], float] = time.perf_counter,
+) -> Iterator[dict[str, float]]:
+    """Measure elapsed seconds in a context-managed scope, even on exception."""
+    _ = (on_complete, clock)
+    if False:
+        yield {"elapsed_seconds": 0.0}
+    raise NotImplementedError("Implement timed_scope")
 
 
 def atomic_write_text(target: Path, content: str) -> None:

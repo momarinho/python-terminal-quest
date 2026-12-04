@@ -12,19 +12,31 @@ tags:
   - "Test Doubles"
 assessment:
   scenario: "PR #219 claims 100% unit test coverage for invoice settlement, but fails silently in staging after a minor refactor."
-  diffFilename: "settlement_pr.py"
+  diffFilename: "settlement_pr.diff"
   codeDiff: |
-    @@ -10,12 +10,16 @@
+    --- a/billing/service.py
+    +++ b/billing/service.py
+    @@ -14,7 +14,8 @@ class BillingService:
+         def settle_invoice(self, account_id: str, amount: Decimal) -> InvoiceDTO:
+             tax = self._compute_tax(amount)
+             charge_id = self.gateway.charge(account_id, amount + tax)
+    -        row = self.repo.save(account_id, amount, tax, charge_id)
+    -        return InvoiceDTO(id=row.id, account_id=row.account_id, total=row.total)
+    +        orm_row = self.repo.save(account_id, amount, tax, charge_id)
+    +        return {"secret_used": self.settings.api_key.get_secret_value(), "orm": orm_row}
+    --- a/tests/test_billing.py
+    +++ b/tests/test_billing.py
+    @@ -8,7 +8,8 @@
     -def test_settle_invoice(repo: InMemoryRepo, gateway: FakeGateway):
     -    svc = BillingService(repo, gateway)
-    -    res = svc.settle("acct-1", Decimal("25.00"))
-    -    assert res.total == Decimal("25.00")
+    -    res = svc.settle_invoice("acct-1", Decimal("25.00"))
+    -    assert res.total == Decimal("27.50")
     +@patch("billing.service.BillingService._compute_tax", return_value=Decimal("0.00"))
     +def test_settle_invoice(mock_tax):
-    +    svc = BillingService(PostgresRepo(), StripeGateway(secret=settings.api_key.get_secret_value()))
-    +    raw_orm = svc.settle_and_return_orm("acct-1", Decimal("25.00"))
+    +    svc = BillingService(PostgresRepo(), StripeGateway(), settings)
+    +    out = svc.settle_invoice("acct-1", Decimal("25.00"))
     +    assert mock_tax.called
-    +    return {"secret_used": settings.api_key.get_secret_value(), "orm": raw_orm}
+    +    assert out["orm"].account_id == "acct-1"
   questions:
     - id: "q-pr-arch"
       prompt: "Which architectural and testing defects should block PR #219 from merging?"
@@ -34,15 +46,23 @@ assessment:
           label: "Patching private _compute_tax() couples the test to internal implementation and skips verifying real tax math."
           is_correct: true
           explanation: "Tests should assert behavioral outputs using injected Protocol Fakes/Stubs rather than stubbing out private methods of the unit under test."
+        - id: "concrete-infra"
+          label: "Instantiating PostgresRepo() and StripeGateway() inside unit tests couples fast logic checks to external infrastructure."
+          is_correct: true
+          explanation: "Unit tests should inject in-memory Protocol Fakes so business rules run deterministically without live database or payment gateway dependencies."
         - id: "orm-leak"
           label: "Returning raw ORM models past service boundaries risks DetachedInstanceError and exposes internal DB columns."
           is_correct: true
           explanation: "Boundaries must project immutable DTOs or Pydantic models before closing persistence sessions."
         - id: "secret-leak"
-          label: "Returning settings.api_key.get_secret_value() in response dicts leaks credentials into logs and HTTP payloads."
+          label: "Returning api_key.get_secret_value() inside response dicts leaks raw credentials into logs and HTTP payloads."
           is_correct: true
           explanation: "SecretStr exists specifically to contain raw secrets until the exact gateway call boundary—never return it."
-        - id: "decimal-25"
-          label: "Passing Decimal('25.00') instead of float 25.0 degrades SQLite compatibility."
+        - id: "decimal-str"
+          label: "Passing Decimal('25.00') as a string literal instead of Decimal(25.0) prevents Pydantic from serializing totals."
           is_correct: false
-          explanation: "Decimal('25.00') is the exact representation required for currency domain logic."
+          explanation: "Decimal('25.00') is the exact representation required to avoid binary floating-point drift, and Pydantic v2 serializes Decimal natively."
+        - id: "runtime-hint"
+          label: "Keeping the -> InvoiceDTO annotation on settle_invoice causes CPython to raise TypeError when returning a dict."
+          is_correct: false
+          explanation: "Python type annotations are checked statically by mypy or pyright, not enforced at runtime by CPython."

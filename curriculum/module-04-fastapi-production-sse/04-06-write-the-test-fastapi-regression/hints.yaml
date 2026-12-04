@@ -1,4 +1,4 @@
 hints:
-  - "Read `app_reference.py` carefully: notice how `fault_mode='context_leak'` skips resetting correlation state when `/orders/crash` raises, causing the next headerless request to inherit the stale request ID."
-  - "Use `TestClient(app_factory(), raise_server_exceptions=False)` so HTTP 500 error responses return normally as `Response` objects instead of raising inside pytest."
-  - "Verify both invariants cleanly: (1) fresh `X-Request-ID` on `/orders/ok` after `/orders/crash` with `X-Request-ID: req-leak-42`, and (2) `application/problem+json` content-type + RFC 9457 keys (`type`, `title`, `status`, `detail`) + zero `'postgres://'` or `'supersecret'` leaks on `GET /orders/crash`."
+  - "Compare each `fault_mode` branch in `app_reference.py` against the fixed path: trace what happens to correlation state across two sequential requests when the first one crashes, and inspect how the `500` error response format changes under the other fault."
+  - "By default `TestClient` re-raises unhandled server exceptions inside pytest instead of returning the `500` response—which `TestClient` flag lets your tests inspect the response produced by the app's exception handler?"
+  - "Design each regression test around one invariant: first confirm a failing traced request does not leak its correlation ID into a subsequent untraced request, then verify the `500` response conforms to RFC 9457 (`application/problem+json`) without exposing internal DSNs, credentials, or tracebacks."

@@ -1,4 +1,4 @@
 hints:
-  - "SSE frames are plain UTF-8 text blocks terminated by `\\n\\n`: `id:`, `event:`, `data:` for events and `: heartbeat\\n\\n` for keepalive comments."
-  - "In `stream_events`, wrap the `while True` loop in `try ... finally:` so both `request.is_disconnected()` exits and `asyncio.CancelledError` always call `broker.unsubscribe(queue)` and `on_disconnect()`."
-  - "In `app.py`, return `StreamingResponse(stream_events(...), media_type='text/event-stream', headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})` on `GET /events/stream`."
+  - "Format each SSE block with `id:`, `event:`, one `data:` line per line of payload, and a trailing blank line (`\\n\\n`), and keep `EventBroker` resilient with bounded subscriber queues (`maxsize`) plus a bounded `deque` history for `Last-Event-ID` replay."
+  - "Why must `broker.unsubscribe(queue)` and `on_disconnect()` live in a `finally:` block inside `stream_events`? Trace both a normal exit when `request.is_disconnected()` turns true and an `asyncio.CancelledError` interrupting `queue.get()`."
+  - "In `app.py`, align `GET /events/stream` with `concept.md`: validate `max_events` with `Query(ge=1)`, forward the `Last-Event-ID` header into `stream_events`, and return a `StreamingResponse` for `text/event-stream` with `Cache-Control: no-cache` and `X-Accel-Buffering: no`."

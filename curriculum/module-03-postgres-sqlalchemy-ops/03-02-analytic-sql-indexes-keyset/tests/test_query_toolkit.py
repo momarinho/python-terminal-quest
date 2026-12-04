@@ -71,11 +71,29 @@ def test_composite_index_eliminates_scan_on_explain_query_plan() -> None:
 
     before = audit_index_health(conn, "t1", "ERROR", limit=5)
     assert before["has_full_scan"] is True
+    assert any("USE TEMP B-TREE" in line.upper() for line in before["plan"])  # type: ignore[union-attr]
 
     create_audit_index(conn)
     after = audit_index_health(conn, "t1", "ERROR", limit=5)
     assert after["uses_index"] is True
     assert after["has_full_scan"] is False
+    after_plan = [str(line).upper() for line in after["plan"]]  # type: ignore[attr-defined]
+    assert len(after_plan) >= 1
+    assert not any("USE TEMP B-TREE" in line for line in after_plan)
+
+    raw_plan = [
+        str(row[3]).upper()
+        for row in conn.execute(
+            "EXPLAIN QUERY PLAN SELECT id, message, created_at FROM audit_events "
+            "WHERE tenant_id = ? AND severity = ? ORDER BY created_at DESC LIMIT ?",
+            ("t1", "ERROR", 5),
+        ).fetchall()
+    ]
+    raw_joined = " | ".join(raw_plan)
+    assert "USING INDEX" in raw_joined
+    assert "SCAN " not in raw_joined
+    assert "USE TEMP B-TREE" not in raw_joined
+
     assert fetch_recent_alerts(conn, "t1", "ERROR", limit=5) == [
         (2, "new", "2026-01-02T00:00:00Z"),
         (1, "old", "2026-01-01T00:00:00Z"),

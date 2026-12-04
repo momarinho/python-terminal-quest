@@ -1,7 +1,10 @@
 hints:
-- Enforce password length >= 8 and non-blank input, then encode to UTF-8 and derive
-  a 32-byte key with `hashlib.scrypt(..., n=16384, r=8, p=1, dklen=32)`.
-- In `verify_password`, parse the 6 `$`-delimited segments inside a `try/except ValueError:`
-  block so non-scrypt or corrupted hashes safely return `False` without crashing.
-- In `authenticate_user`, look up `user_hashes.get(username)` cleanly, and if `None`,
-  still execute `verify_password(password, dummy_hash)` before returning `False`.
+- What makes a password or salt invalid before key derivation begins, and how does
+  encoding the KDF parameters alongside the salt and digest keep future cost
+  factor upgrades backward-compatible?
+- When verifying a stored hash from untrusted or legacy records, which parsing
+  or decoding failures could raise exceptions instead of failing closed, and why
+  must the final digest comparison avoid early-exit equality?
+- If a login lookup finds no record for the requested username, what CPU work is
+  skipped compared to a real user—and how can you equalize scrypt work before
+  returning False?

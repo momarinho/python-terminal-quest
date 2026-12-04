@@ -5,7 +5,7 @@ from typing import Annotated
 from auth import authenticate_tenant, hash_api_secret
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response, status
 from pydantic import BaseModel, ConfigDict, Field
-from ssrf_guard import validate_webhook_url
+from ssrf_guard import pin_webhook_url
 from vault import read_tenant_artifact, save_tenant_artifact
 
 
@@ -26,6 +26,7 @@ def create_app(
     vault_dir: Path,
     resolver: Callable[[str], list[str]],
     dummy_hash: str | None = None,
+    fetcher: Callable[[str, str], object] | None = None,
 ) -> FastAPI:
     """Build hardened FastAPI app with security headers middleware, X-API-Key auth, SSRF guard & tenant vault."""
     app = FastAPI(title="Hardened Webhook & Vault API")
@@ -56,9 +57,11 @@ def create_app(
     ) -> dict[str, object]:
         nonlocal webhooks_seq
         try:
-            clean_url = validate_webhook_url(payload.url, resolver)
+            clean_url, pinned_ip = pin_webhook_url(payload.url, resolver)
         except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
+            raise HTTPException(status_code=400, detail="Invalid or blocked webhook URL") from exc
+        if fetcher is not None:
+            fetcher(clean_url, pinned_ip)
         webhooks_seq += 1
         return {"id": webhooks_seq, "tenant_id": tenant_id, "url": clean_url}
 
@@ -71,7 +74,7 @@ def create_app(
         try:
             save_tenant_artifact(vault_dir, tenant_id, payload.name, raw)
         except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
+            raise HTTPException(status_code=400, detail="Invalid artifact payload or path") from exc
         return {"tenant_id": tenant_id, "name": payload.name, "size_bytes": len(raw)}
 
     @app.get("/artifacts/{name:path}")
@@ -82,7 +85,7 @@ def create_app(
         try:
             raw = read_tenant_artifact(vault_dir, tenant_id, name)
         except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
+            raise HTTPException(status_code=400, detail="Invalid artifact path") from exc
         except FileNotFoundError as exc:
             raise HTTPException(status_code=404, detail="Artifact not found") from exc
         return {"tenant_id": tenant_id, "name": name, "content": raw.decode("utf-8")}

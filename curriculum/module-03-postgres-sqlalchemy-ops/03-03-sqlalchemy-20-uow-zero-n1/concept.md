@@ -11,6 +11,9 @@ Returning raw ORM instances across service boundaries causes `DetachedInstanceEr
 
 1. **`count_queries(engine: Engine) -> Iterator[list[str]]`:**
    * Context manager attaching a SQLAlchemy `before_cursor_execute` listener on `engine` that appends each executed SQL statement to a yielded `list[str]`, and removes the listener in `finally`.
+   * SQLAlchemy's `before_cursor_execute` hook invokes listeners with a **6-argument signature**:
+     `(conn, cursor, statement, parameters, context, executemany)`
+     where `conn` is the SQLAlchemy `Connection`, `cursor` is the underlying DBAPI cursor, `statement` is the SQL string, `parameters` holds the bound parameters, `context` is the `ExecutionContext | None`, and `executemany` is a `bool`. Your listener must accept all 6 positional arguments (or `statement` at index 2 with `*_args`) and record `statement`.
 
 2. **`register_customer_with_subscription(engine: Engine, email: str, name: str, plan: str) -> CustomerDTO`:**
    * Strip `email`, `name`, `plan` (lowercasing `email` and `plan`); raise `ValueError` if any is blank.

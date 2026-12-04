@@ -1,6 +1,6 @@
 ## Boss Fight: Hardened Admin Gateway & Real-Time Audit SSE Stream
 
-Combine every production pattern from Module 4 into one hardened multi-file FastAPI Admin Gateway (`errors.py`, `security.py`, `rate_limiter.py`, `middleware.py`, `app.py`).
+Combine every production pattern from Module 4 into one hardened multi-file FastAPI Admin Gateway (`errors.py`, `security.py`, `rate_limiter.py`, `middleware.py`, `app.py`)—unifying `04-02`'s RFC 9457 error contract, `04-03`'s PyJWT RBAC and `contextvars` middleware, `04-04`'s sliding-window rate limiter, and `04-05`'s bounded, replay-capable SSE streaming.
 
 ### Multi-File Contract
 
@@ -23,11 +23,11 @@ Combine every production pattern from Module 4 into one hardened multi-file Fast
 4. **`middleware.py` (`X-Request-ID` & Audit Sink):**
    * `install_request_context_middleware(app, audit_sink)`: reads/generates `X-Request-ID`, sets `REQUEST_ID_CTX`, injects `X-Request-ID` response header, appends `{"request_id", "method", "path", "status_code", "duration_ms"}` to `audit_sink`, and resets `REQUEST_ID_CTX` in `finally:`.
 
-5. **`app.py` (`create_app` & Audit SSE Broker):**
-   * `AuditEventBroker`: `subscribe()`, `unsubscribe(queue)`, `publish(event, data)`, and `active_subscribers` property.
+5. **`app.py` (`create_app` & Bounded Audit SSE Broker):**
+   * `AuditEventBroker(max_queue_size: int = 100, history_size: int = 100)`: raises `ValueError` if `max_queue_size <= 0` or `history_size < 0`; exposes `active_subscribers` property, `subscribe(last_event_id: str | None = None)` returning a bounded `asyncio.Queue(maxsize=max_queue_size)` and replaying events strictly after `last_event_id` from a bounded `deque(maxlen=history_size)` (if found), `unsubscribe(queue)`, and `publish(event, data)` recording history (`id="aud-<seq>"`) and pushing via drop-oldest backpressure so slow consumers never raise `asyncio.QueueFull`.
    * `create_app(audit_sink=None, rate_limiter=None, audit_broker=None, heartbeat_interval=0.05) -> FastAPI`:
      * `GET /health` -> `{"status": "ok"}` (unauthenticated health probe).
      * Enforce `rate_limiter.allow(X-Client-ID or "anon")` on `/admin/*` endpoints (raising `RateLimitError` on limit exceeded).
-     * `POST /admin/policies` (`201`, role `"admin"`): validates `PolicyCreate(policy_id, rate_limit > 0)`, raises `ConflictError` on duplicate, stores and returns `{"policy_id", "rate_limit", "created_by", "request_id"}`, and publishes `event="policy.created"` to `audit_broker`.
+     * `POST /admin/policies` (`201`, role `"admin"`): validates `PolicyCreate(policy_id, rate_limit > 0)`, raises `ConflictError` on duplicate, stores and returns `{"policy_id", "rate_limit", "created_by", "request_id"}`, and publishes `event="policy.created"` to `audit_broker` with JSON payload `{"policy_id": body.policy_id, "rate_limit": body.rate_limit, "actor": actor.sub, "request_id": REQUEST_ID_CTX.get()}` (note the SSE payload uses `"actor"`, whereas the REST response uses `"created_by"`).
      * `GET /admin/policies/{policy_id}` (`200`, roles `"admin"`, `"auditor"`): returns policy or raises `NotFoundError`.
-     * `GET /admin/audit/stream` (`200`, roles `"admin"`, `"auditor"`, optional `max_events: int | None`): streams `text/event-stream` (`Cache-Control: no-cache`) with `id:`, `event:`, `data:` frames and `: heartbeat\n\n` keepalives, unsubscribing in `finally:` on disconnect or cancellation.
+     * `GET /admin/audit/stream` (`200`, roles `"admin"`, `"auditor"`, optional `max_events: int | None = Query(ge=1)` and optional `Last-Event-ID` header): forwards `last_event_id` to `broker.subscribe(...)` and streams `text/event-stream` (`Cache-Control: no-cache`, `X-Accel-Buffering: no`) with `id:`, `event:`, `data:` JSON frames and `: heartbeat\n\n` keepalives, unsubscribing in `finally:` on disconnect or cancellation.

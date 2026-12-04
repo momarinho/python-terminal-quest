@@ -1,6 +1,25 @@
+import ast
+from pathlib import Path
+
+import errors
+import service
 from app import create_app, get_repo
 from domain import InMemoryTicketRepo
 from fastapi.testclient import TestClient
+
+
+def test_domain_errors_and_service_have_no_fastapi_imports() -> None:
+    for mod in (errors, service):
+        assert mod.__file__ is not None
+        tree = ast.parse(Path(mod.__file__).read_text(encoding="utf-8"))
+        imported: set[str] = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                imported.update(alias.name.split(".")[0] for alias in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                imported.add(node.module.split(".")[0])
+        assert "fastapi" not in imported
+        assert "starlette" not in imported
 
 
 def test_layered_crud_with_dependency_override_and_conflict() -> None:

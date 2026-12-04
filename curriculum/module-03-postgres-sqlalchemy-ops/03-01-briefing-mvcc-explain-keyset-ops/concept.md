@@ -10,8 +10,8 @@ Moving from prototype SQL to high-concurrency production PostgreSQL requires und
    * Dead tuple versions left behind by updates/deletes are reclaimed asynchronously by `VACUUM` / `autovacuum` to prevent table bloat.
 
 2. **`EXPLAIN (ANALYZE, BUFFERS)` & Composite Indexes:**
-   * B-tree composite indexes follow the **leftmost-prefix rule**: place high-selectivity **equality** columns first, then **range or `ORDER BY`** columns (`(tenant_id, severity, created_at DESC)`).
-   * Always verify query plans (`Index Scan` / `Index Only Scan` vs `Seq Scan`) rather than guessing.
+   * B-tree composite indexes follow the **leftmost-prefix rule**: place high-selectivity **equality** columns first, then **range or `ORDER BY`** columns (`(tenant_id, severity, created_at DESC)`). That lets PostgreSQL seek directly to the matching tenant/status slice already ordered by `created_at DESC` and stop at `LIMIT` without an extra sort node.
+   * Plain `EXPLAIN` prints only planner **cost and row estimates**, which can mislead when table statistics are stale or skewed. `EXPLAIN (ANALYZE, BUFFERS)` actually executes the query (wrap writes in `BEGIN; ... ROLLBACK;`) to reveal **actual row counts**, scan/sort choices (`Index Scan` / `Index Only Scan` vs. `Seq Scan` or a `Sort` spilling to disk via `external merge`), and **shared buffer accounting** (`shared hit` from PostgreSQL's buffer cache vs. `shared read` from OS/disk).
 
 3. **Keyset Cursor Pagination vs. `OFFSET`:**
    * `OFFSET 50000` still scans and discards 50,000 rows and drifts (duplicating or skipping items) when new rows arrive concurrently.

@@ -1,4 +1,4 @@
 hints:
-  - "In `SqliteCheckpointStore`, use `INSERT INTO checkpoints (run_id, snapshot_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(run_id) DO UPDATE SET ...` and `CheckpointSnapshot.model_validate_json(...)` on load."
-  - "Compute `action_id = f'{run_id}:{step.step_id}'` deterministically so any retry or resumed process checks `action_id in snapshot.executed_action_ids` before invoking `executor.execute(...)`."
-  - "Handle idempotency at the top of `resume()`: returning early when `status == 'COMPLETED' and approve` (or `status == 'REJECTED' and not approve`) guarantees duplicate webhook callbacks never re-run side effects."
+  - "Durable Persistence: How can `SqliteCheckpointStore.save` atomically replace an existing `run_id` row with serialized `CheckpointSnapshot` JSON and a UTC ISO-8601 timestamp, while `load` distinguishes missing rows with `CheckpointNotFoundError`?"
+  - "Interrupt Boundary: Why must `HitlWorkflowEngine` generate a deterministic `action_id` per `(run_id, step_id)` and persist `WAITING_APPROVAL` *before* invoking `executor.execute(...)` on a `high_impact=True` step?"
+  - "Idempotent Replay & Bounds: On `resume()`, which terminal `(status, approve)` combinations must return immediately without side effects, and what index/step-ID checks prevent `IndexError` or mismatched replays before executing the approved step?"

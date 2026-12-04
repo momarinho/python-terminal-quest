@@ -1,4 +1,4 @@
 hints:
-  - "Combine semaphore-bounded `ProbeClient` requests (`asyncio.timeout` + `503`/timeout retry) with a `TaskGroup` cluster rollup in `HealthAggregator` that isolates partial failures cleanly."
-  - "In `ProbeClient.probe`, guard with `self._sem` and `asyncio.timeout(self.per_probe_timeout)`, retry `503`/timeout awaiting `self.sleep_fn`, inspect HTTP 200 JSON `'ok'` flag, and return status dicts; in `HealthAggregator.check_cluster`, gather probes via `TaskGroup` and derive `'overall'` + counts."
-  - "Edge cases: report `error=None` (`UP`), `'dependency degraded'` (`DEGRADED` on `{'ok': False}`), `'timeout'` (`TimeoutError`/`httpx.TimeoutException`), `f'HTTP {resp.status_code}'` (non-200), or `'invalid json'`; sort `services` by `'service'` name."
+  - "Separate the two responsibilities cleanly: ProbeClient enforces per-attempt concurrency, timeout, retry, and status mapping for one target, while HealthAggregator fans out across targets and computes cluster summary metrics."
+  - "Inside ProbeClient.probe, why must the semaphore permit be released before the retry backoff sleep runs? And why must ProbeClient return structured DOWN dictionaries on failures instead of raising into HealthAggregator's TaskGroup?"
+  - "Double-check every status and aggregation edge case: invalid concurrency configuration, distinguishing healthy vs. degraded HTTP 200 payloads, invalid JSON bodies, non-200 or timeout errors, empty target maps, and deterministic alphabetical sorting of services."

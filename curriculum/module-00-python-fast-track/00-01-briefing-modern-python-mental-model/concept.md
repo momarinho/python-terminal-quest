@@ -13,7 +13,14 @@ If you already know TypeScript, Java, Go, or Rust, you do not need slow syntax h
 
 3. **Modern Typing & Structural Matching (`|`, PEP 695, `match/case`):**
    * Prefer `int | None` over legacy `Optional[int]`, and built-in generics (`list[str]`, `dict[str, int]`) over `typing.List`/`typing.Dict`.
-   * Remember `isinstance(True, int)` is `True` in Python because `bool` subclasses `int`—always guard `not isinstance(val, bool)` when matching `int(val)` patterns.
+   * Use **PEP 695** type-parameter syntax (Python 3.12+) instead of verbose `TypeVar(...)` declarations:
+     ```python
+     type MoneyMap[K] = dict[K, Decimal]
+
+     def first_or_none[T](items: list[T]) -> T | None:
+         return items[0] if items else None
+     ```
+   * Remember `isinstance(True, int)` is `True` in Python because `bool` subclasses `int`—always guard `not isinstance(val, bool)` when matching `int(val)` patterns in `match/case`.
 
 4. **`uv` + `ruff` Toolchain Discipline:**
    * `uv` manages isolated `.venv`s and deterministic lockfiles (`uv.lock`), while `ruff` catches `B006` mutable defaults, `F401` dead imports, and `B904` unchained re-raises (`raise DomainError(...) from exc`) in milliseconds.

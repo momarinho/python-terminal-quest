@@ -1,4 +1,4 @@
 hints:
-  - "In expand_schema, use ALTER TABLE billing_accounts ADD COLUMN tier_code TEXT only if 'tier_code' is absent; never rename or drop plan_tier during expand."
-  - "For v1/v2 coexistence, insert_v2_account must populate both plan_tier (lowercase) and tier_code (uppercase), and read_v2_tier should check inspect/columns or fallback via COALESCE(tier_code, UPPER(plan_tier)) while plan_tier exists."
-  - "In backfill_in_batches, loop SELECT id, plan_tier FROM billing_accounts WHERE tier_code IS NULL ORDER BY id LIMIT :limit and execute one parameterized executemany UPDATE per batch before session.commit()."
+  - "What happens to live v1 pods if expand_schema renames or drops plan_tier right away? Keep expand_schema purely additive and idempotent by inspecting existing columns first and adding tier_code as nullable only when absent."
+  - "During rolling deploys, v2 pods run both before and after contract_schema drops plan_tier. How can insert_v2_account and read_v2_tier inspect live table columns so they dual-write and COALESCE-fallback during coexistence, yet work cleanly post-contraction?"
+  - "In backfill_in_batches, select at most batch_size rows where tier_code is NULL per iteration, exit immediately without committing when empty, and commit once per non-empty batched UPDATE. Before contracting, verify zero NULL rows remain."

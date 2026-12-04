@@ -62,4 +62,6 @@ def test_decoupled_service_clock_and_repository_isolation() -> None:
     )
     assert fac["recorded_at"] == fixed_time.isoformat()
     assert len(injected_repo.list_by_customer("tenant-2")) == 1
+    assert len(injected_repo.list_by_customer("  tenant-2 ")) == 1
     assert not hasattr(legacy_billing, "_LEDGER")
+    assert not hasattr(legacy_billing, "dump_legacy_ledger")

@@ -1,4 +1,4 @@
 hints:
-  - "Compare `incident.log` against `orchestrator.py`: `_call_llm_with_retry` skips `budget.charge(...)` when `json.loads` fails, `build_handoff` dumps all raw `transcript` and `tool_outputs`, and `run()` never counts repeated `(tool_name, canonical_args)` calls."
-  - "In `_call_llm_with_retry`, call `self.budget.charge(resp.tokens_used, resp.cost_usd)` immediately after `self.llm.complete(...)` returns—before parsing `resp.content`—so failed retries still consume tokens and USD."
-  - "In `build_handoff`, slice only the newest `max_handoff_items` compact summaries capped at `160` chars; in `run()`, increment a `Counter` on `(tool_name, json.dumps(args, sort_keys=True))` and halt with `HALTED_LOOP` when `count > max_duplicate_tool_calls`."
+  - "Incident Triage: Match `inc-9041` (runaway duplicate calls), `inc-9042` (oversized handoff payload), and `inc-9043` (retry spend breach) in `incident.log` to the corresponding execution paths in `orchestrator.py`."
+  - "Metering & Isolation: When an LLM returns invalid JSON during a retry loop, did the provider already consume tokens and USD? And when delegating to a worker, what happens if raw tool blobs are appended into handoff context?"
+  - "Pre-Execution Guards: How can you canonicalize tool arguments regardless of dict key order *before* invoking `self.tools.call(...)`, and what ensures the loop halts cleanly with `HALTED_LOOP`, `HALTED_STEP_LIMIT`, or `HALTED_BUDGET`?"

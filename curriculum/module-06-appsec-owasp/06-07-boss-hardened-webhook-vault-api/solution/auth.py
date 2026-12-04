@@ -59,12 +59,13 @@ def authenticate_tenant(
     tenant_hashes: dict[str, str],
     dummy_hash: str,
 ) -> str | None:
-    """Parse '<tenant_id>.<secret>', verify scrypt hash with dummy_hash fallback, return tenant_id or None."""
-    if not api_key or "." not in api_key:
+    """Parse '<tenant_id>.<secret>' (exactly one dot), verify scrypt hash with dummy_hash fallback."""
+    cleaned_key = api_key.strip() if api_key else ""
+    if cleaned_key.count(".") != 1:
         verify_api_secret("dummy-check", dummy_hash)
         return None
-    tenant_id, secret = api_key.strip().split(".", 1)
-    if not tenant_id or not secret or "." in tenant_id:
+    tenant_id, secret = cleaned_key.split(".", 1)
+    if not tenant_id or not secret:
         verify_api_secret("dummy-check", dummy_hash)
         return None
     stored = tenant_hashes.get(tenant_id)

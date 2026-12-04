@@ -1,10 +1,7 @@
-from __future__ import annotations
-
 from decimal import Decimal
-from typing import TYPE_CHECKING, Protocol
+from typing import Protocol
 
-if TYPE_CHECKING:
-    from domain import Receipt
+from domain import Receipt
 
 
 class PaymentGatewayPort(Protocol):

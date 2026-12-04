@@ -11,6 +11,7 @@ Preserve `InMemoryJobQueue` and `ResourceHandle`, and fix `GracefulWorker`:
 
 2. **Bounded In-Flight Drain + Safe Requeue (`run()`)**:
    * Execute each claimed job's `handler(job)` on a worker thread (`threading.Thread(..., daemon=True)`) paired with a completion `threading.Event`.
+   * **Avoid the unbounded wait trap:** Never call `done_event.wait()` without a `timeout` before checking `_shutdown_event`. Doing so blocks until the entire job finishes (for example, hanging for `0.40s` on a slow job) and completely ignores `drain_timeout_sec` when shutdown triggers mid-job. Instead, wait in short timed slices while neither `done_event` nor `_shutdown_event` is set, then bound any post-shutdown wait to `self.drain_timeout_sec`.
    * If `request_shutdown()` fires while a job is running, wait up to `self.drain_timeout_sec` for the in-flight job to finish:
      * If it finishes within `drain_timeout_sec` without raising, call `queue.complete(job_id)` and increment `completed`.
      * If it is still running after `drain_timeout_sec` (or if `handler` raises), call `queue.requeue(job_id)` back to `"PENDING"`, increment `requeued`, and stop claiming further work.

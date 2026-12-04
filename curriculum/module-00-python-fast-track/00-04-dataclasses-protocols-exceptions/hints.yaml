@@ -1,4 +1,4 @@
 hints:
-  - "Decorate `AuditEvent` with `@dataclass(frozen=True, slots=True)` and validate `event_id` and `amount` inside `__post_init__`."
-  - "Define `PublisherProtocol(Protocol)` with `def publish(self, topic: str, payload: dict[str, object]) -> str: ...`—subclasses do NOT need to inherit from it."
-  - "Chain both invalid `Decimal` parses and downstream `publisher.publish` failures via `raise DispatchError(...) from exc`."
+  - "Immutability & Invariants: On a frozen slotted dataclass, which lifecycle hook validates `event_id` and `amount` right after initialization before the instance escapes to callers?"
+  - "Structural Typing: What method name, parameter types, and return type must `PublisherProtocol` declare so any matching fake or adapter satisfies static typing without subclassing it?"
+  - "Boundary Normalization & Chaining: How should `publish_audit_event` convert `amount_str`, `tags`, and stripped `event_id` before constructing `AuditEvent`, and how do you preserve the underlying `__cause__` when either `Decimal` parsing or `publisher.publish` fails?"

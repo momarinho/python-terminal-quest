@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from fastapi import FastAPI
-
 
 class DomainProblemError(Exception):
     status_code: int = 400
@@ -29,8 +27,3 @@ class ForbiddenError(DomainProblemError):
     status_code = 403
     error_type = "urn:problem:forbidden"
     title = "Forbidden"
-
-
-def register_problem_handlers(app: FastAPI) -> None:
-    """Register RFC 9457 application/problem+json handlers on app."""
-    raise NotImplementedError("TODO: register DomainProblemError and RequestValidationError handlers")

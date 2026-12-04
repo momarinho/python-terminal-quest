@@ -37,6 +37,7 @@ def test_grounded_answer_passes_when_cited_and_supported() -> None:
     assert report.cited_chunk_ids == ("sec:0", "audit:0")
     assert report.invalid_citations == ()
     assert report.unsupported_sentences == ()
+    assert report.reason == "verified"
 
 
 def test_rejects_fabricated_or_missing_citations_and_low_score() -> None:
@@ -74,6 +75,7 @@ def test_rejects_uncited_or_hallucinated_sentence_claims() -> None:
     assert report_uncited.grounded is False
     assert report_uncited.abstained is True
     assert len(report_uncited.unsupported_sentences) == 1
+    assert report_uncited.reason == "uncited_sentence"
 
     hallucinated = "Rate limit allows 9999 requests per second without throttling [sec:0]."
     report_hallucinated = verify_grounded_answer(hallucinated, evidence)

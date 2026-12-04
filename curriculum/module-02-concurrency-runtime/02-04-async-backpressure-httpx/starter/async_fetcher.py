@@ -26,7 +26,7 @@ class AsyncBatchFetcher:
         self._sem = asyncio.Semaphore(max_concurrency)
 
     async def fetch_one(self, path: str) -> dict[str, object]:
-        """GET `path` under self._sem, retrying 502/503/504 & TimeoutException via sleep_fn; raise FetchClientError on failure."""
+        """GET `path` acquiring self._sem per attempt (releasing before sleep_fn backoff), retrying 502/503/504 & TimeoutException; raise FetchClientError on failure."""
         # TODO: enforce semaphore backpressure, call self.sleep_fn(self.base_delay * (2 ** attempt)) on transient retry, raise FetchClientError
         _ = path
         return {}

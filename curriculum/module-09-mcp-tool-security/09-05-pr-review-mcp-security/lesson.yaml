@@ -38,34 +38,42 @@ assessment:
       multi_select: true
       options:
         - id: "confused-deputy"
-          label: "purge_tenant_workspace trusts args.tenant_id while calling a global admin_client, enabling cross-tenant Confused Deputy deletion."
+          label: "purge_tenant_workspace passes args.tenant_id into a shared admin_client credential, enabling cross-tenant deletion via Confused Deputy."
           is_correct: true
-          explanation: "The server must bind tenant_id from the authenticated CallerContext (ctx.tenant_id) and reject caller-supplied tenant overrides."
+          explanation: "The server must bind tenant_id exclusively from the authenticated session context (ctx.tenant_id) and reject model-supplied tenant overrides; otherwise a prompt injection can wipe another customer's workspace through the shared global credential."
         - id: "excessive-agency"
-          label: "purge_tenant_workspace exposes a destructive action with no read-only guard or explicit approval gate."
+          label: "purge_tenant_workspace exposes an irreversible deletion capability without enforcing a read-only mode flag or requiring explicit approval."
           is_correct: true
-          explanation: "Destructive MCP tools require explicit side-effect permission and human/host approval rather than unconditional execution."
+          explanation: "Irreversible MCP tools require explicit side-effect permission and out-of-band human/host approval rather than unconditional execution whenever the model emits a matching tool call."
         - id: "schema-and-unbounded"
-          label: "PurgeTenantSchema uses extra='allow' and fetch_kb_article accepts an unvalidated raw dict without SSRF checks, byte limits, or injection sanitization."
+          label: "PurgeTenantSchema permits extra='allow' fields and fetch_kb_article fetches an arbitrary dict['url'] with no SSRF, size, or output guards."
           is_correct: true
-          explanation: "MCP tool inputs need ConfigDict(extra='forbid'), and external fetches require SSRF validation, max_bytes caps, and untrusted-output sanitization."
-        - id: "str-reason"
-          label: "Using str for the reason field breaks JSON-RPC 2.0 serialization."
+          explanation: "MCP tool inputs need ConfigDict(extra='forbid') to enforce strict input shape, and external fetches require DNS-resolved SSRF validation, max_bytes caps, and untrusted-output sanitization to prevent internal pivoting and indirect prompt injection."
+        - id: "str-return-type"
+          label: "fetch_kb_article returns a raw str instead of a structured dict, preventing the MCP server runtime from building a valid text content block."
           is_correct: false
-          explanation: "Plain strings are valid JSON-RPC 2.0 types; the vulnerability lies in authorization, schema strictness, and payload/SSRF guards."
+          explanation: "Returning a plain str from a tool handler is valid—the MCP runtime serializes or wraps string outputs into text content items. The actual bug in fetch_kb_article is unvalidated SSRF, unbounded payload size, and unsanitized external output."
+        - id: "validate-location"
+          label: "PurgeTenantSchema validates raw_args inside the handler body instead of using a TypeAdapter before the JSON-RPC dispatcher executes."
+          is_correct: false
+          explanation: "Validating with BaseModel.model_validate inside the handler vs. TypeAdapter at the dispatcher boundary is a stylistic choice; the blocking schema flaw is extra='allow' plus accepting tenant_id from untrusted arguments."
     - id: "q-mcp-pr-fix"
       prompt: "How should purge_tenant_workspace obtain the target tenant and enforce execution safety?"
       multi_select: false
       options:
         - id: "ctx-plus-approval"
-          label: "Remove tenant_id from the Pydantic input model (setting extra='forbid'), check ctx.allow_side_effects and explicit approval for 'purge_tenant_workspace', and pass ctx.tenant_id to a tenant-scoped client."
+          label: "Drop tenant_id from the input model while rejecting unknown fields, verify side-effect and per-action approval flags, and scope deletion to the session tenant."
           is_correct: true
-          explanation: "Deriving tenant identity solely from verified CallerContext while enforcing extra='forbid' and approval checks prevents both Confused Deputy and Excessive Agency."
-        - id: "check-nonempty-tenant"
-          label: "Keep args.tenant_id in the schema and assert len(args.tenant_id) > 0 before calling admin_client."
+          explanation: "Deriving tenant identity solely from the verified CallerContext (ctx.tenant_id) while enforcing ConfigDict(extra='forbid') and deterministic allow_side_effects/approved_tools checks enforces 'model asks, host decides' and prevents both Confused Deputy and Excessive Agency."
+        - id: "keep-and-compare-tenant"
+          label: "Keep tenant_id in the input schema, reject unexpected extra fields, and verify that the submitted identifier matches the authenticated session before deleting."
           is_correct: false
-          explanation: "Checking non-emptiness does not stop Tenant A from passing Tenant B's ID."
-        - id: "return-none-on-error"
-          label: "Silently return an empty dict if approval is missing instead of raising a policy error."
+          explanation: "Exposing tenant_id in the tool's model-facing schema invites prompt-injection tampering and creates unnecessary Confused Deputy surface; the server should remove tenant_id from tool inputs completely and read it solely from the verified session."
+        - id: "session-plus-extra-allow"
+          label: "Derive the target tenant from the verified session context, keep extra='allow' for forward compatibility, and gate deletions via a system-prompt rule."
           is_correct: false
-          explanation: "Silent success/empty responses mask unauthorized attempts and skip auditability; policy violations must fail explicitly."
+          explanation: "Keeping extra='allow' lets unexpected fields slip into handlers, and system-prompt rules are probabilistic rather than deterministic authorization gates."
+        - id: "prefix-and-silent-noop"
+          label: "Require a non-empty reason string and an allowlisted workspace prefix in the input model, then return an empty dict quietly if approval flags are unset."
+          is_correct: false
+          explanation: "String-prefix checks do not isolate tenants, and returning a silent empty dict masks unauthorized attempts and breaks auditability; policy violations must fail explicitly."

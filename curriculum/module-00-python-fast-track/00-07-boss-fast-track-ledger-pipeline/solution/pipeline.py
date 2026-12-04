@@ -22,6 +22,14 @@ class LedgerEntry:
     account: str
     amount: Decimal
 
+    def __post_init__(self) -> None:
+        if not self.account.strip():
+            raise LedgerError("Account must not be blank")
+        if not self.amount.is_finite() or self.amount <= 0:
+            raise LedgerError(f"Amount must be positive, got {self.amount}")
+        if self.amount != self.amount.quantize(_CENT, rounding=ROUND_HALF_UP):
+            raise LedgerError(f"Amount must be quantized to 0.01, got {self.amount}")
+
 
 class NotifierPort(Protocol):
     def notify(self, message: str) -> None: ...

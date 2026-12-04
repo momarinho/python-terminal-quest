@@ -47,5 +47,5 @@ class CircuitBreaker:
         # TODO:
         # 1. Under lock: refresh state, fast-fail with CircuitOpenError if OPEN, or reserve probe slot if HALF_OPEN
         # 2. Release lock BEFORE invoking fn()
-        # 3. Under lock: update failure counts / transitions on success vs BaseException
+        # 3. Under lock: update failure counts / transitions on success vs Exception
         raise NotImplementedError("TODO: implement CircuitBreaker.call")

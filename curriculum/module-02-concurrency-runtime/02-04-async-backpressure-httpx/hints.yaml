@@ -1,4 +1,4 @@
 hints:
-  - "Enforce bounded in-flight concurrency with `asyncio.Semaphore(max_concurrency)` and retry only transient HTTP/timeout errors using injected exponential backoff (`sleep_fn`)."
-  - "Hold `async with self._sem:` during `fetch_one(path)`, loop up to `1 + max_retries` attempts calling `await self.client.get(path)` and `resp.raise_for_status()`, await `self.sleep_fn(...)` on retryable errors, and fan out `fetch_all` with `asyncio.TaskGroup` preserving input order."
-  - "Edge cases: validate `max_concurrency >= 1` (`ValueError`); retry only `httpx.TimeoutException` or `{502, 503, 504}` with `base_delay * (2 ** attempt)`; raise `FetchClientError(...) from exc` on non-retryable 4xx/5xx errors or exhausted retries."
+  - "Consider what happens when a retrying request sleeps while still holding a semaphore permit: how can one flaky upstream endpoint starve unrelated healthy requests under tight concurrency limits?"
+  - "How can you structure the retry loop in fetch_one so the concurrency permit covers only the network attempt and response check, releasing before the backoff sleep runs? And how does TaskGroup let fetch_all run requests concurrently while keeping output order?"
+  - "Verify every failure boundary: what should happen for non-positive concurrency, permanent 4xx errors versus transient gateway statuses or timeouts, invalid or non-object JSON payloads, and preserving cause chains in FetchClientError?"

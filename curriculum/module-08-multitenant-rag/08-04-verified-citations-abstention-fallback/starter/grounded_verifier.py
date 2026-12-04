@@ -94,6 +94,15 @@ def verify_grounded_answer(
     min_evidence_score: float = 0.0,
     abstention_text: str = ABSTENTION_TEXT,
 ) -> GroundingReport:
-    """Verify inline citations and per-sentence lexical grounding, abstaining on failure."""
+    """Verify inline citations and per-sentence lexical grounding, abstaining on failure.
+
+    Standardized ``GroundingReport.reason`` codes:
+    - ``"insufficient_evidence"``: blank answer, empty evidence, or all scores ``< min_evidence_score``
+    - ``"missing_citations"``: no ``[chunk_id]`` tags found in ``answer``
+    - ``"invalid_citations"``: one or more cited IDs are not present in ``evidence``
+    - ``"uncited_sentence"``: first failing sentence with content tokens lacks any ``[chunk_id]``
+    - ``"unsupported_claims"``: first failing cited sentence has overlap ``< min_token_overlap``
+    - ``"verified"``: all citation and support checks pass
+    """
     _ = (answer, evidence, min_token_overlap, min_evidence_score, abstention_text)
     raise NotImplementedError("Implement verify_grounded_answer")

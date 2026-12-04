@@ -19,46 +19,78 @@ assessment:
       multi_select: true
       options:
         - id: "tenant-404"
-          label: "Verify both tenant_id and owner_id on primary and secondary routes (e.g., /export), returning HTTP 404 when unauthorized."
+          label: "Enforce tenant_id and owner_id checks on primary and secondary routes (such as /export), returning HTTP 404 on unauthorized access."
           is_correct: true
-          explanation: "Consistent ownership checks across every route prevent cross-tenant leaks, and returning 404 avoids confirming whether an object ID exists."
+          explanation: "Consistent ownership checks across every route prevent cross-tenant leaks, and returning 404 avoids confirming whether a foreign ID exists."
         - id: "forbid-and-dto"
-          label: "Set ConfigDict(extra='forbid') on input schemas and serialize outputs through a dedicated public response DTO."
+          label: "Reject unknown request fields with ConfigDict(extra='forbid') and serialize responses through an explicit public DTO model."
           is_correct: true
-          explanation: "Forbidding extra keys stops attackers from injecting role or tenant_id fields, while a public response model prevents internal fields from leaking."
-        - id: "trust-403-patch"
-          label: "Check tenant_id only on GET endpoints and return 403 Forbidden if a cross-tenant PATCH is attempted."
+          explanation: "Forbidding extra keys blocks attackers from injecting internal fields like role or tenant_id, while a dedicated response DTO prevents sensitive attributes from leaking."
+        - id: "primary-route-403"
+          label: "Verify actor ownership on every route using a shared dependency, returning HTTP 403 Forbidden with the conflicting tenant ID for auditability."
           is_correct: false
-          explanation: "Leaving secondary/write routes unchecked exposes BOLA, and 403 responses allow attackers to enumerate valid foreign IDs."
+          explanation: "Returning 403—especially with tenant metadata—confirms that the foreign resource ID exists, enabling cross-tenant enumeration instead of opaque 404 handling."
+        - id: "ignore-extra-orm"
+          label: "Use Pydantic's default extra='ignore' on request schemas and pass model_dump() directly into the ORM record update helper."
+          is_correct: false
+          explanation: "Silent field stripping still leaves internal attributes exposed if response serialization returns the raw record, and fail-closed extra='forbid' surfaces tampering attempts immediately."
     - id: "q2"
-      prompt: "Why do production authentication and webhook guards combine dummy scrypt verification with DNS-resolved IP unwrapping?"
+      prompt: "Why must login and API-key verification execute a dummy scrypt check when the account or key prefix is not found?"
       multi_select: false
       options:
-        - id: "timing-and-ssrf"
-          label: "Dummy verification equalizes login latency for unknown users, while unwrapping ipv4_mapped after DNS resolution blocks SSRF via ::ffff:169.254.169.254 and redirect hops."
+        - id: "dummy-scrypt-parity"
+          label: "Skipping key derivation for missing accounts creates a measurable latency difference that lets attackers enumerate valid user IDs."
           is_correct: true
-          explanation: "Skipping hashing for absent accounts creates a measurable timing oracle, and naive IP/hostname checks miss IPv4-mapped IPv6 addresses and 302 redirects into internal networks."
-        - id: "sha256-hostname"
-          label: "Comparing SHA-256 hashes with == and checking 'localhost' not in url stops both timing leaks and metadata SSRF."
+          explanation: "Memory-hard scrypt takes tens of milliseconds, so returning immediately on unknown accounts leaks account existence even when hmac.compare_digest is used."
+        - id: "hmac-fixes-missing"
+          label: "Calling hmac.compare_digest on the incoming secret against an empty string already eliminates timing leaks without running scrypt."
           is_correct: false
-          explanation: "Fast hashes like SHA-256 are trivial to brute-force, == short-circuits on the first mismatch byte, and hostname string checks are bypassed by DNS aliases and IPv6-mapped addresses."
-        - id: "redirect-trust"
-          label: "Validating only the initial webhook URL is enough because HTTP 302 redirects automatically stay on the same origin."
+          explanation: "Comparing a short string takes nanoseconds whereas scrypt takes milliseconds, so the lookup timing gap remains easily distinguishable over the network."
+        - id: "uniform-salt-reuse"
+          label: "Using a single application-wide salt for scrypt ensures every lookup runs in constant time and avoids storing per-record salts."
           is_correct: false
-          explanation: "A public HTTPS endpoint can return a 302 Location pointing straight to 169.254.169.254 or 10.0.0.0/8 unless every hop is re-validated."
+          explanation: "Shared salts allow precomputed rainbow-table attacks across all users and cause identical secrets to produce identical digests."
+        - id: "fixed-sleep-parity"
+          label: "Adding a fixed 5ms sleep on failed lookups hides scrypt latency without spending CPU cycles on non-existent accounts."
+          is_correct: false
+          explanation: "A static 5ms sleep does not match real scrypt latency under varying CPU load and still reveals a clear timing boundary."
     - id: "q3"
+      prompt: "Why are scheme checks and hostname allowlists insufficient to block SSRF in outbound webhook fetchers?"
+      multi_select: false
+      options:
+        - id: "dns-mapped-redirects"
+          label: "Attackers can bypass hostname filters via embedded credentials, DNS records returning ::ffff:169.254.169.254, and 302 redirects to private IPs."
+          is_correct: true
+          explanation: "Safe SSRF guards must reject URL userinfo, unwrap IPv4-mapped IPv6 addresses after DNS resolution, pin the validated IP, and re-validate every redirect hop."
+        - id: "block-private-string"
+          label: "Checking ipaddress.ip_address(hostname).is_private on the parsed URL hostname catches all internal IPv4, IPv6, and DNS targets."
+          is_correct: false
+          explanation: "That fails for domain names that resolve to private IPs, misses IPv4-mapped IPv6 unless ipv4_mapped is unwrapped, and skips redirect targets."
+        - id: "initial-dns-only"
+          label: "Validating DNS-resolved IPs once on the initial HTTPS URL is sufficient because HTTP clients block cross-origin 302 redirects by default."
+          is_correct: false
+          explanation: "Server-side HTTP clients follow redirects unless disabled or explicitly guarded, so a public HTTPS endpoint can 302 straight to 169.254.169.254."
+        - id: "tls-cert-stops-ssrf"
+          label: "Requiring HTTPS with standard TLS certificate verification prevents requests from reaching internal metadata or VPC services."
+          is_correct: false
+          explanation: "Attackers can still probe internal ports or hit internal HTTPS endpoints with valid certificates unless resolved destination IPs are validated per hop."
+    - id: "q4"
       prompt: "How does an AI agent or RAG pipeline expand the attack surface of backend APIs?"
       multi_select: false
       options:
         - id: "confused-deputy"
-          label: "Indirect Prompt Injection in retrieved data can trick the model into passing attacker-chosen URLs, paths, or IDs to backend tools—turning missing SSRF, symlink, or tenant ACL checks into Confused Deputy breaches."
+          label: "Indirect Prompt Injection in retrieved text can steer the model to pass attacker URLs or paths to tools, causing Confused Deputy breaches."
           is_correct: true
-          explanation: "LLMs cannot reliably separate untrusted content from instructions, so deterministic backend enforcement (SSRF guards, Path.resolve confinement, and pre-retrieval tenant ACLs) remains the real security boundary."
-        - id: "prompt-firewall"
-          label: "Adding 'never access internal URLs' to the system prompt eliminates the need for SSRF or path-traversal validation in Python."
+          explanation: "LLMs cannot reliably separate untrusted data from instructions, so deterministic backend enforcement (SSRF guards, Path.resolve confinement, and tenant ACLs) remains mandatory."
+        - id: "prompt-guardrail-filter"
+          label: "Placing strict tool-usage rules in the system prompt plus an input keyword filter for '169.254' reliably prevents malicious tool arguments."
           is_correct: false
-          explanation: "System prompts are probabilistic instructions, not security boundaries; deterministic validation inside tool implementations is mandatory."
-        - id: "no-appsec-needed"
-          label: "Because LLM frameworks run server-side, OWASP API1 and API7 no longer apply to agentic endpoints."
+          explanation: "System prompts are probabilistic and keyword filters are trivially bypassed by encoding, DNS aliases, symlinks, or indirect phrasing."
+        - id: "post-retrieval-filter"
+          label: "Allowing an agent to retrieve across all tenants and instructing it in the prompt to drop foreign records preserves tenant isolation."
           is_correct: false
-          explanation: "Server-side execution is precisely why SSRF (API7) and multi-tenant BOLA (API1) are even more dangerous when triggered by autonomous tools."
+          explanation: "Cross-tenant records already enter the model's context window and can be exfiltrated via prompt injection, violating pre-retrieval tenant ACLs."
+        - id: "readonly-token-safe"
+          label: "Restricting agent tools to read-only HTTP GET and file-read operations removes SSRF and path-traversal risk because no state is modified."
+          is_correct: false
+          explanation: "Read-only tools are enough to exfiltrate cloud metadata credentials via SSRF and sensitive files via symlink/path traversal."

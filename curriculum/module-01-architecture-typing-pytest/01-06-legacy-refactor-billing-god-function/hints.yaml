@@ -1,4 +1,4 @@
 hints:
   - "Characterization First: Never change existing outputs (`subtotal`, `discount`, `total`, `receipt`, or `BillingError` behavior) while extracting seams."
-  - "Structural Approach: Define an `InvoiceRepository` `Protocol`, move storage into `InMemoryInvoiceRepository` using `self._records` (copying dicts on save/read), and inject `(repo, clock)` into `BillingService`."
-  - "Isolation Check: Ensure `process_legacy_invoice` delegates to `BillingService` without mutating any module-level `_LEDGER` list or sharing state between separate repository instances."
+  - "Structural Approach: What narrow `Protocol` does the service need for persistence, how can `InMemoryInvoiceRepository` keep saved records isolated per instance and safe from caller mutations, and which dependencies should `BillingService` accept?"
+  - "Isolation Check: When `process_legacy_invoice` delegates to `BillingService`, how do you ensure no module-level `_LEDGER` state or `dump_legacy_ledger` helper remains, while keeping customer lookups whitespace-tolerant?"

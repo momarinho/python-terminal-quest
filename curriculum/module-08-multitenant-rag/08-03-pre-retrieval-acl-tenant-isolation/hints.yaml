@@ -1,4 +1,4 @@
 hints:
-  - "Implement is_chunk_authorized fail-closed: enforce non-blank matching tenant_id first, then branch cleanly on public, internal, and restricted visibility rules."
-  - "In MultiTenantRetriever.search, filter the corpus with authorized_chunks(principal) BEFORE computing BM25 doc lengths, avgdl, df, or RRF ranks so another tenant's chunks cannot alter scores or fill top_k."
-  - "In build_context_window, check max_chars <= 0 -> ValueError, accumulate '[chunk_id] text' blocks separated by '\\n\\n', and slice the first block to max_chars if it alone exceeds the budget."
+  - "In is_chunk_authorized, which conditions must force a fail-closed False return before checking public, internal, or restricted role rules?"
+  - "In MultiTenantRetriever.add_chunks and search, how do you validate an entire batch atomically before mutating state, and why must BM25 df and avgdl be computed strictly after filtering authorized_chunks(principal)?"
+  - "In build_context_window, how should invalid max_chars budgets be rejected, and what boundary rule applies when the very first formatted '[chunk_id] text' block exceeds max_chars?"

@@ -1,4 +1,4 @@
 hints:
-  - "Check `pr_notes.md`: functional tests only exercised happy-path tenant-A calls on single-hop URLs and relative filenames."
-  - "In `app.py`, guard `/reports/{report_id}/export` with the exact same `404` tenant check as `/reports/{report_id}`. In `guards.py`, resolve BOTH `base_dir` and `target` with `.resolve()` + `is_relative_to(base_root)`."
-  - "In `validate_outbound_url`, unwrap IPv4-mapped IPv6 (`effective = addr.ipv4_mapped or addr if isinstance(addr, ipaddress.IPv6Address) else addr`), and in `fetch_with_redirects`, call `validate_outbound_url(current_url, resolver)` on every hop including each `Location` target."
+- "Compare the happy-path smoke tests noted in pr_notes.md against the trust boundaries in app.py: which routes accept an object ID or file path without scoping to the authenticated tenant, and what internal details leak on HTTP 400?"
+- "In guards.py, why can naive string-prefix path checks and unguarded IP attribute lookups fail against sibling directories, symlinks, empty DNS responses, or IPv4-mapped IPv6 addresses?"
+- "Trace fetch_with_redirects across multiple hops: what destination address is passed to http_fetch, how are redirect headers and next-hop URLs handled, and how do you stop a redirect or DNS rebind from reaching an internal host?"
