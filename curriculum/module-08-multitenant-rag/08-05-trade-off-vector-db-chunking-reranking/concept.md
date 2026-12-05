@@ -17,6 +17,11 @@ Selecting RAG infrastructure is an exercise in **operational restraint** and **r
 - **Bi-encoder vs Cross-encoder vs ColBERT:** Bi-encoders encode query and chunk independently (precomputable, ANN-fast, but lose fine token interaction and negation nuance). Cross-encoders attend jointly across `[query; chunk]`—too slow (`O(N)`) for full corpora, ideal for Stage-2 reranking of a **bounded, already ACL-authorized** shortlist (`100–200` candidates, or `30–50` under tight latency budgets, down to top `5–10`). **ColBERT (Late Interaction)** stores per-token embeddings at index time and computes fast MaxSim at query time—more precise than bi-encoders and faster than cross-encoders, at the cost of much larger vector storage.
 - **Query transforms & semantic caching:** Use Multi-Query RRF (`n ≈ 3` angles) or standalone conversational rewrites only when multi-part or coreference queries fail single-shot recall (and pair with reranking to prune tail noise). If deploying a semantic cache (`cosine >= 0.85–0.95`), strictly partition cache entries by `(tenant_id, roles, visibility)` and reject overly low thresholds (`0.50`) that cause cross-entity collisions.
 
+### 4. FDE Field-Delivery: Baseline Qualification, When NOT to Use Agents & Shadow Rollouts
+* **Measure a baseline before touching retrieval or LLMs:** Qualify ambiguous "search feels bad" client requests with a golden evaluation set measuring current `Recall@K`, `p95` latency, and support deflection rate before adding embeddings, rerankers, or agents.
+* **Know when NOT to use agentic RAG:** Deterministic SQL filters + hybrid `BM25/pgvector` beat multi-step retrieval agents on latency, USD cost, and debuggability whenever single-pass ACL-scoped retrieval already hits your golden `Recall@K` gate.
+* **Shadow-mode & Wave-1 rollout with rollback gates:** Run new chunkers or rerankers in shadow mode alongside the existing baseline, then launch Wave 1 to a narrow tenant slice with pre-agreed rollback gates (`Recall@K`, `p95` latency ceiling, USD/query cap, and deterministic extractive/human fallback).
+
 ## Recommended FDE Reading
 - [pgvector README (HNSW, Filtering, Multitenancy & Hybrid Search)](https://github.com/pgvector/pgvector)
 - [12.9. Preferred Index Types for Text Search — PostgreSQL Docs](https://www.postgresql.org/docs/current/textsearch-indexes.html)

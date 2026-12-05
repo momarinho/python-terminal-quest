@@ -13,7 +13,7 @@ tags:
   - "Outbox"
   - "Circuit Breaker"
 assessment:
-  scenario: "A product team wants to 'future-proof' a 15-req/sec B2B billing monolith by adding Redis + Celery, splitting invoicing into a microservice, and wrapping every internal call in a single global Circuit Breaker."
+  scenario: "A B2B client with ambiguous reliability complaints wants to 'future-proof' a 15-req/sec billing monolith by adding Redis + Celery, splitting invoicing into a microservice, adding an autonomous LLM retry agent, and wrapping every internal call in a single global Circuit Breaker."
   questions:
     - id: "q1-when-not-celery-redis"
       prompt: "Your FastAPI monolith already runs on PostgreSQL and processes ~400 transactional invoice emails/webhooks per hour. Why should you reject adding Redis + Celery right now?"
@@ -95,3 +95,23 @@ assessment:
           label: "Retry failed downstream HTTP calls immediately inside a shared web-worker pool without jitter so transient packet loss resolves within the same incoming request lifecycle."
           is_correct: false
           explanation: "Tight unjittered retries in a shared pool hold web workers hostage, synchronize retry storms, and exhaust connections across healthy endpoints."
+    - id: "q5-fde-baseline-wave1"
+      prompt: "Before shipping any resilience or AI-triage upgrade to this client, how should an FDE structure qualification and Wave-1 rollout?"
+      multi_select: false
+      options:
+        - id: "baseline-deterministic-wave1"
+          label: "Measure current delivery/p95/error baselines first, solve deterministic relay reliability with SQL Outbox + scoped breakers rather than an LLM agent, and ship to one Wave-1 pilot tenant with explicit rollback thresholds."
+          is_correct: true
+          explanation: "FDE delivery pairs empirical baselines with architectural restraint (deterministic SQL/state machines beat agents on latency, cost, and debuggability) and narrow Wave-1/shadow rollouts governed by pre-agreed rollback triggers and manual replay fallback."
+        - id: "agent-triage-before-baseline"
+          label: "Deploy an autonomous multi-agent webhook triage loop across all tenants on day one so the agent can discover baseline failure patterns automatically in production."
+          is_correct: false
+          explanation: "Introducing an agent without an established baseline adds nondeterministic latency, token spend, and fleet-wide blast radius to a problem best handled deterministically."
+        - id: "big-bang-cutover-no-fallback"
+          label: "Skip shadow runs and cut 100% of production tenants over during a weekend maintenance window because local unit tests already verify happy-path webhook delivery."
+          is_correct: false
+          explanation: "Big-bang cutovers expose every tenant simultaneously to unmeasured production edge cases; narrow Wave-1 slices with rollback gates contain risk."
+        - id: "qualify-with-unlimited-retries"
+          label: "Promise zero webhook latency impact during discovery and remove DLQ caps globally so no tenant event is ever quarantined regardless of downstream outages."
+          is_correct: false
+          explanation: "Removing DLQ bounds causes unbounded retry queues and starvation; realistic FDE specs define numeric latency, retry, and human-fallback limits upfront."

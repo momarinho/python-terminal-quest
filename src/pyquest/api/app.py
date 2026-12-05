@@ -151,7 +151,7 @@ def create_app(
     oracle: RagPipeline = oracle_service or build_rag_oracle(curriculum.lessons, cfg)
 
     app = FastAPI(
-        title="Python Terminal Quest API",
+        title="FDE Quest API",
         version="0.1.0",
     )
 

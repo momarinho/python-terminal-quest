@@ -281,22 +281,22 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <div className="lg:col-span-6 space-y-4">
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/[0.05] text-[#38BDF8] text-xs font-semibold">
               <PixelPythonIcon className="w-3.5 h-3.5 shrink-0" />
-              <span>Python 3.13, Data Structures & AI Systems</span>
+              <span>Forward-Deployed AI &amp; Production Python Systems</span>
             </div>
 
             <h1 className="font-pixel text-2xl sm:text-3xl text-[#F8FAFC] leading-tight flex items-center gap-3">
               <PixelSwordIcon className="w-7 h-7 shrink-0" />
-              <span>Python Terminal Quest</span>
+              <span>FDE Quest</span>
             </h1>
 
             <p className="font-prose text-sm sm:text-[15px] text-slate-400 max-w-xl leading-relaxed">
-              Master {curriculum.modules.length} engineering realms and {curriculum.totalLessons}{' '}
-              hands-on coding trials graded locally with{' '}
+              Master {curriculum.modules.length} field-delivery realms and {curriculum.totalLessons}{' '}
+              production Python &amp; AI trials graded locally with{' '}
               <code className="bg-slate-400/[0.14] text-[#BAE6FD] px-1.5 py-[1px] rounded-[4px] text-[13px] font-mono">
                 pytest
               </code>{' '}
-              in isolated temp workspaces—with progressive hints, markdown study notes, and a
-              pluggable RAG Oracle.
+              in isolated temp workspaces—with progressive Socratic hints, field notes, and a
+              zero-leak Hybrid RAG Oracle.
             </p>
           </div>
 

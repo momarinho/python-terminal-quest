@@ -21,6 +21,8 @@ Before approving an MCP server PR, verify the deployment's core safety invariant
 3. **Strict Schemas, Constrained Shape & Bounded Payloads**:
    - Validate tool inputs with Pydantic `ConfigDict(extra="forbid")` rather than accepting raw `dict[str, Any]` or `extra="allow"`—otherwise unexpected fields slip into internal handlers. Remember that even strict schemas (or constrained decoding) only enforce *shape*, never authorization or SSRF safety.
    - Bound outbound fetches, file reads, and list queries with explicit byte/record limits (`max_bytes`, `max_limit`), SSRF validation, and untrusted-output sanitization to prevent memory exhaustion, internal network pivoting, and context-window poisoning.
+4. **Deterministic Harness Hooks & Skill Isolation**:
+   - Pair MCP servers with granular per-role tool permissions (`read_only=True` defaults), `PreToolUse` scope/policy guard hooks, `PostToolUse` sanitization/audit hooks, on-demand isolated skills (progressive context disclosure), and an independent read-only verification loop before merge or rollout.
 
 ## Recommended FDE Reading
 

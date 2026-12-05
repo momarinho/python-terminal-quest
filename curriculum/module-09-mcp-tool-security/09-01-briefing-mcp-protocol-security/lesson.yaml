@@ -74,3 +74,23 @@ assessment:
           label: "Scan fetched vendor pages with a regex blocklist for phrases like 'ignore previous instructions' and 'SYSTEM OVERRIDE', rejecting matching pages before caching."
           is_correct: false
           explanation: "Static phrase blocklists are trivially bypassed via paraphrasing, encoding, or split tokens and cannot serve as the primary security boundary."
+    - id: "q-agent-harness-hooks"
+      prompt: "Which two architectural practices turn an MCP host into a deterministic production agent harness?"
+      multi_select: true
+      options:
+        - id: "pre-post-hooks-and-perms"
+          label: "Enforce granular per-task tool permissions plus PreToolUse/PostToolUse guard hooks that validate scope/policy before execution and sanitize/audit outputs afterward."
+          is_correct: true
+          explanation: "Deterministic PreToolUse/PostToolUse hooks and least-privilege tool allowlists enforce security and confinement outside the LLM's probabilistic token stream."
+        - id: "skills-and-readonly-verifier"
+          label: "Load specialized skills on demand (progressive context disclosure) and run an independent read-only verification loop after mutations instead of letting the author self-certify."
+          is_correct: true
+          explanation: "On-demand isolated skills prevent root-prompt bloat, and separating a read-only verifier from the mutating worker catches regressions and skipped checks objectively."
+        - id: "preload-all-skills-global"
+          label: "Concatenate every team skill playbook and full tool implementation manual into the root system prompt at session startup so the model remembers all policies without hooks."
+          is_correct: false
+          explanation: "Preloading every skill bloats context, dilutes attention, and still relies on probabilistic prompt compliance instead of deterministic PreToolUse/PostToolUse enforcement."
+        - id: "author-self-verify-write"
+          label: "Grant the final verification pass full write access so it can silently patch failing tests or relax assertions automatically without reporting defects."
+          is_correct: false
+          explanation: "Independent verification must remain strictly read-only; giving verifiers write permissions invites masked failures and silent policy drift."

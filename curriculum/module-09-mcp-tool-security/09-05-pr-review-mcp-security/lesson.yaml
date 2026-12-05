@@ -77,3 +77,23 @@ assessment:
           label: "Require a non-empty reason string and an allowlisted workspace prefix in the input model, then return an empty dict quietly if approval flags are unset."
           is_correct: false
           explanation: "String-prefix checks do not isolate tenants, and returning a silent empty dict masks unauthorized attempts and breaks auditability; policy violations must fail explicitly."
+    - id: "q-harness-pr-controls"
+      prompt: "Beyond fixing PR #512's handlers, which agent-harness pattern enforces deterministic tool safety and clean verification around this MCP server?"
+      multi_select: false
+      options:
+        - id: "hooks-perms-skills-readonly"
+          label: "Expose granular least-privilege tool subsets per task, attach PreToolUse/PostToolUse guard hooks for policy checks and output sanitization, load skills on demand, and verify with a read-only auditor."
+          is_correct: true
+          explanation: "Deterministic PreToolUse/PostToolUse hooks enforce policy and sanitization on every call, granular permissions shrink Excessive Agency, on-demand skills avoid prompt bloat, and a read-only verifier guarantees objective post-change validation."
+        - id: "prompt-disclosure-no-hooks"
+          label: "Inject every customer runbook and security rule into the initial system prompt at startup so the model enforces tool safety internally without PreToolUse hooks."
+          is_correct: false
+          explanation: "Dumping all instructions upfront causes attention dilution and leaves enforcement purely probabilistic; deterministic hooks are required at the execution boundary."
+        - id: "global-write-verifier"
+          label: "Give every support worker access to purge_tenant_workspace and let the same worker self-approve its own PR tests using write-enabled verification tools."
+          is_correct: false
+          explanation: "Granting destructive tools unconditionally violates least privilege, and verification should run in an independent read-only loop."
+        - id: "posttool-only-regex"
+          label: "Allow unguarded PreToolUse execution for all registered tools and rely solely on a PostToolUse regex filter to strip error messages after mutations complete."
+          is_correct: false
+          explanation: "Checking only after execution cannot undo an unauthorized workspace deletion or outbound SSRF request; PreToolUse policy gating must run before the tool handler."

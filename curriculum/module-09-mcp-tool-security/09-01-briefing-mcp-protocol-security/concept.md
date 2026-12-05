@@ -40,6 +40,14 @@ Connecting an LLM to tools turns probabilistic text generation into real executi
 - **Confused Deputy**: The MCP server holds high-privilege credentials and trusts an LLM-supplied `tenant_id` instead of binding authorization to the authenticated caller session.
 - **Indirect Prompt Injection & Untrusted Server Risks**: Malicious instructions hidden inside fetched web pages, issue trackers, emails, or tool metadata hijack the model into exfiltrating secrets or calling unintended tools. Meanwhile, untrusted local/third-party MCP servers execute real code with host privileges. Because soft prompt rules and delimiters are probabilistic, deterministic validation, egress/path confinement, and approval gates inside the host/server boundary are mandatory.
 
+## 4. Production Agent Harness Engineering
+
+Wrapping an MCP runtime inside a production **agent harness** enforces four deterministic control layers around every model turn:
+- **Granular Tool Permissions**: Bind each task or worker to a least-privilege allowlist (`read_only=True` by default) rather than exposing write/delete tools globally.
+- **`PreToolUse` / `PostToolUse` Guard Hooks**: Intercept tool calls *before* execution (`PreToolUse`) to validate workspace/path scope, tenant context, and policy flags deterministically, and *after* execution (`PostToolUse`) to strip zero-width obfuscation, redact PII/secrets, wrap untrusted outputs, and emit audit records.
+- **On-Demand Isolated Skills (Progressive Context Disclosure)**: Load specialized domain playbooks/skills dynamically only when a task requires them instead of dumping every policy and schema into the root system prompt (preventing instruction dilution and token bloat).
+- **Independent Read-Only Verification Loops**: Separate mutating execution from a final read-only verifier (with write tools disabled) that runs objective checks (`ruff`, `pytest`, schema invariants) before accepting task completion.
+
 ## Recommended FDE Reading
 
 - [MCP Architecture Specification (2026-07-28)](https://modelcontextprotocol.io/specification/2026-07-28/architecture)

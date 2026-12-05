@@ -44,20 +44,20 @@ const GATE_AFTER_MODULE_ID: Record<string, string> = {
 const PHASES: PhaseSpec[] = [
   {
     number: 1,
-    title: 'Track 1: Modern Python & Runtime',
-    subtitle: 'Modules 1–2 · Ports & Adapters, Pydantic v2, Legacy Refactor, GIL, asyncio & Incident Triage',
+    title: 'Track 1: Surviving Legacy & Runtime Systems',
+    subtitle: 'Modules 1–2 · Decoupling God-functions, Protocol Fakes & hunting async pool/timeout leaks',
     moduleRange: [1, 2],
   },
   {
     number: 2,
-    title: 'Track 2: Production Backend, Data & AppSec',
-    subtitle: 'Modules 3–6 · PostgreSQL, SQLAlchemy 2.0, FastAPI, Distributed Resilience & OWASP AppSec',
+    title: 'Track 2: Production Data, APIs, Resilience & AppSec',
+    subtitle: 'Modules 3–6 · Zero-downtime Expand-Contract migrations, FastAPI SSE, SIGTERM drain & OWASP pre-go-live audits',
     moduleRange: [3, 6],
   },
   {
     number: 3,
-    title: 'Track 3: AI Systems, MCP & Agentic Backend',
-    subtitle: 'Modules 7–10 · LLM Structured I/O, Multi-Tenant RAG, MCP Security, Agent Orchestration & CI Evals',
+    title: 'Track 3: Applied AI, MCP & Agentic Delivery',
+    subtitle: 'Modules 7–10 · Structured LLM gateways, pre-retrieval ACL RAG, MCP + deterministic harnesses, HITL & CI evals',
     moduleRange: [7, 10],
   },
 ];
@@ -339,11 +339,11 @@ export const RoadmapPage: React.FC<RoadmapPageProps> = ({
                 <Sparkles className="w-4 h-4 text-[#2DD4A0] shrink-0" />
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-[#2DD4A0]">
-                    Optional Track 0: Python 3.13 Syntax Fast-Track
+                    Appendix // Python 3.13 Essentials
                   </div>
                   <div className="text-xs text-slate-400">
                     {optionalModules[0].module.subtitle ||
-                      '7-stage optional syntax refresher before jumping into Track 1 Backend Architecture'}
+                      'Collapsed by default — minimal syntax refresher so engineers can jump straight into field missions'}
                   </div>
                 </div>
               </div>
@@ -354,12 +354,12 @@ export const RoadmapPage: React.FC<RoadmapPageProps> = ({
                 <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#F5B942]">
                   {showFastTrack ? (
                     <>
-                      <span>Hide Fast-Track</span>
+                      <span>Hide Appendix</span>
                       <ChevronDown className="w-4 h-4" />
                     </>
                   ) : (
                     <>
-                      <span>Expand Fast-Track</span>
+                      <span>Expand Appendix</span>
                       <ChevronRight className="w-4 h-4" />
                     </>
                   )}

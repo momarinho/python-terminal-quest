@@ -54,9 +54,9 @@ export const TopNav: React.FC<TopNavProps> = ({
             <PixelPythonIcon className="w-4 h-4 shrink-0" />
           </span>
           <span className="font-pixel text-[18px] leading-none tracking-tight hidden sm:inline">
-            Python Terminal Quest
+            FDE Quest
           </span>
-          <span className="font-pixel text-[18px] leading-none sm:hidden">PyQuest</span>
+          <span className="font-pixel text-[18px] leading-none sm:hidden">FDE</span>
         </button>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">

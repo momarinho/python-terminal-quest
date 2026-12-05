@@ -36,6 +36,14 @@ Public benchmarks suffer from saturation and a **real-world gap**. Scope custome
 
 Prompts, retrieval indices, and routing logic are production code. An offline CI eval harness scores deterministic datasets on retrieval (`Recall@K`, `MRR@K`), answer `groundedness`, `tool_accuracy`, `p95` latency, and total `USD` cost—failing the build before regressions reach users.
 
+## 5. Deterministic Harness Hooks & FDE Field-Delivery Methodology
+
+Shipping reliable AI systems to enterprise clients requires combining **deterministic agent harnesses** with **Forward-Deployed Engineering (FDE)** delivery discipline:
+- **Granular Tool Permissions & Guard Hooks (`PreToolUse` / `PostToolUse`):** Scope every agent/worker to the minimum permitted tools, run `PreToolUse` deterministic hooks to enforce path/tenant/budget policies before side effects execute, and run `PostToolUse` hooks to redact PII, wrap untrusted outputs, and log structured traces.
+- **On-Demand Isolated Skills & Read-Only Verification:** Use progressive context disclosure—load specialized skills only when invoked rather than stuffing every domain rule into one global prompt—and pair mutating workers with an independent **read-only verification loop** (`ruff`, `pytest`, CI eval gates) before marking work complete.
+- **Qualify Requirements & Measure a Baseline First:** Before wiring an LLM or multi-agent graph, clarify ambiguous client goals and measure the existing deterministic/human baseline (median resolution time, accuracy, error rate, cost). Know **when NOT to use agents**: if deterministic SQL or a simple workflow clears the SLA, skip agent loops entirely.
+- **Shadow Mode & Wave-1 Rollout with Objective Rollback Gates:** Validate new harnesses in shadow mode against live traffic or golden datasets, then launch a narrow Wave-1 slice governed by pre-agreed numeric rollback gates (`Recall@K`, `groundedness`, `p95` latency, `USD` cap, and deterministic/human fallback).
+
 ## Recommended FDE Reading
 
 * [Building effective agents — Anthropic](https://www.anthropic.com/research/building-effective-agents)

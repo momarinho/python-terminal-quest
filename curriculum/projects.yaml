@@ -2,7 +2,7 @@ projects:
   - id: "proj-01-production-data-streaming-api"
     order: 1
     title: "Production Data & Streaming API"
-    milestoneLabel: "Gate #1 // After Module 4 (Track 2 Data, SQLAlchemy 2.0 & FastAPI SSE Capstone)"
+    milestoneLabel: "Gate #1 // Client Pilot Deliverable After Module 4 (Track 2 Data, SQLAlchemy 2.0 & FastAPI SSE)"
     requiredModulesCompleted: 4
     prerequisiteModuleIds:
       - "module-01"
@@ -28,6 +28,7 @@ projects:
     packageLayout: |
       production-data-streaming-api/
       ├── .github/workflows/ci.yml        # Runs ruff, alembic upgrade/downgrade, and pytest
+      ├── docs/pilot-spec.md              # 1-Page Pilot Spec (baseline, go-live SLOs, Wave-1 slice, rollback)
       ├── docker-compose.yml              # FastAPI app + PostgreSQL 16 with healthcheck
       ├── pyproject.toml                  # Python 3.13 + uv (fastapi, sqlalchemy, alembic, pyjwt)
       ├── alembic.ini
@@ -51,8 +52,10 @@ projects:
           └── test_sse_and_rfc9457.py     # Live SSE framing/disconnect + RFC 9457 + contextvars
     sprints:
       - id: "sprint-1"
-        title: "Sprint 1: PostgreSQL 16, Alembic & SQLAlchemy 2.0 Zero-N+1 Core"
+        title: "Sprint 1: 1-Page Pilot Spec, PostgreSQL 16, Alembic & SQLAlchemy 2.0 Zero-N+1 Core"
         items:
+          - id: "s1-0"
+            text: "Author a 1-Page Pilot Spec (`docs/pilot-spec.md`) defining (a) measured current baseline (SQL query count, checkout p95, oversell error rate), (b) numeric go-live criteria (<=2 SQL queries, 0 oversell, p95 <= 120ms, 0 auth leaks), (c) narrow Wave-1 pilot slice (1 SKU tier / single warehouse), and (d) rollback & manual inventory-hold fallback."
           - id: "s1-1"
             text: "Configure `docker-compose.yml` with PostgreSQL 16 + healthcheck and reversible Alembic migrations (`upgrade` / `downgrade`) verified in CI."
           - id: "s1-2"
@@ -72,6 +75,7 @@ projects:
           - id: "s3-2"
             text: "Run concurrent contention + regression tests proving zero oversell, zero `contextvars` leaks, and clean `uv run ruff check . && uv run pytest`."
     reviewCriteria:
+      - "1-Page Pilot Spec (`docs/pilot-spec.md`) states a measured baseline, numeric go-live SLOs, a narrow Wave-1 rollout slice, and a tested rollback + human-fallback runbook."
       - "Zero legacy SQLAlchemy 1.x `session.query()` or untyped `Column(...)` usage; hard `before_cursor_execute` SQL budget (`<= 2` queries) asserted in CI."
       - "Every error response conforms to RFC 9457 `application/problem+json` without leaking stack traces or secrets, and `contextvars` tokens always reset in `finally`."
       - "SSE endpoint sets `text/event-stream`, emits keepalive heartbeats, and unsubscribes queues on disconnect or task cancellation."
@@ -86,7 +90,7 @@ projects:
   - id: "proj-02-hardened-event-gateway"
     order: 2
     title: "Hardened Multi-Tenant Event Gateway"
-    milestoneLabel: "Gate #2 // After Module 6 (Track 2 Distributed Resilience & Defensive AppSec Capstone)"
+    milestoneLabel: "Gate #2 // Client Pilot Deliverable After Module 6 (Track 2 Resilience & Defensive AppSec)"
     requiredModulesCompleted: 6
     prerequisiteModuleIds:
       - "module-01"
@@ -114,6 +118,7 @@ projects:
     packageLayout: |
       hardened-event-gateway/
       ├── .github/workflows/ci.yml        # ruff + pytest adversarial security & resilience suite
+      ├── docs/pilot-spec.md              # 1-Page Pilot Spec (baseline, security/SLO gates, Wave-1 tenant, rollback)
       ├── docker-compose.yml              # Gateway API + Outbox Worker + PostgreSQL 16
       ├── pyproject.toml
       ├── src/event_gateway/
@@ -130,8 +135,10 @@ projects:
           └── test_hmac_webhooks.py
     sprints:
       - id: "sprint-1"
-        title: "Sprint 1: Idempotency, Atomic Outbox, Circuit Breaker & SIGTERM Worker"
+        title: "Sprint 1: 1-Page Pilot Spec, Idempotency, Atomic Outbox, Circuit Breaker & SIGTERM Worker"
         items:
+          - id: "s1-0"
+            text: "Author a 1-Page Pilot Spec (`docs/pilot-spec.md`) specifying (a) measured current delivery baseline (webhook drop/duplicate rate & MTTR), (b) pre-agreed numeric go-live criteria (0 cross-tenant BOLA leaks, 100% SSRF/symlink blocks, <= 0.1% DLQ false-quarantine, drain <= timeout), (c) narrow Wave-1 rollout slice (1 low-risk pilot tenant / read-only shadow events), and (d) instant circuit-breaker kill switch & manual replay fallback."
           - id: "s1-1"
             text: "Implement SHA-256 `Idempotency-Key` payload fingerprinting (`409` on mismatch) and atomic domain + `outbox_events` persistence."
           - id: "s1-2"
@@ -151,6 +158,7 @@ projects:
           - id: "s3-2"
             text: "Write adversarial tests covering `::ffff:169.254.169.254` SSRF, 302 internal redirects, symlink traversal, cross-tenant BOLA, `SIGTERM` requeue, and breaker fast-fail DLQ preservation."
     reviewCriteria:
+      - "1-Page Pilot Spec (`docs/pilot-spec.md`) locks in measured baseline metrics, numeric security/resilience go-live gates, narrow Wave-1 tenant scope, and rollback + manual replay fallback."
       - "Circuit Breaker releases `threading.Lock` before network I/O and fast-fails (`CircuitOpenError`) without incrementing job retry counts."
       - "`SIGTERM` stops new claims, drains in-flight work up to `drain_timeout_sec`, requeues unfinished jobs, and always calls `close()` in `finally`."
       - "Every multi-tenant primary and secondary route enforces `tenant_id` ownership (`404` anti-enumeration), and outbound webhook URLs + redirects pass `validate_outbound_url`."
@@ -165,7 +173,7 @@ projects:
   - id: "proj-03-governed-agentic-ai-platform"
     order: 3
     title: "Governed Agentic AI & MCP Platform"
-    milestoneLabel: "Gate #3 // After Module 10 (Track 3 AI Systems, RAG, MCP & Agentic Graduation Capstone)"
+    milestoneLabel: "Gate #3 // Client Pilot Deliverable After Module 10 (Track 3 Applied AI, MCP & Agentic Delivery)"
     requiredModulesCompleted: 10
     prerequisiteModuleIds:
       - "module-01"
@@ -210,6 +218,7 @@ projects:
     packageLayout: |
       governed-agentic-ai-platform/
       ├── .github/workflows/ci.yml        # ruff, pytest unit + adversarial security + CI eval gates
+      ├── docs/pilot-spec.md              # 1-Page Pilot Spec (human baseline, eval/USD go-live gates, Wave-1 slice, fallback)
       ├── docs/adr/
       │   ├── 0001-pre-retrieval-rag-acl.md
       │   ├── 0002-mcp-confused-deputy-guards.md
@@ -231,8 +240,10 @@ projects:
           └── test_orchestrator_hitl_and_evals.py
     sprints:
       - id: "sprint-1"
-        title: "Sprint 1: Resilient LLM Gateway & Pre-Retrieval Multi-Tenant RAG"
+        title: "Sprint 1: 1-Page Pilot Spec, Resilient LLM Gateway & Pre-Retrieval Multi-Tenant RAG"
         items:
+          - id: "s1-0"
+            text: "Author a 1-Page Pilot Spec (`docs/pilot-spec.md`) capturing (a) measured human/deterministic baseline (median triage time, deflection rate, current error rate), (b) pre-agreed numeric go-live criteria (Recall@K >= 0.85, groundedness >= 0.90, p95 <= 250ms, USD/run cap, 0 cross-tenant/MCP policy leaks), (c) narrow Wave-1 rollout slice (1 internal queue in shadow/HITL-gated mode), and (d) instant disable switch & deterministic/human escalation fallback."
           - id: "s1-1"
             text: "Build the LLM Gateway (`Decimal` token/USD caps, PII/secret scrubbing, Pydantic v2 `ValidationError` repair loop, cascading provider Circuit Breaker fallback, and cancellation-safe SSE streaming)."
           - id: "s1-2"
@@ -252,6 +263,7 @@ projects:
           - id: "s3-2"
             text: "Build an offline CI eval harness enforcing golden dataset Recall@K, MRR@K, groundedness, tool precision, p95 latency, and USD cost thresholds in GitHub Actions."
     reviewCriteria:
+      - "1-Page Pilot Spec (`docs/pilot-spec.md`) documents the measured pre-AI baseline, numeric eval/latency/USD/security go-live gates, narrow Wave-1 slice, and human-fallback rollback trigger."
       - "All LLM USD cost accounting uses exact `Decimal` (zero `float` drift) and repair loops + retries obey global step/token/USD ceilings."
       - "RAG ACL filtering runs BEFORE BM25/vector scoring so unauthorized tenant chunks never influence IDF, ranks, or top-k slots, and ungrounded answers trigger `abstained=True`."
       - "MCP server derives tenant scope exclusively from authenticated `CallerContext` (never LLM-supplied arguments) and passes SSRF, symlink, and injection tests."

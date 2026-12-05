@@ -75,3 +75,23 @@ assessment:
           label: "Split every workflow into separate planner, retriever, and verifier agents by default, relying on public reasoning benchmarks to validate routing changes before shipping to production."
           is_correct: false
           explanation: "Unnecessary multi-agent splits inflate cost and latency, and public benchmarks suffer from saturation and miss domain-specific schemas, ACLs, and edge cases."
+    - id: "q4-fde-delivery-and-harness"
+      prompt: "Which two practices unite FDE field-delivery methodology with deterministic agent-harness engineering when onboarding this triage system?"
+      multi_select: true
+      options:
+        - id: "baseline-shadow-wave1-gates"
+          label: "Qualify ambiguous SRE targets by measuring the existing triage baseline first, reject agents where deterministic SQL/routing suffices, and deploy via shadow mode + Wave 1 with Recall@K, p95, USD, and human-fallback rollback gates."
+          is_correct: true
+          explanation: "Measuring an explicit baseline before introducing LLMs prevents overengineering, and shadow-mode plus narrow Wave-1 rollouts enforce objective go-live and rollback thresholds."
+        - id: "hooks-skills-readonly-verifier"
+          label: "Enforce granular tool permissions with PreToolUse/PostToolUse guard hooks, load domain skills on demand (progressive disclosure), and verify changes with an independent read-only auditor."
+          is_correct: true
+          explanation: "PreToolUse/PostToolUse hooks enforce deterministic scope and output safety, on-demand skills prevent prompt overload, and read-only verification prevents self-certification blind spots."
+        - id: "full-traffic-unbounded-swarm"
+          label: "Enable the autonomous swarm on 100% of production incidents immediately without a baseline measurement so real incident volume calibrates tool routing faster."
+          is_correct: false
+          explanation: "Skipping baseline qualification and shadow/Wave-1 rollouts exposes all production traffic to unbounded latency, USD spend, and unverified mutations."
+        - id: "preload-skills-drop-hooks"
+          label: "Preload every SRE runbook into the root prompt, grant every worker full write/refund permissions, and skip PreToolUse hooks to reduce per-step overhead."
+          is_correct: false
+          explanation: "Root-prompt bloat degrades instruction following, global write permissions invite Excessive Agency, and removing PreToolUse hooks eliminates deterministic safety enforcement."

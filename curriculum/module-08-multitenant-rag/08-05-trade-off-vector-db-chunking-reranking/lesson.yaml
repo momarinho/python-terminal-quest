@@ -12,7 +12,7 @@ tags:
   - "Chunking"
   - "Reranking"
 assessment:
-  scenario: "Your platform team is reviewing the architecture of a multi-tenant B2B RAG system storing 400,000 document chunks alongside PostgreSQL billing and RBAC tables under a strict p95 latency and accuracy budget."
+  scenario: "Your FDE team is scoping a multi-tenant B2B RAG upgrade for an ambiguous client complaint ('docs search misses policy answers'). The system will store 400,000 document chunks alongside PostgreSQL billing and RBAC tables under a strict p95 latency, USD, and accuracy budget."
   questions:
     - id: "q-pgvector-vs-dedicated"
       prompt: "Decision A: Your SaaS already runs PostgreSQL 16 with strict tenant_id and role tables, and expects ~400,000 chunks over the next year. A colleague proposes deploying a separate managed Vector DB cluster. What is the strongest engineering decision?"
@@ -74,3 +74,23 @@ assessment:
           label: "Replace Stage-1 BM25 and HNSW with direct cross-encoder scoring over the tenant's partition, since cross-encoders precompute chunk embeddings faster."
           is_correct: false
           explanation: "Cross-encoders cannot precompute independent chunk vectors; they execute joint [query; chunk] attention at query time, making full-partition scoring orders of magnitude too slow."
+    - id: "q-fde-rag-rollout"
+      prompt: "Decision D (FDE Delivery): Before rolling out this RAG upgrade to all B2B tenants, what sequence gives the safest client delivery?"
+      multi_select: false
+      options:
+        - id: "baseline-shadow-wave1-gates"
+          label: "Benchmark current SQL/BM25 Recall@K and p95 baseline on >=20 golden questions, avoid an agentic loop when deterministic hybrid retrieval already clears thresholds, and run shadow/Wave-1 on one tenant with explicit Recall@K, USD, and fallback rollback gates."
+          is_correct: true
+          explanation: "Measuring an explicit baseline prevents premature complexity (deterministic SQL+hybrid beats multi-step agents on latency, cost, and debuggability when recall suffices), while shadow mode + narrow Wave-1 rollouts enforce objective go-live and rollback triggers."
+        - id: "multiagent-search-before-baseline"
+          label: "Replace SQL/BM25 immediately with an autonomous multi-agent research swarm across every customer workspace so the agents can self-correct missing policy keywords without golden evals."
+          is_correct: false
+          explanation: "Deploying multi-agent loops without a measured baseline multiplies latency and token cost while masking whether simple SQL/BM25 or chunking fixes already solve the recall gap."
+        - id: "full-rollout-user-feedback"
+          label: "Ship the new chunker and cross-encoder to 100% of production tenants on day one and rely on end-user thumbs-down clicks instead of pre-agreed latency, cost, and Recall@K rollback criteria."
+          is_correct: false
+          explanation: "Unbounded global rollouts without shadow validation or numeric rollback gates risk silent cost spikes, p95 regressions, and broken citations across every client."
+        - id: "skip-fallback-high-top-k"
+          label: "Disable abstention and human fallback during Wave 1 while raising Stage-1 retrieval to top-100 chunks per prompt so the generator always returns an answer."
+          is_correct: false
+          explanation: "Disabling abstention forces hallucinations when evidence is missing, and stuffing 100 chunks inflates USD spend and triggers lost-in-the-middle errors."

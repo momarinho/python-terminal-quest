@@ -4,8 +4,8 @@ modules:
     phase: 0
     track: "Optional Fast-Track"
     optional: true
-    title: "Module 0: Python 3.13 Syntax Fast-Track"
-    subtitle: "Optional 7-stage refresher: Decimal precision, match/case, comprehensions, frozen dataclasses, generators, atomic writes & footgun PR review"
+    title: "Module 0: Appendix // Python 3.13 Essentials"
+    subtitle: "Collapsed-by-default syntax refresher (Decimal, match/case, comprehensions, dataclasses, generators, atomic writes) so engineers can jump straight into field missions"
     shareMode: "field_notes"
     linkedinAngle:
       shareMode: "field_notes"
@@ -32,7 +32,7 @@ modules:
   - moduleId: "module-01"
     order: 1
     phase: 1
-    track: "Track 1: Modern Python & Runtime"
+    track: "Track 1: Surviving Legacy & Runtime Systems"
     optional: false
     title: "Module 1: Architecture, Typing & pytest"
     subtitle: "Ports & Adapters, Pydantic v2 TypeAdapter/SecretStr, Protocol Fakes, PR Review & Legacy Refactor"
@@ -66,7 +66,7 @@ modules:
   - moduleId: "module-02"
     order: 2
     phase: 1
-    track: "Track 1: Modern Python & Runtime"
+    track: "Track 1: Surviving Legacy & Runtime Systems"
     optional: false
     title: "Module 2: Concurrency, Asyncio & Runtime Discipline"
     subtitle: "CPython GIL, Thread/Process pools, tracemalloc, TaskGroup, httpx backpressure & Async Pool Bug Hunt"
@@ -99,7 +99,7 @@ modules:
   - moduleId: "module-03"
     order: 3
     phase: 2
-    track: "Track 2: Production Backend, Data & AppSec"
+    track: "Track 2: Production Data, APIs, Resilience & AppSec"
     optional: false
     title: "Module 3: PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops"
     subtitle: "CTEs, NOT EXISTS, EXPLAIN indexes, keyset cursors, FOR UPDATE SKIP LOCKED, selectinload Zero-N+1, Alembic & Expand-Contract"
@@ -128,7 +128,7 @@ modules:
   - moduleId: "module-04"
     order: 4
     phase: 2
-    track: "Track 2: Production Backend, Data & AppSec"
+    track: "Track 2: Production Data, APIs, Resilience & AppSec"
     optional: false
     title: "Module 4: Production FastAPI & Real-Time SSE Streaming"
     subtitle: "Layered monolith, RFC 9457 Problem Details, PyJWT + RBAC, contextvars, Cache-Aside, Rate Limiting, SSE & Regression Suites"
@@ -162,7 +162,7 @@ modules:
   - moduleId: "module-05"
     order: 5
     phase: 2
-    track: "Track 2: Production Backend, Data & AppSec"
+    track: "Track 2: Production Data, APIs, Resilience & AppSec"
     optional: false
     title: "Module 5: Distributed Resilience, Workers & Graceful Shutdown"
     subtitle: "Idempotency SHA-256 keys, Circuit Breakers, Outbox, DLQ, HMAC webhooks & SIGTERM drain"
@@ -192,7 +192,7 @@ modules:
   - moduleId: "module-06"
     order: 6
     phase: 2
-    track: "Track 2: Production Backend, Data & AppSec"
+    track: "Track 2: Production Data, APIs, Resilience & AppSec"
     optional: false
     title: "Module 6: Defensive AppSec & OWASP API Security"
     subtitle: "scrypt & timing parity, BOLA/BOPLA isolation, SSRF IPv4-mapped IPv6/redirect guards, path confinement & PR security audit"
@@ -225,7 +225,7 @@ modules:
   - moduleId: "module-07"
     order: 7
     phase: 3
-    track: "Track 3: AI Systems, MCP & Agentic Backend"
+    track: "Track 3: Applied AI, MCP & Agentic Delivery"
     optional: false
     title: "Module 7: LLM Engineering & Structured I/O"
     subtitle: "Decimal token/USD budgets, PII scrubbing, Pydantic v2 repair loops, provider fallback & cancellation-safe SSE streaming"
@@ -255,7 +255,7 @@ modules:
   - moduleId: "module-08"
     order: 8
     phase: 3
-    track: "Track 3: AI Systems, MCP & Agentic Backend"
+    track: "Track 3: Applied AI, MCP & Agentic Delivery"
     optional: false
     title: "Module 8: Production Multi-Tenant RAG"
     subtitle: "Contextual sentence chunking, Okapi BM25 + vector RRF, pre-retrieval ACL isolation, citation verification & abstention"
@@ -285,7 +285,7 @@ modules:
   - moduleId: "module-09"
     order: 9
     phase: 3
-    track: "Track 3: AI Systems, MCP & Agentic Backend"
+    track: "Track 3: Applied AI, MCP & Agentic Delivery"
     optional: false
     title: "Module 9: MCP (Model Context Protocol) & Tool Security"
     subtitle: "JSON-RPC 2.0 MCP runtime, strict Pydantic schemas, read-only vs side-effect policies, SSRF/path guards & injection sanitization"
@@ -311,7 +311,7 @@ modules:
   - moduleId: "module-10"
     order: 10
     phase: 3
-    track: "Track 3: AI Systems, MCP & Agentic Backend"
+    track: "Track 3: Applied AI, MCP & Agentic Delivery"
     optional: false
     title: "Module 10: Agent Orchestration, HITL & CI Evals"
     subtitle: "Bounded PLAN->ACT->VERIFY state machines, Supervisor->Workers DTO handoffs, SQLite HITL checkpoints & offline CI eval gates"

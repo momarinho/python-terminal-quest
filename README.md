@@ -1,4 +1,6 @@
-# Python Terminal Quest
+# FDE Quest
+
+**Forward-Deployed AI & Production Python Systems**
 
 [![CI](https://github.com/momarinho/python-terminal-quest/actions/workflows/ci.yml/badge.svg)](https://github.com/momarinho/python-terminal-quest/actions/workflows/ci.yml)
 ![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&logoColor=white)
@@ -7,9 +9,9 @@
 ![Agentic Hybrid RAG](https://img.shields.io/badge/RAG-Okapi%20BM25%20%2B%20RRF-7C3AED)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F5B942.svg)](LICENSE)
 
-A calm Obsidian 16-bit RPG learning workspace for mastering modern **Python 3.13**, **Architecture & Typing**, **Asyncio & Runtime Discipline**, **PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops**, **Production FastAPI & SSE Streaming**, **Distributed Resilience**, **Defensive AppSec & OWASP API Security**, **LLM Structured I/O**, **Multi-Tenant RAG**, **MCP (Model Context Protocol) Tool Security**, and **Agent Orchestration, HITL & CI Evals**.
+An Obsidian 16-bit engineering workspace (backed by the `python-terminal-quest` / `pyquest` runtime) for Forward-Deployed Engineers and Backend Builders mastering **Python 3.13**, **Surviving Legacy & Runtime Systems**, **Production Data, APIs, Resilience & AppSec**, and **Applied AI, MCP & Agentic Delivery** (`LLM Structured I/O`, `Multi-Tenant RAG`, `MCP Tool Security`, and `Agent Orchestration, HITL & CI Evals`).
 
-**Complete Curriculum (v2):** 11 modules (`module-00` Optional Python 3.13 Fast-Track + `module-01..module-10` across Tracks 1–3) • 77 interactive stages (`BRIEFING`, `PYTEST_TDD`, `FASTAPI`, `AI_SYSTEMS`, `BUG_HUNT`, `PR_REVIEW`, `TRADE_OFF_QUIZ`, `PERF_BUDGET`, `WRITE_THE_TEST`, `LEGACY_REFACTOR`, and 11 Boss Fights) • 3 Portfolio Guild Gates (`Production Data & Streaming API`, `Hardened Multi-Tenant Event Gateway`, `Governed Agentic AI & MCP Platform`).
+**Complete Curriculum (v2):** 11 modules (`module-00` collapsed-by-default *Appendix // Python 3.13 Essentials* + `module-01..module-10` across 3 Field-Delivery Tracks) • 77 interactive stages (`BRIEFING`, `PYTEST_TDD`, `FASTAPI`, `AI_SYSTEMS`, `BUG_HUNT`, `PR_REVIEW`, `TRADE_OFF_QUIZ`, `PERF_BUDGET`, `WRITE_THE_TEST`, `LEGACY_REFACTOR`, and 11 Boss Fights) • 3 Client Pilot Gates (`Production Data & Streaming API`, `Hardened Multi-Tenant Event Gateway`, `Governed Agentic AI & MCP Platform`).
 
 ---
 
@@ -47,8 +49,8 @@ flowchart LR
 ## Project Roadmap & Feature Checklist
 
 ### Completed
-- [x] **11-Module, 77-Stage v2 Curriculum (`00-01` .. `10-07`):** Optional Module 0 Python 3.13 Fast-Track plus 10 core modules (7 stages each) blending `BRIEFING`, `PYTEST_TDD`, `FASTAPI`, `AI_SYSTEMS`, `BUG_HUNT`, `PR_REVIEW`, `TRADE_OFF_QUIZ`, `PERF_BUDGET`, `WRITE_THE_TEST`, `LEGACY_REFACTOR`, and 11 Boss Fights (`ruff` static diagnostics across `M1..M10`), audited via Blind Student simulations ([`docs/PEDAGOGICAL_AUDIT_V2.md`](docs/PEDAGOGICAL_AUDIT_V2.md)) and enriched in Track 3 (`M7–M10`) with Forward Deployed Engineer (FDE) framing and verified primary reading links ([`docs/fde-notes/`](docs/fde-notes/)).
-- [x] **3 Portfolio Guild Gates:** End-to-end PRDs, sprint checklists, code review criteria, and AWS mapping unlocked at modules `4`, `6`, and `10`.
+- [x] **11-Module, 77-Stage v2 Curriculum (`00-01` .. `10-07`):** Collapsed *Appendix // Python 3.13 Essentials* (`module-00`) plus 10 core field-delivery modules (7 stages each) blending `BRIEFING`, `PYTEST_TDD`, `FASTAPI`, `AI_SYSTEMS`, `BUG_HUNT`, `PR_REVIEW`, `TRADE_OFF_QUIZ`, `PERF_BUDGET`, `WRITE_THE_TEST`, `LEGACY_REFACTOR`, and 11 Boss Fights (`ruff` static diagnostics across `M1..M10`), audited via Blind Student simulations ([`docs/PEDAGOGICAL_AUDIT_V2.md`](docs/PEDAGOGICAL_AUDIT_V2.md)) and enriched in Track 3 (`M7–M10`) with Forward Deployed Engineer (FDE) framing and verified primary reading links ([`docs/fde-notes/`](docs/fde-notes/)).
+- [x] **3 Client Pilot Gates:** End-to-end PRDs, 1-Page Pilot Specs (measured baseline, numeric go-live criteria, Wave-1 slice, rollback & human fallback), sprint checklists, code review criteria, and AWS mapping unlocked at modules `4`, `6`, and `10`.
 - [x] **Sandboxed `pytest` Grader & AST/Ruff Diagnostics:** Isolated subprocess runner with POSIX `rlimit`s, forbidden path checks, and Monaco error markers.
 - [x] **Obsidian Workspace & Non-Coding Assessment UI:** Multi-file Monaco editor, Solution Diff viewer, Read-Only Test Inspector, Battle Log, Review Queue, Campfire LinkedIn cards, Skill-Tree Roadmap, `Ctrl+K` Quick-Jump Palette, plus adaptive split `AssessmentWorkspace` (`PrDiffViewer`, `StudyNotesPanel`, `OracleChatPanel`).
 - [x] **Agentic Engineering Harness (`.agents/`):** Workspace skills (`v2-curriculum-author`, `v2-wave-verifier`, `fde-source-curator`), deterministic `PreToolUse` scope guard (`guard_scope.py`), and programmatic multi-agent workflows (`.agents/workflows/`).
@@ -69,22 +71,31 @@ flowchart LR
 
 | Module | Topic Focus | Stages | Boss Fight |
 |---|---|---|---|
-| **00** | *Optional Fast-Track:* Python 3.13 Syntax (`Decimal`, `match/case`, `Protocol`, `os.replace`, Footgun PR) | 7 | Fast-Track Atomic Decimal Ledger |
-| **01** | Track 1: Architecture, Typing & `pytest` (Ports & Adapters, Pydantic v2, `Protocol` Fakes, Legacy Refactor) | 7 | Multi-Module Billing Core |
-| **02** | Track 1: Concurrency & Runtime Discipline (GIL, pools, `tracemalloc`, `TaskGroup`, `httpx`, Async Pool Bug Hunt) | 7 | Resilient Async Health Aggregator |
-| **03** | Track 2: PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops (`EXPLAIN`, keyset, `selectinload`, Expand-Contract) | 7 | Zero-N+1 Order & Reservation Repo |
-| **04** | Track 2: Production FastAPI & Real-Time SSE (RFC 9457, PyJWT RBAC, `contextvars`, Cache/Rate Limit, SSE, Regression Suite) | 7 | Hardened Admin Gateway + Audit SSE |
-| **05** | Track 2: Distributed Resilience (Idempotency SHA-256, Circuit Breaker, Outbox, DLQ, HMAC, `SIGTERM` Drain) | 7 | Resilient Event Relay Engine |
-| **06** | Track 2: Defensive AppSec & OWASP API Security (`scrypt`, BOLA/BOPLA, SSRF redirect/IPv6, PR #418 Security Audit) | 7 | Hardened Webhook & Artifact Vault API |
-| **07** | Track 3: LLM Engineering & Structured I/O (`Decimal` budgets, PII scrubbing, Pydantic v2 repair loop, provider fallback, SSE) | 7 | Resilient Structured LLM Gateway |
-| **08** | Track 3: Production Multi-Tenant RAG (Sentence chunking, BM25 + vector RRF, pre-retrieval ACL, citation verification) | 7 | Multi-Tenant Grounded RAG Engine |
-| **09** | Track 3: MCP & Tool Security (JSON-RPC 2.0 server/client, strict Pydantic schemas, SSRF/path/injection guards) | 7 | Hardened Offline MCP Server Runtime |
-| **10** | Track 3: Agent Orchestration, HITL & CI Evals (`PLAN->ACT->VERIFY`, Supervisor->Workers, SQLite HITL, CI eval gates) | 7 | Governed Multi-Agent Triage Orchestrator |
+| **00** | *Appendix // Python 3.13 Essentials:* Collapsed syntax refresher (`Decimal`, `match/case`, `Protocol`, `os.replace`, Footgun PR) | 7 | Fast-Track Atomic Decimal Ledger |
+| **01** | Track 1 (*Surviving Legacy & Runtime Systems*): Architecture, Typing & `pytest` (Ports & Adapters, Pydantic v2, `Protocol` Fakes, Legacy Refactor) | 7 | Multi-Module Billing Core |
+| **02** | Track 1 (*Surviving Legacy & Runtime Systems*): Concurrency & Runtime Discipline (GIL, pools, `tracemalloc`, `TaskGroup`, `httpx`, Async Pool Bug Hunt) | 7 | Resilient Async Health Aggregator |
+| **03** | Track 2 (*Production Data, APIs, Resilience & AppSec*): PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops (`EXPLAIN`, keyset, `selectinload`, Expand-Contract) | 7 | Zero-N+1 Order & Reservation Repo |
+| **04** | Track 2 (*Production Data, APIs, Resilience & AppSec*): Production FastAPI & Real-Time SSE (RFC 9457, PyJWT RBAC, `contextvars`, Cache/Rate Limit, SSE, Regression Suite) | 7 | Hardened Admin Gateway + Audit SSE |
+| **05** | Track 2 (*Production Data, APIs, Resilience & AppSec*): Distributed Resilience (Idempotency SHA-256, Circuit Breaker, Outbox, DLQ, HMAC, `SIGTERM` Drain) | 7 | Resilient Event Relay Engine |
+| **06** | Track 2 (*Production Data, APIs, Resilience & AppSec*): Defensive AppSec & OWASP API Security (`scrypt`, BOLA/BOPLA, SSRF redirect/IPv6, PR #418 Security Audit) | 7 | Hardened Webhook & Artifact Vault API |
+| **07** | Track 3 (*Applied AI, MCP & Agentic Delivery*): LLM Engineering & Structured I/O (`Decimal` budgets, PII scrubbing, Pydantic v2 repair loop, provider fallback, SSE) | 7 | Resilient Structured LLM Gateway |
+| **08** | Track 3 (*Applied AI, MCP & Agentic Delivery*): Production Multi-Tenant RAG (Sentence chunking, BM25 + vector RRF, pre-retrieval ACL, citation verification) | 7 | Multi-Tenant Grounded RAG Engine |
+| **09** | Track 3 (*Applied AI, MCP & Agentic Delivery*): MCP & Tool Security (JSON-RPC 2.0 server/client, strict Pydantic schemas, SSRF/path/injection guards) | 7 | Hardened Offline MCP Server Runtime |
+| **10** | Track 3 (*Applied AI, MCP & Agentic Delivery*): Agent Orchestration, HITL & CI Evals (`PLAN->ACT->VERIFY`, Supervisor->Workers, SQLite HITL, CI eval gates) | 7 | Governed Multi-Agent Triage Orchestrator |
 
-### Portfolio Guild Gates (`curriculum/projects.yaml`)
-1. **Gate #1 (After Module 4):** *Production Data & Streaming API* (PostgreSQL 16, SQLAlchemy 2.0 zero-N+1, optimistic locking, Alembic, FastAPI RFC 9457, PyJWT RBAC, SSE audit stream)
-2. **Gate #2 (After Module 6):** *Hardened Multi-Tenant Event Gateway* (Idempotency SHA-256, Outbox, Circuit Breaker, `SIGTERM` drain, `scrypt` timing parity, BOLA `404`, redirect/IPv6 SSRF guard, symlink vault)
-3. **Gate #3 (After Module 10):** *Governed Agentic AI & MCP Platform* (LLM `Decimal` budgets + repair loop, pre-retrieval ACL RAG, hardened JSON-RPC 2.0 MCP runtime, `Supervisor -> Workers`, SQLite HITL checkpoints, offline CI evals & AWS mapping)
+### Client Pilot Gates (`curriculum/projects.yaml`)
+1. **Gate #1 (After Module 4):** *Production Data & Streaming API* — 1-Page Pilot Spec + PostgreSQL 16, SQLAlchemy 2.0 zero-N+1, optimistic locking, Alembic, FastAPI RFC 9457, PyJWT RBAC, SSE audit stream.
+2. **Gate #2 (After Module 6):** *Hardened Multi-Tenant Event Gateway* — 1-Page Pilot Spec + Idempotency SHA-256, Outbox, Circuit Breaker, `SIGTERM` drain, `scrypt` timing parity, BOLA `404`, redirect/IPv6 SSRF guard, symlink vault.
+3. **Gate #3 (After Module 10):** *Governed Agentic AI & MCP Platform* — 1-Page Pilot Spec + LLM `Decimal` budgets + repair loop, pre-retrieval ACL RAG, hardened JSON-RPC 2.0 MCP runtime, `Supervisor -> Workers`, SQLite HITL checkpoints, offline CI evals & AWS mapping.
+
+---
+
+## Built With Its Own Agent Harness (`.agents/`)
+
+FDE Quest practices deterministic harness engineering on its own codebase under [`.agents/`](.agents/):
+- **Modular On-Demand Skills (`.agents/skills/`):** Progressive-disclosure authoring and review playbooks (`v2-curriculum-author`, `v2-wave-verifier`, `fde-source-curator`) loaded only when relevant.
+- **Deterministic `PreToolUse` Scope Guard (`.agents/hooks.json` -> `.agents/hooks/guard_scope.py`):** Intercepts `run_command` tool calls before execution to enforce repo boundary rules, block `git push` / `main` mutations, and protect sibling workspaces.
+- **Multi-Wave Orchestration (`.agents/workflows/`):** Programmatic Python workflows (`run_v2_waves.py`, `run_fde_enrichment.py`) pairing parallel file-scoped workers with an independent read-only verification pass before commits.
 
 ---
 
