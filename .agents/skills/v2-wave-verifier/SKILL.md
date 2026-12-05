@@ -13,7 +13,7 @@ Run these checks deterministically after integrating worker outputs for any wave
 
 1. Repository-wide lint:
    ```bash
-   uv run ruff check .
+   uv run --frozen ruff check .
    ```
 2. Strict solution lint across `module-01`..`module-10` (when present):
    ```bash
@@ -21,15 +21,15 @@ Run these checks deterministically after integrating worker outputs for any wave
    ```
 3. Full test suite:
    ```bash
-   uv run pytest -v
+   uv run --frozen pytest -v
    ```
 
 ## 2. Frontend Build (Whenever `web/src/` Changes)
 
-Build `web/dist/` using `node:22-alpine` (or local Node if Docker is unavailable) and verify zero TypeScript errors:
+Build `web/dist/` using `node:22-slim` (glibc-compatible with `web/node_modules/@rollup/rollup-linux-x64-gnu`; avoid `alpine` musl) and verify zero TypeScript errors:
 
 ```bash
-docker run --rm -v "$PWD/web:/app" -w /app node:22-alpine sh -c "npx tsc --noEmit && npm run build"
+docker run --rm -v "$PWD/web:/app" -w /app node:22-slim sh -c "npx tsc --noEmit && npm run build"
 ```
 
 ## 3. Curriculum & Branch Hygiene Checks

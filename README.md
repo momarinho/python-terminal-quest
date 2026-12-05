@@ -28,9 +28,10 @@ flowchart LR
 ### Engineering Highlights & Measured RAG Benchmark
 - **Agentic Hybrid RAG Oracle (`src/pyquest/rag/`):** Okapi BM25 + Blake2b dense vectors fused with **Reciprocal Rank Fusion (RRF)**, adaptive query rewriting, zero-spoiler Python `ast` code gap inspection, Second-Brain retrieval across your saved Field Notes, multi-turn token-budgeted history, PII/injection & post-generation spoiler firewalls, transparent reasoning trace, and live `ollama` / `gemini` / `openai_compat` LLM adapters with zero-key `offline-rag` fallback.
 - **Isolated `pytest` Grader (`src/pyquest/runner/grader.py`):** Pre-validates Python syntax via `ast.parse` for clickable line/column diagnostics in Monaco, blocks forbidden `conftest.py` / `tests/` path overrides, isolates environment variables, enforces POSIX CPU/file-size `rlimit`s + wall-clock timeouts, parses JUnit XML + `stdout`/`stderr`, and runs `ruff` static diagnostics across `module-01..module-10`.
-- **Declarative Assessment Engine (`BRIEFING`, `PR_REVIEW`, `TRADE_OFF_QUIZ`):** Server-projected anti-spoiler question payloads (`POST /api/lessons/{id}/assess`) with idempotent XP awards and option-level engineering explanations.
+- **Declarative Assessment Engine (`BRIEFING`, `PR_REVIEW`, `TRADE_OFF_QUIZ`):** Server-projected anti-spoiler question payloads (`POST /api/lessons/{id}/assess`) with idempotent XP awards, balanced 4+ option engineering distractors, and option-level explanations.
 - **SQLite WAL State & Spaced Review (`src/pyquest/persistence/store.py`):** Persists multi-file code drafts, study notes, flagged stages, daily streaks, 5-tier Hero Companion progression (`[0, 2, 4, 6, 10]` core modules), **Cold Clear vs. Assisted (`needsReview`)** status, Portfolio Guild checklists, and full JSON export/import backups (`GET /api/progress/export`, `POST /api/progress/import`, `POST /api/progress/reset`).
 - **Workspace Productivity (`web/src/`):** Split-pane Obsidian Monaco Editor with reference solution diffing, clickable syntax & `ruff` diagnostics, 1-click Battle Log AI diagnosis button, Quick-Action Oracle prompt chips, read-only **`Tests` (`pytest`)** inspector, global `Ctrl+K` command palette, 5-tier Hero Companion 2.0 + Armory + optional AFK mini-game, Boss Gate lock toggle, and Campfire LinkedIn reflection outlines.
+- **Interactive Non-Coding Assessment Workspace (`web/src/components/AssessmentWorkspace.tsx`):** Independent desktop scrollable panes with adaptive ratios per mode (`BRIEFING`, `PR_REVIEW`, `TRADE_OFF_QUIZ`), integrated `StudyNotesPanel` & `OracleChatPanel` tabs, `PrDiffViewer` with dual line numbers + wrap/width toggles + local line pinning/notes, question progress bar, `localStorage` draft persistence, and retry failure highlighting.
 - **Hardened Container & Demo Mode:** Multi-stage non-root `Dockerfile` (`USER pyquest`) and optional read-only `PYQUEST_DEMO_MODE=true` guard disabling arbitrary code execution and state imports for safe public previews.
 
 #### Architectural Trade-offs & Observed `GET /api/oracle/eval` Results
@@ -38,7 +39,7 @@ flowchart LR
 |---|---|
 | **Hybrid Search (Okapi BM25 + Cosine + RRF)** | Preserves exact Python/SQL symbol matching (`selectinload`, `ROUND_HALF_UP`) alongside semantic vector overlap, eliminating external Elasticsearch/OpenSearch JVM overhead. |
 | **Zero-Leak & Firewall Guarantees** | `SolutionLeakError` blocks `solution/` & `tests/` at index time (**`zeroLeakVerified: true`**), pre-flight filters block injections (**`guardrailBlockRate: 1.0`**), and `enforce_output_spoiler_firewall` strips full-solution code dumps. |
-| **Offline Retrieval Benchmark (22 queries)** | Measured on the 77-stage `module-00..module-10` corpus (19 retrieval queries + 3 adversarial guardrails): **`recallAtK: 1.0` (`K=4`)**, **`mrrAtK: 1.0`**, **`p50LatencyMs: 10.5 ms`**, **`p95LatencyMs: 11.0 ms`**. |
+| **Offline Retrieval Benchmark (22 queries)** | Measured on the FDE-enriched 77-stage `module-00..module-10` corpus (19 retrieval queries + 3 adversarial guardrails): **`recallAtK: 1.0` (`K=4`)**, **`mrrAtK: 1.0`**, **`p50LatencyMs: 16.0 ms`**, **`p95LatencyMs: 17.0 ms`**. |
 | **Zero-Spoiler AST Inspector** | Compares learner draft AST vs. starter/solution ASTs so even zero-key `offline-rag` mode pinpoints unmodified functions, `SyntaxError`s, and missing constructs without leaking answers. |
 
 ---
@@ -46,10 +47,11 @@ flowchart LR
 ## Project Roadmap & Feature Checklist
 
 ### Completed
-- [x] **11-Module, 77-Stage v2 Curriculum (`00-01` .. `10-07`):** Optional Module 0 Python 3.13 Fast-Track plus 10 core modules (7 stages each) blending `BRIEFING`, `PYTEST_TDD`, `FASTAPI`, `AI_SYSTEMS`, `BUG_HUNT`, `PR_REVIEW`, `TRADE_OFF_QUIZ`, `PERF_BUDGET`, `WRITE_THE_TEST`, `LEGACY_REFACTOR`, and 11 Boss Fights (`ruff` static diagnostics across `M1..M10`).
+- [x] **11-Module, 77-Stage v2 Curriculum (`00-01` .. `10-07`):** Optional Module 0 Python 3.13 Fast-Track plus 10 core modules (7 stages each) blending `BRIEFING`, `PYTEST_TDD`, `FASTAPI`, `AI_SYSTEMS`, `BUG_HUNT`, `PR_REVIEW`, `TRADE_OFF_QUIZ`, `PERF_BUDGET`, `WRITE_THE_TEST`, `LEGACY_REFACTOR`, and 11 Boss Fights (`ruff` static diagnostics across `M1..M10`), audited via Blind Student simulations ([`docs/PEDAGOGICAL_AUDIT_V2.md`](docs/PEDAGOGICAL_AUDIT_V2.md)) and enriched in Track 3 (`M7–M10`) with Forward Deployed Engineer (FDE) framing and verified primary reading links ([`docs/fde-notes/`](docs/fde-notes/)).
 - [x] **3 Portfolio Guild Gates:** End-to-end PRDs, sprint checklists, code review criteria, and AWS mapping unlocked at modules `4`, `6`, and `10`.
 - [x] **Sandboxed `pytest` Grader & AST/Ruff Diagnostics:** Isolated subprocess runner with POSIX `rlimit`s, forbidden path checks, and Monaco error markers.
-- [x] **Obsidian Workspace UI:** Multi-file Monaco editor, Solution Diff viewer, Read-Only Test Inspector, Battle Log, Review Queue, Campfire LinkedIn cards, Skill-Tree Roadmap, and `Ctrl+K` Quick-Jump Palette.
+- [x] **Obsidian Workspace & Non-Coding Assessment UI:** Multi-file Monaco editor, Solution Diff viewer, Read-Only Test Inspector, Battle Log, Review Queue, Campfire LinkedIn cards, Skill-Tree Roadmap, `Ctrl+K` Quick-Jump Palette, plus adaptive split `AssessmentWorkspace` (`PrDiffViewer`, `StudyNotesPanel`, `OracleChatPanel`).
+- [x] **Agentic Engineering Harness (`.agents/`):** Workspace skills (`v2-curriculum-author`, `v2-wave-verifier`, `fde-source-curator`), deterministic `PreToolUse` scope guard (`guard_scope.py`), and programmatic multi-agent workflows (`.agents/workflows/`).
 - [x] **Hero Companion 2.0, Armory & AFK Mini-Game:** 5-tier SVG sprites (`[0, 2, 4, 6, 10]` modules) reacting dynamically to typing, runs, and stage mastery, plus optional Boss Gate progression lock.
 - [x] **Live Agentic Hybrid RAG Oracle (`src/pyquest/rag/`):** Zero-leak indexer (`SolutionLeakError`), Okapi BM25 + Vector RRF retrieval, Adaptive Query Rewrite, TTL cache, `ast` code inspector, multi-turn memory, Second-Brain Field Notes retrieval, pre/post guardrails, and dual-mode LLM/offline execution.
 - [x] **Automated RAG Evaluation Endpoint (`GET /api/oracle/eval`):** Measures `Recall@K`, `MRR@K`, `0%` solution leakage, `100%` guardrail block rate, and `p50`/`p95` latency.
@@ -105,8 +107,8 @@ Inspect live RAG benchmark metrics anytime at `GET /api/oracle/eval` or see [`sr
 
 ### 1. Backend (Python + `uv`)
 ```bash
-uv sync
-uv run pyquest serve --port 8080
+uv sync --frozen
+uv run --frozen pyquest serve --port 8080
 ```
 
 ### 2. Frontend (Vite + React + Monaco)
@@ -119,23 +121,22 @@ npm run dev
 Or build the frontend once and let FastAPI serve the entire app at `http://localhost:8080`:
 ```bash
 cd web && npm run build && cd ..
-uv run pyquest serve --port 8080
+uv run --frozen pyquest serve --port 8080
 ```
 
 ### Read-Only Demo Mode
 To preview the UI safely without executing arbitrary learner code or accepting progress imports:
 ```bash
-PYQUEST_DEMO_MODE=true uv run pyquest serve --port 8080
+PYQUEST_DEMO_MODE=true uv run --frozen pyquest serve --port 8080
 ```
 
 ---
 
 ## Verification & Docker
 ```bash
-uv run ruff check .
-uv run mypy src
-uv run pytest
-cd web && npx tsc --noEmit && npm run build
+uv run --frozen ruff check .
+uv run --frozen pytest -v
+docker run --rm -v "$PWD/web:/app" -w /app node:22-slim sh -c "npx tsc --noEmit && npm run build"
 ```
 
 ```bash
