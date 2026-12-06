@@ -1,0 +1,15 @@
+id: "05-03"
+moduleId: "module-05"
+moduleTitle: "Module 5: RAG & Grounding on Customer Data"
+title: "Pre-Retrieval ACL Isolation, Multi-Query Retrieval & Reranking"
+objective: "Enforce fail-closed tenant, role, and visibility ACL filtering before BM25/vector scoring, fuse multi-query rewrites via RRF inside the tenant boundary, and rerank the bounded shortlist."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "AI Systems"
+  - "Multi-Tenant"
+  - "ACL"
+  - "Multi-Query"
+  - "Reranker"
+entryFile: acl_retriever.py

@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ChevronDown,
+  ChevronRight,
   Download,
   Eye,
   EyeOff,
@@ -10,6 +12,7 @@ import {
   RotateCcw,
   Settings2,
   Shield,
+  Sparkles,
   StickyNote,
   Unlock,
   Upload,
@@ -207,6 +210,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     return curriculum.modules.filter((mod) => deriveModuleStatus(mod) === statusFilter);
   }, [curriculum.modules, statusFilter]);
 
+  const mainModules = useMemo<ModuleGroup[]>(
+    () => filteredModules.filter((mod) => !mod.optional),
+    [filteredModules]
+  );
+
+  const optionalModules = useMemo<ModuleGroup[]>(
+    () => filteredModules.filter((mod) => Boolean(mod.optional)),
+    [filteredModules]
+  );
+
+  const [showOptionalAppendix, setShowOptionalAppendix] = useState<boolean>(false);
+
   const handleExportBackup = async () => {
     if (backupBusy) return;
     setBackupBusy(true);
@@ -281,7 +296,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <div className="lg:col-span-6 space-y-4">
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/[0.05] text-[#38BDF8] text-xs font-semibold">
               <PixelPythonIcon className="w-3.5 h-3.5 shrink-0" />
-              <span>Forward-Deployed AI &amp; Production Python Systems</span>
+              <span>Forward-Deployed AI Engineering &amp; Applied Systems</span>
             </div>
 
             <h1 className="font-pixel text-2xl sm:text-3xl text-[#F8FAFC] leading-tight flex items-center gap-3">
@@ -724,115 +739,92 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             )}
           </div>
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold text-slate-400 flex items-center gap-2">
                 <PixelScrollIcon className="w-3.5 h-3.5" />
                 <span>
-                  Realms ({curriculum.modules.length} modules • {curriculum.totalLessons} stages)
+                  FDE Steps ({curriculum.modules.filter((m) => !m.optional).length} modules •{' '}
+                  {curriculum.modules
+                    .filter((m) => !m.optional)
+                    .reduce((acc, m) => acc + m.totalLessons, 0)}{' '}
+                  stages)
                 </span>
               </h2>
             </div>
 
-            {filteredModules.length === 0 ? (
+            {mainModules.length === 0 && optionalModules.length === 0 ? (
               <div className="rpg-panel text-center py-14 text-slate-400 text-sm">
                 No realms match the selected status filter.
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredModules.map((mod) => {
-                  const modPercent =
-                    mod.totalLessons === 0
-                      ? 0
-                      : Math.round((mod.completedLessons / mod.totalLessons) * 100);
-                  const modStatus = deriveModuleStatus(mod);
-                  const topTags = extractModuleTags(mod, 3);
-                  const [modNumberLabel, modCleanTitle] = splitModuleTitle(mod.title);
-                  const modFlaggedCount = mod.lessons.filter((l) => l.flagged).length;
-                  const isWeb = mod.lessons.some((l) => l.runtime === 'WEB_INTEGRATION');
+              <>
+                {mainModules.length > 0 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {mainModules.map((mod) => (
+                      <ModuleRealmCard
+                        key={mod.id}
+                        mod={mod}
+                        onSelectModule={onSelectModule}
+                      />
+                    ))}
+                  </div>
+                )}
 
-                  return (
+                {optionalModules.length > 0 && (
+                  <section className="rounded-xl border border-[#2DD4A0]/30 bg-[#101B1B] overflow-hidden">
                     <button
-                      key={mod.id}
                       type="button"
-                      onClick={() => onSelectModule(mod.id)}
-                      className="text-left group rpg-card p-5 flex flex-col justify-between gap-4 cursor-pointer"
+                      onClick={() => setShowOptionalAppendix((prev) => !prev)}
+                      className="w-full px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-left hover:bg-white/[0.03] cursor-pointer transition"
                     >
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 text-xs">
-                            <span className="font-semibold text-[#F5B942]">{modNumberLabel}</span>
-                            <span className="text-slate-600">•</span>
-                            <span className="inline-flex items-center gap-1 text-slate-400">
-                              {isWeb ? (
-                                <PixelBoltIcon className="w-3 h-3" />
-                              ) : (
-                                <PixelPythonIcon className="w-3 h-3" />
-                              )}
-                              <span>{isWeb ? 'Web & AI' : 'Python 3.13'}</span>
-                            </span>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <Sparkles className="w-4 h-4 text-[#2DD4A0] shrink-0" />
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold text-[#2DD4A0]">
+                            Optional Appendix // Python &amp; Backend Essentials
                           </div>
-
-                          <div className="flex items-center gap-2">
-                            {modFlaggedCount > 0 && (
-                              <span
-                                title={`${modFlaggedCount} quest(s) flagged for review`}
-                                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#F45D78]"
-                              >
-                                <PixelFlagIcon className="w-3 h-3" />
-                                <span>{modFlaggedCount}</span>
-                              </span>
-                            )}
-                            <ModuleStatusBadge status={modStatus} />
+                          <div className="text-xs text-slate-400">
+                            {optionalModules[0].subtitle ||
+                              'Collapsed by default — minimal syntax refresher so engineers can jump straight into field missions'}
                           </div>
                         </div>
-
-                        <h3 className="text-[15px] font-semibold text-[#F8FAFC] group-hover:text-[#F5B942] transition leading-snug">
-                          {modCleanTitle}
-                        </h3>
-
-                        {topTags.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5">
-                            {topTags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="px-2 py-0.5 rounded-md text-[11px] bg-white/[0.05] text-slate-300"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        )}
                       </div>
-
-                      <div className="pt-3 border-t border-white/[0.06] space-y-2.5">
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="text-slate-400">
-                              {mod.completedLessons}/{mod.totalLessons} stages
-                            </span>
-                            <span
-                              className={`font-medium ${
-                                modPercent === 100 ? 'text-[#2DD4A0]' : 'text-[#F5B942]'
-                              }`}
-                            >
-                              {mod.earnedXp}/{mod.totalXp} XP ({modPercent}%)
-                            </span>
-                          </div>
-                          <div className="w-full h-2 rpg-bar-track">
-                            <div
-                              className={`h-full transition-all duration-300 ${
-                                modPercent === 100 ? 'rpg-bar-fill' : 'rpg-bar-fill-gold'
-                              }`}
-                              style={{ width: `${modPercent}%` }}
-                            />
-                          </div>
-                        </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <span className="px-2.5 py-0.5 rounded-md bg-[#2DD4A0]/15 text-[#A7F3D0] text-xs font-mono font-medium">
+                          {optionalModules.reduce((acc, m) => acc + m.completedLessons, 0)}/
+                          {optionalModules.reduce((acc, m) => acc + m.totalLessons, 0)} cleared
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#F5B942]">
+                          {showOptionalAppendix ? (
+                            <>
+                              <span>Hide Appendix</span>
+                              <ChevronDown className="w-4 h-4" />
+                            </>
+                          ) : (
+                            <>
+                              <span>Expand Appendix</span>
+                              <ChevronRight className="w-4 h-4" />
+                            </>
+                          )}
+                        </span>
                       </div>
                     </button>
-                  );
-                })}
-              </div>
+
+                    {showOptionalAppendix && (
+                      <div className="p-4 sm:p-5 border-t border-[#2DD4A0]/20 bg-[#0D1017]/60 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {optionalModules.map((mod) => (
+                          <ModuleRealmCard
+                            key={mod.id}
+                            mod={mod}
+                            onSelectModule={onSelectModule}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                )}
+              </>
             )}
           </div>
         )}
@@ -1040,6 +1032,100 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   );
 };
 
+const ModuleRealmCard: React.FC<{
+  mod: ModuleGroup;
+  onSelectModule: (moduleId: string) => void;
+}> = ({ mod, onSelectModule }) => {
+  const modPercent =
+    mod.totalLessons === 0 ? 0 : Math.round((mod.completedLessons / mod.totalLessons) * 100);
+  const modStatus = deriveModuleStatus(mod);
+  const topTags = extractModuleTags(mod, 3);
+  const [modNumberLabel, modCleanTitle] = splitModuleTitle(mod.title);
+  const modFlaggedCount = mod.lessons.filter((l) => l.flagged).length;
+  const isWeb = mod.lessons.some((l) => l.runtime === 'WEB_INTEGRATION');
+  const badgeLabel = mod.badge || (isWeb ? 'Web & AI' : 'Python 3.13');
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelectModule(mod.id)}
+      className="text-left group rpg-card p-5 flex flex-col justify-between gap-4 cursor-pointer"
+    >
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-semibold text-[#F5B942]">{modNumberLabel}</span>
+            <span className="text-slate-600">•</span>
+            <span className="inline-flex items-center gap-1 text-slate-400">
+              {isWeb ? (
+                <PixelBoltIcon className="w-3 h-3" />
+              ) : (
+                <PixelPythonIcon className="w-3 h-3" />
+              )}
+              <span>{badgeLabel}</span>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {modFlaggedCount > 0 && (
+              <span
+                title={`${modFlaggedCount} quest(s) flagged for review`}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#F45D78]"
+              >
+                <PixelFlagIcon className="w-3 h-3" />
+                <span>{modFlaggedCount}</span>
+              </span>
+            )}
+            <ModuleStatusBadge status={modStatus} />
+          </div>
+        </div>
+
+        <h3 className="text-[15px] font-semibold text-[#F8FAFC] group-hover:text-[#F5B942] transition leading-snug">
+          {modCleanTitle}
+        </h3>
+
+        {topTags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {topTags.map((tag) => (
+              <span
+                key={tag}
+                className="px-2 py-0.5 rounded-md text-[11px] bg-white/[0.05] text-slate-300"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="pt-3 border-t border-white/[0.06] space-y-2.5">
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-slate-400">
+              {mod.completedLessons}/{mod.totalLessons} stages
+            </span>
+            <span
+              className={`font-medium ${
+                modPercent === 100 ? 'text-[#2DD4A0]' : 'text-[#F5B942]'
+              }`}
+            >
+              {mod.earnedXp}/{mod.totalXp} XP ({modPercent}%)
+            </span>
+          </div>
+          <div className="w-full h-2 rpg-bar-track">
+            <div
+              className={`h-full transition-all duration-300 ${
+                modPercent === 100 ? 'rpg-bar-fill' : 'rpg-bar-fill-gold'
+              }`}
+              style={{ width: `${modPercent}%` }}
+            />
+          </div>
+        </div>
+      </div>
+    </button>
+  );
+};
+
 export function deriveModuleStatus(mod: ModuleGroup): LessonStatus {
   if (mod.totalLessons > 0 && mod.completedLessons === mod.totalLessons) {
     return 'COMPLETED';
@@ -1051,9 +1137,18 @@ export function deriveModuleStatus(mod: ModuleGroup): LessonStatus {
 }
 
 export function extractModuleTags(mod: ModuleGroup, limit: number): string[] {
+  if (mod.cardTags && mod.cardTags.length > 0) {
+    const filtered = mod.cardTags.filter((tag) => tag.toLowerCase() !== 'briefing');
+    if (filtered.length > 0) {
+      return filtered.slice(0, limit);
+    }
+  }
   const seen = new Set<string>();
   for (const lesson of mod.lessons) {
     for (const tag of lesson.tags) {
+      if (tag.toLowerCase() === 'briefing') {
+        continue;
+      }
       seen.add(tag);
       if (seen.size >= limit) {
         return Array.from(seen);

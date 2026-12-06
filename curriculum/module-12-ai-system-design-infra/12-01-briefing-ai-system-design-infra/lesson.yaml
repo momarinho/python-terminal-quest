@@ -1,0 +1,96 @@
+id: "12-01"
+moduleId: "module-12"
+moduleTitle: "Module 12: AI System Design, Serving & Hardware Infra"
+title: "Briefing: AI System Design, Model Serving & Hardware Infra"
+objective: "Master end-to-end AI system architecture, prefill vs. decode serving physics, GPUs/CUDA kernels, TPUs, LPUs, NPUs, and cloud vs. on-device deployment."
+mode: BRIEFING
+kind: STANDARD
+xp: 75
+tags:
+  - "AI System Design"
+  - "Model Serving"
+  - "GPUs & CUDA"
+  - "TPUs, LPUs & NPUs"
+assessment:
+  scenario: "You are briefing an enterprise platform team before designing a multi-provider AI gateway and selecting inference infrastructure for latency-sensitive and regulated workloads."
+  questions:
+    - id: "q-prefill-decode"
+      prompt: "During autoregressive LLM serving on a GPU, why does decode typically exhibit much lower math core utilization than prefill?"
+      multi_select: false
+      options:
+        - id: "memory-bandwidth-bound"
+          label: "Decode generates one token per step and must stream model weights and the KV cache from HBM each step, making it memory-bandwidth-bound."
+          is_correct: true
+          explanation: "Prefill processes all input tokens in parallel (compute-bound), whereas decode emits one token at a time and is bottlenecked by HBM memory bandwidth rather than raw FLOPS."
+        - id: "python-gil-blocking"
+          label: "Python's Global Interpreter Lock serializes CUDA kernel launches across attention heads during token generation."
+          is_correct: false
+          explanation: "CUDA kernels execute asynchronously on the GPU device; the decode bottleneck is GPU HBM memory bandwidth, not the host Python GIL."
+        - id: "sse-backpressure"
+          label: "Server-Sent Events force the GPU to pause matrix multiplications until the browser acknowledges each TCP packet."
+          is_correct: false
+          explanation: "HTTP/TCP buffering decouples network delivery from GPU decode steps; TPOT is governed by HBM weight and KV-cache reads."
+        - id: "tokenizer-overhead"
+          label: "Byte-pair encoding tokenizers must re-tokenize the entire conversation history on every generated output token."
+          is_correct: false
+          explanation: "Tokenization runs once on the prompt before prefill; during decode, the serving engine appends one token ID per step."
+    - id: "q-cuda-flashattention"
+      prompt: "What primary hardware bottleneck do fused CUDA kernels such as FlashAttention mitigate during attention computation?"
+      multi_select: false
+      options:
+        - id: "hbm-sram-roundtrips"
+          label: "Repeatedly reading and writing large intermediate attention matrices between slow GPU HBM and fast on-chip SRAM."
+          is_correct: true
+          explanation: "FlashAttention tiles Q, K, and V inside on-chip SRAM and fuses softmax with value multiplication, drastically reducing HBM traffic."
+        - id: "cpu-pci-serialization"
+          label: "Copying every attention head back to host CPU RAM over PCIe between transformer layers."
+          is_correct: false
+          explanation: "Transformer layers stay resident in GPU memory during inference; FlashAttention optimizes HBM-to-SRAM transfers inside the GPU."
+        - id: "ethernet-allreduce"
+          label: "Cross-datacenter Ethernet packet loss when synchronizing gradients during single-request inference."
+          is_correct: false
+          explanation: "Single-request inference does not run gradient AllReduce; FlashAttention is a single-GPU memory-hierarchy optimization."
+        - id: "disk-swap-thrashing"
+          label: "Paging model weights from NVMe SSDs into system swap space on every forward pass."
+          is_correct: false
+          explanation: "Production serving keeps active weights in HBM/SRAM; FlashAttention optimizes on-chip SRAM vs. HBM bandwidth."
+    - id: "q-accelerator-match"
+      prompt: "Which accelerator class is specifically engineered around deterministic on-chip SRAM to eliminate external HBM bottlenecks for ultra-low TPOT streaming?"
+      multi_select: false
+      options:
+        - id: "lpu-sram-first"
+          label: "LPUs (Language Processing Units), which keep weights in on-chip SRAM with compiler-scheduled execution."
+          is_correct: true
+          explanation: "LPUs trade chip count capacity for deterministic SRAM-first execution, delivering very low TPOT for real-time streaming."
+        - id: "npu-mobile-int4"
+          label: "Mobile NPUs, which rely on LPDDR system memory and prioritize battery efficiency for local INT4 models."
+          is_correct: false
+          explanation: "NPUs optimize power efficiency and on-device privacy for small quantized models rather than multi-chip SRAM datacenter TPOT."
+        - id: "tpu-systolic-batch"
+          label: "TPUs, which optimize massive batch throughput via systolic MXUs backed by HBM and ICI meshes."
+          is_correct: false
+          explanation: "TPUs excel at large systolic matrix multiplications for training and high-throughput batch serving rather than SRAM-only single-stream TPOT."
+        - id: "cpu-avx-fallback"
+          label: "General-purpose server CPUs using AVX-512 vector instructions and DDR5 system memory."
+          is_correct: false
+          explanation: "Server CPUs have far lower memory bandwidth and matrix throughput than dedicated AI accelerators."
+    - id: "q-gateway-and-residency"
+      prompt: "Which two architectural practices belong in an enterprise AI gateway and deployment design? (Select all that apply.)"
+      multi_select: true
+      options:
+        - id: "stable-prefix-ordering"
+          label: "Order prompts with static instructions and tools first and volatile user data last to preserve exact-prefix KV cache hits."
+          is_correct: true
+          explanation: "Exact-prefix KV reuse requires byte-identical tokens from position 0; volatile metadata at the front busts the cache."
+        - id: "on-device-npu-residency"
+          label: "Run quantized 3B–7B models on client NPUs when strict zero-egress data residency and offline capability are required."
+          is_correct: true
+          explanation: "On-device NPUs eliminate external network egress and marginal API cost when small quantized models meet the quality floor."
+        - id: "lock-across-upstream-io"
+          label: "Hold a global threading lock around upstream provider HTTP calls so token usage counters stay strictly serialized."
+          is_correct: false
+          explanation: "Holding a lock across network I/O serializes all concurrent requests behind one slow LLM call; lock only fast in-memory state updates."
+        - id: "unbounded-frontier-router"
+          label: "Always route every query through a frontier reasoning model first to classify whether a smaller model could answer it."
+          is_correct: false
+          explanation: "Routing with a frontier model defeats both latency and cost budgets; router overhead must stay well below 10% of target LLM latency."

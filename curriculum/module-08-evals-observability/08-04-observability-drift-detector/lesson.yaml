@@ -1,0 +1,15 @@
+id: "08-04"
+moduleId: "module-08"
+moduleTitle: "Module 8: Evals, Observability & Drift"
+title: "AI Observability Collector (contextvars) & Drift Detector"
+objective: "Implement contextvars-propagated nested Trace/Span telemetry with Decimal token/cost metering, plus Population Stability Index (PSI) data drift and concept drift detection."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "AI Systems"
+  - "Observability"
+  - "contextvars"
+  - "PSI"
+  - "Drift Detection"
+entryFile: "observability_drift.py"

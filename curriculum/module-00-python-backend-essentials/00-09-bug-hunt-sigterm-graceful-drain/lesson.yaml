@@ -1,0 +1,15 @@
+id: "00-09"
+moduleId: "module-00"
+moduleTitle: "Module 0: Python & Backend Essentials"
+title: "Bug Hunt: SIGTERM Graceful Drain & Zero-Lost-Job Worker Shutdown"
+objective: "Investigate a production incident log and fix a background worker that drops in-flight jobs in PROCESSING state, ignores SIGTERM signals, and leaks unclosed connections on rolling deploy exit."
+mode: BUG_HUNT
+kind: STANDARD
+xp: 175
+tags:
+  - "Appendix"
+  - "Bug Hunt"
+  - "SIGTERM"
+  - "Graceful Shutdown"
+  - "Worker Drain"
+entryFile: "worker.py"

@@ -72,23 +72,23 @@ def test_ruff_diagnostics_run_for_module_1_plus_and_skip_module_0() -> None:
     loaded = CurriculumLoader(CURRICULUM_DIR).load()
     grader = PytestGrader()
 
-    m1_lesson = loaded.lessons_by_id["01-02"]
-    m1_dirty = {
+    m5_lesson = loaded.lessons_by_id["05-02"]
+    m5_dirty = {
         k: (v + "\nimport sys\n" if k.endswith(".py") else v)
-        for k, v in m1_lesson.solution_files.items()
+        for k, v in m5_lesson.solution_files.items()
     }
-    m1_res = grader.grade(m1_lesson, m1_dirty)
-    assert m1_res.passed is True
+    m5_res = grader.grade(m5_lesson, m5_dirty)
+    assert m5_res.passed is True
     assert any(
         d.code == "F401" and d.file.endswith(".py") and d.line >= 1 and d.col >= 1
-        for d in m1_res.lint_diagnostics
+        for d in m5_res.lint_diagnostics
     )
 
-    # Non-.py reference files (like incident.log) must never cause ruff errors
-    m2_lesson = loaded.lessons_by_id["02-06"]
-    m2_res = grader.grade(m2_lesson, m2_lesson.solution_files)
-    assert m2_res.passed is True
-    assert m2_res.lint_diagnostics == []
+    # Non-.py reference files (like pr_notes.md) must never cause ruff errors
+    m9_lesson = loaded.lessons_by_id["09-05"]
+    m9_res = grader.grade(m9_lesson, m9_lesson.solution_files)
+    assert m9_res.passed is True
+    assert m9_res.lint_diagnostics == []
 
     # Optional Module 0 skips ruff static diagnostics cleanly
     m0_lesson = loaded.lessons_by_id["00-02"]

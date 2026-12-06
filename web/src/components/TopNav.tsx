@@ -48,6 +48,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         <button
           type="button"
           onClick={onNavigateWorldMap}
+          title="FDE Quest — Forward-Deployed AI Engineering & Applied Systems"
           className="inline-flex items-center gap-2.5 text-[#F8FAFC] hover:text-[#F5B942] cursor-pointer transition min-w-0 shrink-0"
         >
           <span className="p-1.5 rounded-md bg-[#151923] border border-white/[0.08]">

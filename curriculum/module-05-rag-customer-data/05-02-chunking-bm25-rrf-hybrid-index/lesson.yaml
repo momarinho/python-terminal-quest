@@ -1,0 +1,15 @@
+id: "05-02"
+moduleId: "module-05"
+moduleTitle: "Module 5: RAG & Grounding on Customer Data"
+title: "Chunking Strategies, Inverted Index + Okapi BM25 & Hybrid RRF"
+objective: "Implement sentence-boundary overlapping chunking with contextual prefixes and an offline hybrid retrieval index combining an inverted index, Okapi BM25, cosine similarity, and Reciprocal Rank Fusion (RRF)."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "AI Systems"
+  - "Chunking"
+  - "BM25"
+  - "RRF"
+  - "Contextual Retrieval"
+entryFile: hybrid_index.py

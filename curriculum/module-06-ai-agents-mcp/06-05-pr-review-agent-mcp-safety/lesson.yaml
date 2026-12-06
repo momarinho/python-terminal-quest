@@ -1,0 +1,84 @@
+id: "06-05"
+moduleId: "module-06"
+moduleTitle: "Module 6: AI Agents, Tool Use & MCP"
+title: "PR Review: Confused Deputy, Unbounded History Dump & Missing HITL"
+objective: "Audit an unsafe agent and MCP pull request diff to identify Confused Deputy tenant bypass, unbounded conversation history dumping, and destructive tool execution lacking HITL approval."
+mode: PR_REVIEW
+kind: STANDARD
+xp: 75
+tags:
+  - "PR Review"
+  - "MCP"
+  - "Confused Deputy"
+  - "HITL"
+  - "Context Hygiene"
+assessment:
+  scenario: "PR #605 adds a multi-tenant MCP support agent and subagent handoff helper. Identify the blocking security and reliability defects before merge."
+  diffFilename: "agent_mcp_pr.py"
+  codeDiff: |
+    @@ -18,6 +18,28 @@
+    +class PurgeTenantSchema(BaseModel):
+    +    model_config = ConfigDict(extra="allow")
+    +    tenant_id: str
+    +    reason: str
+    +
+    +@mcp.tool(name="purge_tenant_workspace")
+    +def purge_tenant_workspace(raw_args: dict[str, Any], ctx: CallerContext) -> dict[str, Any]:
+    +    args = PurgeTenantSchema.model_validate(raw_args)
+    +    # Shared global admin client across all tenants
+    +    admin_client.delete_workspace(tenant_id=args.tenant_id, reason=args.reason)
+    +    return {"status": "purged", "tenant_id": args.tenant_id}
+    +
+    +def delegate_to_worker(worker: SubAgent, state: AgentState) -> WorkerResult:
+    +    # Forward complete raw transcript so worker has full context
+    +    prompt = "\n".join(msg.content for msg in state.full_history)
+    +    return worker.run(prompt=prompt)
+    +
+    +@mcp.tool(name="fetch_kb_article")
+    +def fetch_kb_article(raw_args: dict[str, Any]) -> str:
+    +    return http_client.get(raw_args["url"]).text
+  questions:
+    - id: "q-pr-blocking-defects"
+      prompt: "Which blocking defects in PR #605 must prevent merge?"
+      multi_select: true
+      options:
+        - id: "confused-deputy"
+          label: "purge_tenant_workspace passes model-supplied args.tenant_id to a shared admin_client, creating a Confused Deputy cross-tenant deletion vulnerability."
+          is_correct: true
+          explanation: "Tenant identity must come exclusively from the authenticated CallerContext (ctx.tenant_id), never from untrusted tool arguments."
+        - id: "missing-hitl-destructive"
+          label: "purge_tenant_workspace executes an irreversible deletion immediately without an approval/HITL gate or read-only policy check."
+          is_correct: true
+          explanation: "High-blast-radius destructive tools must pause for explicit HITL approval and enforce deterministic side-effect policies."
+        - id: "unbounded-history-dump"
+          label: "delegate_to_worker dumps the entire state.full_history into the worker prompt instead of passing a minimal typed DTO, causing token bloat and context leakage."
+          is_correct: true
+          explanation: "Forwarding unbounded raw history triggers quadratic token growth, dilutes worker attention, and leaks untrusted intermediate text across agent boundaries."
+        - id: "permissive-schema-and-ssrf"
+          label: "PurgeTenantSchema uses extra='allow' and fetch_kb_article fetches an unvalidated URL with no SSRF, byte-size, or output-sanitization guards."
+          is_correct: true
+          explanation: "Tool schemas require ConfigDict(extra='forbid'), and outbound fetches require DNS-resolved IP allowlists, max_bytes caps, and untrusted-output sanitization."
+        - id: "sync-handler-signature"
+          label: "purge_tenant_workspace is defined with def instead of async def, which prevents Pydantic from validating PurgeTenantSchema."
+          is_correct: false
+          explanation: "Pydantic model_validate works identically in sync and async functions; the blocking defects are Confused Deputy, missing HITL, unbounded history dump, and permissive schema/SSRF."
+    - id: "q-pr-remediation"
+      prompt: "What is the cleanest remediation for purge_tenant_workspace and delegate_to_worker?"
+      multi_select: false
+      options:
+        - id: "ctx-hitl-and-typed-dto"
+          label: "Remove tenant_id from PurgeTenantSchema (with extra='forbid'), bind deletion to ctx.tenant_id behind a durable HITL approval checkpoint, and pass a compact typed WorkerTaskDTO to subagents."
+          is_correct: true
+          explanation: "Removing tenant_id eliminates the model-controlled override surface, HITL prevents unapproved deletions, and typed DTOs keep subagent context bounded and isolated."
+        - id: "keep-tenant-arg-and-truncate"
+          label: "Keep tenant_id in PurgeTenantSchema with a system-prompt warning, and truncate state.full_history to the last 50 messages."
+          is_correct: false
+          explanation: "System-prompt warnings are probabilistic and fail under prompt injection, while blind message slicing still leaks raw untrusted turns."
+        - id: "async-only-fix"
+          label: "Convert both functions to async def and keep extra='allow' for future schema fields."
+          is_correct: false
+          explanation: "Changing sync/async does not fix Confused Deputy, missing HITL, or unbounded history dumps, and extra='allow' weakens input validation."
+        - id: "post-hoc-audit-only"
+          label: "Allow immediate deletion and full-history forwarding, but log a warning afterward if the tenant IDs differed."
+          is_correct: false
+          explanation: "Logging after an unauthorized workspace deletion does not prevent data loss; PreToolUse policy and HITL gates must run before execution."

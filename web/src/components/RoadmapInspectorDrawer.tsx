@@ -125,6 +125,7 @@ const LessonInspectorBody: React.FC<{
   const [modNum, modTitle] = splitModuleTitle(module.title);
   const isBoss = lesson.kind === 'BOSS';
   const isWeb = lesson.runtime === 'WEB_INTEGRATION';
+  const badgeLabel = module.badge || (isWeb ? 'Web & AI' : 'Python 3.13');
   const isDone = lesson.status === 'COMPLETED';
   const isInProgress = lesson.status === 'IN_PROGRESS';
 
@@ -162,7 +163,7 @@ const LessonInspectorBody: React.FC<{
           ) : (
             <PixelPythonIcon className="w-3.5 h-3.5" />
           )}
-          <span>{isWeb ? 'Web & AI' : 'Python 3.13'}</span>
+          <span>{badgeLabel}</span>
         </span>
 
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-medium bg-[#F5B942]/15 text-[#F5B942]">
@@ -256,6 +257,7 @@ const ModuleInspectorBody: React.FC<{
       : Math.round((module.completedLessons / module.totalLessons) * 100);
   const isDone = module.totalLessons > 0 && module.completedLessons === module.totalLessons;
   const isWeb = module.lessons.some((l) => l.runtime === 'WEB_INTEGRATION');
+  const badgeLabel = module.badge || (isWeb ? 'Web & AI' : 'Python 3.13');
   const boss = module.lessons.find((l) => l.kind === 'BOSS');
 
   return (
@@ -273,7 +275,7 @@ const ModuleInspectorBody: React.FC<{
             ) : (
               <PixelPythonIcon className="w-3 h-3" />
             )}
-            <span>{isWeb ? 'Web & AI' : 'Python 3.13'}</span>
+            <span>{badgeLabel}</span>
           </span>
           {boss && (
             <span

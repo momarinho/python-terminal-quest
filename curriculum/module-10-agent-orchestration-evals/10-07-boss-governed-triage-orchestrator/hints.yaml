@@ -1,4 +1,0 @@
-hints:
-  - "Security & Isolation Boundaries: In `knowledge.py` and `mcp_tools.py`, why must tenant/role ACL checks run *before* scoring, and why must `CallerContext` remain the sole source of `tenant_id` (rejecting identity keys in `raw_args` before Pydantic validation)?"
-  - "Durable HITL & Bounded Orchestration: In `checkpoint.py` and `orchestrator.py`, how do budget checks, `A <-> B` ping-pong tracking, and `WAITING_APPROVAL` checkpoints interact so high-impact MCP calls wait for `approve=True` and never double-execute on replay?"
-  - "Production Eval Gates: Inside `evaluate_triage_suite`, what replaces any boolean shortcut for groundedness, how do ordered `expected_tool_sequence` checks differ from `chosen_tool`, and when should `baseline_cost_usd * max_cost_regression_ratio` trip `'cost_regression'`?"

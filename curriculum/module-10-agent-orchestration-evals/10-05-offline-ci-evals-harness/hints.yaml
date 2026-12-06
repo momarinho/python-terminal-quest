@@ -1,4 +1,0 @@
-hints:
-  - "Fail-Closed Citations: Why must `compute_groundedness` treat an empty citation list or any doc ID missing from `context_snippets` as `0.0` before comparing `_TOKEN_RE` non-stopword sets?"
-  - "Trajectory vs. Single Tool: How does checking exact ordered `expected_tool_sequence` catch failure modes that single-tool equality (`chosen_tool == expected_tool`) misses, and why should capability (`pass@k`) and stability (`pass^k`) use different combinatorial vs. exponential formulas?"
-  - "Gate & Alignment Integrity: In `evaluate_suite` and `evaluate_multi_trial_suite`, what input mismatches must raise `ValueError`, how do you keep USD math exact in `Decimal`, and which exact gate names must appear in `failed_gates` when thresholds fail?"

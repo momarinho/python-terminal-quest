@@ -1,4 +1,0 @@
-hints:
-  - "Treat `errors.py` as the shared foundation across the gateway so auth, rate-limit, domain, and validation failures all emit `application/problem+json` payloads carrying `REQUEST_ID_CTX` (plus `Retry-After` on `429`)."
-  - "In `security.py`, raise `UnauthorizedError` and `ForbiddenError` instead of bare `HTTPException` so auth errors use RFC 9457 too; in `middleware.py`, ensure the `ContextVar` token is always reset in `finally:` even when a route fails."
-  - "In `app.py`, guard `/admin/*` routes (leaving `/health` open) with the sliding-window limiter, give `AuditEventBroker` bounded queues (`maxsize`) with `Last-Event-ID` replay, and make `/admin/audit/stream` unsubscribe inside `finally:`."

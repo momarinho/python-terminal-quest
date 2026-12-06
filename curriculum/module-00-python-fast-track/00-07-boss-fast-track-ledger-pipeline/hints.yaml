@@ -1,4 +1,0 @@
-hints:
-  - "Domain Invariants First: Which constraints must `LedgerEntry.__post_init__` enforce on `account` and `amount` (including finiteness, positivity, and cent precision) so invalid entries can never be instantiated directly?"
-  - "Exact CSV Aggregation: How can you stream CSV rows with `csv.DictReader`, quantize and validate each amount while chaining parse errors to `LedgerError`, and accumulate per-account and grand totals without ever touching `float`?"
-  - "Atomic Output & Notification Order: Why should the JSON report be persisted atomically in `output_path.parent`—with orphan temp-file cleanup on failure—before invoking the optional `NotifierPort`?"

@@ -1,0 +1,4 @@
+hints:
+  - "In authenticate_account, always invoke verify_secret(secret, dummy_hash) when username is not in account_hashes so missing-user lookups incur the same scrypt cost."
+  - "In get_tenant_record, check record is None OR record['tenant_id'] != caller.tenant_id OR record['owner_id'] != caller.user_id and raise HTTPException(status_code=404, detail='Record not found')."
+  - "In validate_outbound_url, unwrap addr.ipv4_mapped before checking IP flags (is_private, is_loopback, is_link_local, etc.) so ::ffff:169.254.169.254 is caught."

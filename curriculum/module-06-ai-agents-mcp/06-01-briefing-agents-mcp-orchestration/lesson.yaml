@@ -1,0 +1,97 @@
+id: "06-01"
+moduleId: "module-06"
+moduleTitle: "Module 6: AI Agents, Tool Use & MCP"
+title: "Briefing: AI Agents, Tool Use, MCP & Multi-Agent Orchestration"
+objective: "Establish production mental models for function calling, constrained decoding, ReAct vs. Plan-and-Execute vs. Reflection, agent memory, MCP, Agent Skills, OKF, multi-agent orchestration, and computer-use/browser/deep-research agents."
+mode: BRIEFING
+kind: STANDARD
+xp: 75
+tags:
+  - "AI Agents"
+  - "MCP"
+  - "Function Calling"
+  - "Multi-Agent"
+  - "Agent Skills"
+assessment:
+  scenario: "Your FDE team is scoping an enterprise customer-operations and research platform that connects an LLM to internal ticketing tools, external web research, and customer runbooks."
+  questions:
+    - id: "q-constrained-decoding-limit"
+      prompt: "You enable grammar-based constrained decoding so the model always emits JSON matching your tool schema. Which statement accurately describes what constrained decoding guarantees?"
+      multi_select: false
+      options:
+        - id: "syntax-not-semantics"
+          label: "It guarantees valid JSON syntax and schema shape, but NOT semantic truth, authorization, or SSRF/injection safety."
+          is_correct: true
+          explanation: "Constrained decoding masks invalid tokens at decode time to enforce structure, but a syntactically valid payload can still contain hallucinated IDs, internal SSRF URLs, or unauthorized tenant_id values."
+        - id: "full-security-boundary"
+          label: "It eliminates the need for server-side Pydantic validation, tenant scoping, and URL allowlists because disallowed tokens are masked."
+          is_correct: false
+          explanation: "Token masking cannot verify runtime caller identity, DNS resolution, or business invariants; deterministic server-side validation and authorization remain mandatory."
+        - id: "prompt-injection-immune"
+          label: "It prevents indirect prompt injection in retrieved web pages by forcing the model to ignore untrusted instructions."
+          is_correct: false
+          explanation: "Constrained decoding only restricts output token grammar; prompt injection can still steer *which* valid arguments the model chooses."
+        - id: "replaces-hitl"
+          label: "It makes destructive tool calls safe to auto-execute without Human-in-the-Loop approval."
+          is_correct: false
+          explanation: "Well-formed arguments do not reduce blast radius; irreversible actions still require explicit policy and HITL approval gates."
+    - id: "q-react-vs-plan-execute"
+      prompt: "When should you prefer Plan-and-Execute over a step-by-step ReAct loop, and how do you prevent infinite re-planning?"
+      multi_select: false
+      options:
+        - id: "plan-execute-bounded"
+          label: "Use Plan-and-Execute when multi-step structure can be planned upfront and executed by cheaper/narrower steps, while capping re-plan count and halting if the plan stops changing."
+          is_correct: true
+          explanation: "Plan-and-Execute avoids paying a heavy reasoning call on every step, and bounding re-plans (plus detecting unchanged consecutive plans) prevents infinite re-plan loops."
+        - id: "react-always-cheaper"
+          label: "Always use ReAct for multi-step workflows because paying a frontier reasoning call at every step guarantees lower latency and cost."
+          is_correct: false
+          explanation: "ReAct invokes full reasoning on every turn, making predictable multi-step tasks slower and more expensive than Plan-and-Execute."
+        - id: "unlimited-replan"
+          label: "Allow unlimited re-planning whenever a tool returns an error so the agent never gives up prematurely."
+          is_correct: false
+          explanation: "Unlimited re-planning creates runaway cost and latency loops when an underlying assumption or tool dependency is broken."
+        - id: "dump-raw-history"
+          label: "Append every raw tool response verbatim to working memory without trimming so the planner never forgets details."
+          is_correct: false
+          explanation: "Unbounded observation dumps cause quadratic token growth, context dilution, and expensive/forgetting loops; trim and compact observations instead."
+    - id: "q-mcp-vs-skills"
+      prompt: "How do Model Context Protocol (MCP) and Agent Skills (SKILL.md) complement each other in a production agent harness?"
+      multi_select: false
+      options:
+        - id: "reach-vs-knowhow"
+          label: "MCP standardizes tool/resource reach over JSON-RPC 2.0, while Agent Skills provide progressive-disclosure workflow know-how loaded on demand."
+          is_correct: true
+          explanation: "MCP collapses M x N tool integrations into a typed JSON-RPC protocol, whereas Agent Skills load metadata first (Level 1) and full instructions/scripts only when matched (Levels 2-3) to prevent prompt bloat."
+        - id: "skills-replace-mcp"
+          label: "Agent Skills replace MCP servers by executing remote API calls directly inside YAML frontmatter."
+          is_correct: false
+          explanation: "SKILL.md frontmatter holds lightweight routing metadata (name and description), not a replacement for MCP's JSON-RPC tool/resource transport."
+        - id: "load-all-skills-upfront"
+          label: "Every SKILL.md body and auxiliary script should be concatenated into the root system prompt at startup so routing never misses."
+          is_correct: false
+          explanation: "Loading all skill bodies upfront defeats progressive disclosure, bloats context, and causes attention dilution."
+        - id: "mcp-reads-full-history"
+          label: "MCP requires every server to receive the host's full multi-turn conversation transcript on each tools/call request."
+          is_correct: false
+          explanation: "MCP isolates servers behind 1:1 client sessions and self-contained JSON-RPC requests; servers cannot read the host's full conversation history."
+    - id: "q-multi-agent-browser-safety"
+      prompt: "Which practices are essential when deploying Supervisor -> SubAgents, Deep Research, or Browser/Computer-Use agents?"
+      multi_select: true
+      options:
+        - id: "typed-dto-isolation"
+          label: "Pass minimal typed DTO handoffs between Supervisor and SubAgents, isolating noisy sub-loop traces from the parent context."
+          is_correct: true
+          explanation: "Typed DTOs and sub-loop isolation prevent quadratic token bloat and keep untrusted intermediate payloads from polluting the supervisor."
+        - id: "ping-pong-and-hitl"
+          label: "Enforce cycle/ping-pong detection on handoffs and durable HITL checkpoints before irreversible browser, payment, or delete actions."
+          is_correct: true
+          explanation: "Ping-pong detection stops non-converging A <-> B chatter, and durable HITL checkpoints prevent unapproved high-blast-radius side effects."
+        - id: "untrusted-web-quarantine"
+          label: "Treat fetched web pages and DOM text in Browser/Deep Research agents as untrusted data vulnerable to Indirect Prompt Injection."
+          is_correct: true
+          explanation: "Web pages and external documents can embed hidden instructions; sandboxing, destination allowlists, and privilege separation are mandatory."
+        - id: "share-admin-session"
+          label: "Give the browser/research subagent the host's full admin session and unrestricted network egress so it never hits permission errors."
+          is_correct: false
+          explanation: "Combining untrusted external content with broad admin credentials and unrestricted egress creates a textbook Confused Deputy and data-exfiltration path."

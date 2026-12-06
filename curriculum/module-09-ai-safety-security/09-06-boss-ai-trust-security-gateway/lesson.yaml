@@ -1,0 +1,15 @@
+id: "09-06"
+moduleId: "module-09"
+moduleTitle: "Module 9: AI Safety, Guardrails & Enterprise Security"
+title: "Boss: Hardened Enterprise AI Trust & Tool Security Gateway"
+objective: "Synthesize timing-safe scrypt auth, input/output guardrails, strict extra='forbid' tool schemas, approval-gated side effects, redirect-safe SSRF, path confinement, and tenant-scoped audit logging."
+mode: AI_SYSTEMS
+kind: BOSS
+xp: 250
+entryFile: trust_gateway.py
+runtime: WEB_INTEGRATION
+tags:
+  - "Boss"
+  - "AI Safety"
+  - "AppSec"
+  - "Zero Trust"

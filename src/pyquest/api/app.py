@@ -123,6 +123,8 @@ def _build_module_groups(
                 subtitle=mod.subtitle,
                 track=mod.track,
                 optional=mod.optional,
+                badge=mod.badge,
+                card_tags=list(mod.card_tags),
                 title=mod.title,
                 total_lessons=len(mod_lessons),
                 completed_lessons=completed,

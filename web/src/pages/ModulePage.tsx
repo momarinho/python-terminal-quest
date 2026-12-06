@@ -213,6 +213,7 @@ export const ModulePage: React.FC<ModulePageProps> = ({
   const [modNumberLabel, modCleanTitle] = splitModuleTitle(moduleGroup.title);
   const moduleTags = extractModuleTags(moduleGroup, 6);
   const isWebRealm = moduleGroup.lessons.some((l) => l.runtime === 'WEB_INTEGRATION');
+  const realmBadgeLabel = moduleGroup.badge || (isWebRealm ? 'Web & AI' : 'Python 3.13');
   const insight: ModuleInsight | null | undefined = moduleGroup.insight;
   const hasBossAngle = Boolean(insight?.bossLinkedinAngle);
   const activeAngle: LinkedinAngle | null =
@@ -327,7 +328,7 @@ export const ModulePage: React.FC<ModulePageProps> = ({
                   ) : (
                     <PixelPythonIcon className="w-3.5 h-3.5" />
                   )}
-                  <span>{isWebRealm ? 'Web & AI' : 'Python 3.13'}</span>
+                  <span>{realmBadgeLabel}</span>
                 </span>
                 <ModuleStatusBadge status={modStatus} />
                 <span className="inline-flex items-center gap-1 text-[#2DD4A0] font-medium">
@@ -508,7 +509,7 @@ export const ModulePage: React.FC<ModulePageProps> = ({
                         ) : (
                           <PixelPythonIcon className="w-3 h-3" />
                         )}
-                        <span>{isWeb ? 'Web & AI' : 'Python 3.13'}</span>
+                        <span>{moduleGroup.badge || (isWeb ? 'Web & AI' : 'Python 3.13')}</span>
                       </span>
 
                       {lesson.flagged && (

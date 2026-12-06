@@ -1,0 +1,15 @@
+id: "08-02"
+moduleId: "module-08"
+moduleTitle: "Module 8: Evals, Observability & Drift"
+title: "Deterministic RAG Eval Harness: Recall@K, MRR@K & Faithfulness"
+objective: "Build a deterministic offline RAG evaluation harness computing Recall@K, MRR@K, fail-closed citation faithfulness, p95 latency, and Decimal USD cost regression gates."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "AI Systems"
+  - "RAG Evals"
+  - "Recall@K"
+  - "MRR@K"
+  - "Faithfulness"
+entryFile: "rag_eval.py"

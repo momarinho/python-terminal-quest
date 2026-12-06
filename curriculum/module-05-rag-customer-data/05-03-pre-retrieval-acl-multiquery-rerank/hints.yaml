@@ -1,0 +1,4 @@
+hints:
+  - "In is_chunk_authorized, which conditions must force a fail-closed False return before checking public, internal, or restricted role rules?"
+  - "In MultiTenantRetriever.search, why must BM25 df and avgdl be computed strictly after filtering authorized_chunks(principal), and how does multi_query_search fuse ranks across query variants without bypassing search()?"
+  - "In rerank and build_context_window, what sort key breaks rerank_score ties deterministically, and what happens when the first '[chunk_id] text' block exceeds max_chars?"

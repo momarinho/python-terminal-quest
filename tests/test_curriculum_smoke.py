@@ -14,51 +14,51 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CURRICULUM_DIR = REPO_ROOT / "curriculum"
 
 
-def test_curriculum_loads_all_11_modules_77_stages_and_3_gates() -> None:
+def test_curriculum_loads_all_6_modules_40_stages_and_3_gates() -> None:
     loaded = CurriculumLoader(CURRICULUM_DIR).load()
-    assert len(loaded.modules) == 11
-    assert len(loaded.lessons) == 77
+    assert len(loaded.modules) == 6
+    assert len(loaded.lessons) == 40
+    assert [m.id for m in loaded.modules] == [
+        "module-00",
+        "module-05",
+        "module-06",
+        "module-08",
+        "module-09",
+        "module-12",
+    ]
     assert loaded.modules[0].id == "module-00"
     assert loaded.modules[0].optional is True
-    assert loaded.modules[0].track == "Optional Fast-Track"
+    assert loaded.modules[0].track == "Optional Appendix"
+    assert loaded.modules[0].badge == "Appendix"
 
     ids = [lesson.id for lesson in loaded.lessons]
     for stage_id, boss_id in (
-        ("01-06", "01-07"),
-        ("02-06", "02-07"),
-        ("03-06", "03-07"),
-        ("04-06", "04-07"),
-        ("05-06", "05-07"),
-        ("06-06", "06-07"),
-        ("07-06", "07-07"),
-        ("08-06", "08-07"),
-        ("09-06", "09-07"),
-        ("10-06", "10-07"),
+        ("00-09", "00-10"),
+        ("05-05", "05-06"),
+        ("06-05", "06-06"),
+        ("08-05", "08-06"),
+        ("09-05", "09-06"),
+        ("12-05", "12-06"),
     ):
         assert ids.index(stage_id) + 1 == ids.index(boss_id)
 
     boss_lessons = [lesson for lesson in loaded.lessons if lesson.kind == "BOSS"]
     assert [b.id for b in boss_lessons] == [
-        "00-07",
-        "01-07",
-        "02-07",
-        "03-07",
-        "04-07",
-        "05-07",
-        "06-07",
-        "07-07",
-        "08-07",
-        "09-07",
-        "10-07",
+        "00-10",
+        "05-06",
+        "06-06",
+        "08-06",
+        "09-06",
+        "12-06",
     ]
 
     assert len(loaded.projects) == 3
     assert [p.id for p in loaded.projects] == [
-        "proj-01-production-data-streaming-api",
-        "proj-02-hardened-event-gateway",
+        "proj-01-grounded-rag-mcp-copilot",
+        "proj-02-evaluated-hardened-ai-gateway",
         "proj-03-governed-agentic-ai-platform",
     ]
-    assert [p.required_modules_completed for p in loaded.projects] == [4, 6, 10]
+    assert [p.required_modules_completed for p in loaded.projects] == [2, 4, 5]
 
     for mod in loaded.modules:
         assert mod.insight is not None, f"{mod.id} missing insight metadata"
@@ -119,24 +119,15 @@ def test_all_assessment_stages_anti_spoiler_and_grading(tmp_path: Path) -> None:
     assessment_lessons = [lesson for lesson in loaded.lessons if lesson.mode in ASSESSMENT_MODES]
     assert [lesson.id for lesson in assessment_lessons] == [
         "00-01",
-        "00-06",
-        "01-01",
-        "01-05",
-        "02-01",
-        "02-05",
-        "03-01",
-        "03-04",
-        "04-01",
         "05-01",
-        "05-05",
         "06-01",
-        "07-01",
-        "07-05",
+        "06-05",
         "08-01",
         "08-05",
         "09-01",
-        "09-05",
-        "10-01",
+        "12-01",
+        "12-04",
+        "12-05",
     ]
 
     client = TestClient(

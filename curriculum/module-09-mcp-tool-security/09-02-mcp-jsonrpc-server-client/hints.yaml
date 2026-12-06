@@ -1,4 +1,0 @@
-hints:
-  - "How should `handle_raw` and `handle_request` distinguish malformed JSON (`-32700`), an invalid envelope (`-32600`), and a valid notification omitting `'id'` (returning `None` instead of JSON)?"
-  - "Why must pre-handler schema validation explicitly exclude `bool` from `'integer'` and `'number'` in Python, and how does `ToolExecutionError` (`isError: True` inside `'result'`) differ on the wire from `INVALID_PARAMS` or `INTERNAL_ERROR`?"
-  - "In `MCPClient`, how does sending a request that expects a `'result'` (raising `MCPRPCError` only on `'error'`, never on `isError: True`) differ from sending `notifications/initialized` without an `'id'`?"

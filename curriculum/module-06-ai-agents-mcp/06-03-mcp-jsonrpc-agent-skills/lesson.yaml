@@ -1,0 +1,14 @@
+id: "06-03"
+moduleId: "module-06"
+moduleTitle: "Module 6: AI Agents, Tool Use & MCP"
+title: "Offline MCP Server/Client (JSON-RPC 2.0) & Agent Skills Loader"
+objective: "Build an offline JSON-RPC 2.0 MCP server and client supporting initialize, tools/list, tools/call, and resources/read, paired with a 3-level progressive Agent Skills loader."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "MCP"
+  - "JSON-RPC 2.0"
+  - "Agent Skills"
+  - "AI Systems"
+entryFile: "mcp_skills_runtime.py"

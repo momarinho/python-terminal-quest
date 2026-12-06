@@ -1,0 +1,14 @@
+id: "09-02"
+moduleId: "module-09"
+moduleTitle: "Module 9: AI Safety, Guardrails & Enterprise Security"
+title: "LLM Guardrails: PII Redaction, Prompt Injection & Token Enforcement"
+objective: "Implement deterministic input/output guardrails with Unicode normalization, direct/indirect prompt injection sanitization, PII redaction, and token/topic policy enforcement."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+entryFile: guardrails.py
+tags:
+  - "AI Safety"
+  - "Guardrails"
+  - "Prompt Injection"
+  - "PII Redaction"

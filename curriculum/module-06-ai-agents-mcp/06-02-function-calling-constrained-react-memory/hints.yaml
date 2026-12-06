@@ -1,0 +1,4 @@
+hints:
+  - "Start with ConstrainedOutputValidator and StrictToolRegistry: validate JSON parsing + Pydantic extra='forbid' first, then check blocked_patterns, identity-field overrides ('tenant_id'/'actor_id'), allow_side_effects, and approved_tools."
+  - "In AgentMemory, trim observations to max_obs_chars before storing, and pop the oldest observation into compacted_summary whenever len(observations) > max_entries. Keep episodic facts keyed by tenant_id."
+  - "In AgentLoopRunner, consume GlobalBudget before each step; in run_react halt with 'REPEATING_LOOP' on consecutive duplicate (tool_name, args), and in run_plan_execute halt with 'REPLAN_EXHAUSTED' if replans > max_replans or the replanned steps equal the previous plan."

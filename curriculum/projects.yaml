@@ -1,276 +1,219 @@
 projects:
-  - id: "proj-01-production-data-streaming-api"
+  - id: "proj-01-grounded-rag-mcp-copilot"
     order: 1
-    title: "Production Data & Streaming API"
-    milestoneLabel: "Gate #1 // Client Pilot Deliverable After Module 4 (Track 2 Data, SQLAlchemy 2.0 & FastAPI SSE)"
-    requiredModulesCompleted: 4
+    title: "Grounded Multi-Tenant RAG & MCP Copilot"
+    milestoneLabel: "Gate #1 // Client Pilot Deliverable After Module 6 (RAG & Governed MCP Agents)"
+    requiredModulesCompleted: 2
     prerequisiteModuleIds:
-      - "module-01"
-      - "module-02"
-      - "module-03"
-      - "module-04"
-    techStack:
-      - "Python 3.13"
-      - "PostgreSQL 16"
-      - "SQLAlchemy 2.0"
-      - "Alembic"
-      - "FastAPI & RFC 9457"
-      - "PyJWT & SSE Streaming"
-    businessContext: |
-      Flash-sale inventory checkouts and admin audit consoles fail catastrophically when concurrent
-      requests oversell SKUs, list endpoints trigger N+1 SQL storms, or clients poll stale status
-      instead of receiving real-time updates. Build a production-grade Production Data & Streaming API
-      backed by PostgreSQL 16 (via Docker Compose), SQLAlchemy 2.0 (`Mapped`/`mapped_column`,
-      `selectinload` zero-N+1 queries, `version_id_col` optimistic locking, keyset pagination),
-      reversible Alembic migrations, and a layered FastAPI monolith (`api -> service -> domain -> repo`)
-      exposing RFC 9457 Problem Details, PyJWT RBAC, `contextvars` X-Request-ID correlation,
-      sliding-window rate limits, and a live `text/event-stream` SSE audit feed.
-    packageLayout: |
-      production-data-streaming-api/
-      ├── .github/workflows/ci.yml        # Runs ruff, alembic upgrade/downgrade, and pytest
-      ├── docs/pilot-spec.md              # 1-Page Pilot Spec (baseline, go-live SLOs, Wave-1 slice, rollback)
-      ├── docker-compose.yml              # FastAPI app + PostgreSQL 16 with healthcheck
-      ├── pyproject.toml                  # Python 3.13 + uv (fastapi, sqlalchemy, alembic, pyjwt)
-      ├── alembic.ini
-      ├── migrations/
-      │   ├── env.py
-      │   └── versions/
-      │       ├── 0001_initial_inventory.py
-      │       └── 0002_add_audit_indexes.py
-      ├── src/inventory_api/
-      │   ├── config.py                   # pydantic-settings DATABASE_URL & SecretStr JWT key
-      │   ├── domain.py                   # Pure domain exceptions & reservation invariants
-      │   ├── models.py                   # DeclarativeBase Sku, Reservation, AuditEntry (version_id_col)
-      │   ├── schemas.py                  # Pydantic v2 DTOs & keyset cursor encoding
-      │   ├── repository.py               # Zero-N+1 selectinload + optimistic lock stock decrement
-      │   ├── sse.py                      # EventBroker, heartbeats & clean disconnect cancellation
-      │   └── app.py                      # FastAPI routes, PyJWT RBAC, rate limit & RFC 9457 handlers
-      └── tests/
-          ├── test_migrations.py          # alembic upgrade head -> downgrade base roundtrip
-          ├── test_zero_n1.py             # before_cursor_execute query-count <= 2 assertions
-          ├── test_concurrency.py         # Concurrent reservation barrier proving zero oversell
-          └── test_sse_and_rfc9457.py     # Live SSE framing/disconnect + RFC 9457 + contextvars
-    sprints:
-      - id: "sprint-1"
-        title: "Sprint 1: 1-Page Pilot Spec, PostgreSQL 16, Alembic & SQLAlchemy 2.0 Zero-N+1 Core"
-        items:
-          - id: "s1-0"
-            text: "Author a 1-Page Pilot Spec (`docs/pilot-spec.md`) defining (a) measured current baseline (SQL query count, checkout p95, oversell error rate), (b) numeric go-live criteria (<=2 SQL queries, 0 oversell, p95 <= 120ms, 0 auth leaks), (c) narrow Wave-1 pilot slice (1 SKU tier / single warehouse), and (d) rollback & manual inventory-hold fallback."
-          - id: "s1-1"
-            text: "Configure `docker-compose.yml` with PostgreSQL 16 + healthcheck and reversible Alembic migrations (`upgrade` / `downgrade`) verified in CI."
-          - id: "s1-2"
-            text: "Model `Sku` (`version_id_col`), `Reservation`, and `AuditEntry` in SQLAlchemy 2.0 (`Mapped`/`mapped_column`) and enforce `<= 2` SQL queries on `list_reservations_dto` via `selectinload` + `before_cursor_execute`."
-      - id: "sprint-2"
-        title: "Sprint 2: Layered FastAPI, RFC 9457, PyJWT RBAC & Rate Limiting"
-        items:
-          - id: "s2-1"
-            text: "Separate `api -> service -> domain -> repo`, map `StaleDataError` and domain conflicts to RFC 9457 `application/problem+json`, and isolate `X-Request-ID` in `contextvars` with `finally: reset(token)`."
-          - id: "s2-2"
-            text: "Protect admin/write endpoints with PyJWT RBAC (`401` vs `403`), cache-aside TTL/invalidation on reads, and sliding-window rate limits (`429` + `Retry-After`)."
-      - id: "sprint-3"
-        title: "Sprint 3: Keyset Pagination, Live SSE Audit Stream & Concurrency Verification"
-        items:
-          - id: "s3-1"
-            text: "Expose `GET /reservations` with opaque base64 keyset cursor pagination and `GET /audit/stream` emitting SSE `event:`/`data:` frames, heartbeats, and clean `CancelledError` subscriber cleanup."
-          - id: "s3-2"
-            text: "Run concurrent contention + regression tests proving zero oversell, zero `contextvars` leaks, and clean `uv run ruff check . && uv run pytest`."
-    reviewCriteria:
-      - "1-Page Pilot Spec (`docs/pilot-spec.md`) states a measured baseline, numeric go-live SLOs, a narrow Wave-1 rollout slice, and a tested rollback + human-fallback runbook."
-      - "Zero legacy SQLAlchemy 1.x `session.query()` or untyped `Column(...)` usage; hard `before_cursor_execute` SQL budget (`<= 2` queries) asserted in CI."
-      - "Every error response conforms to RFC 9457 `application/problem+json` without leaking stack traces or secrets, and `contextvars` tokens always reset in `finally`."
-      - "SSE endpoint sets `text/event-stream`, emits keepalive heartbeats, and unsubscribes queues on disconnect or task cancellation."
-      - "Concurrent barrier test proves zero negative stock under optimistic locking (`version_id_col`) or `SELECT ... FOR UPDATE`."
-    showcaseTips:
-      - "Share a `before_cursor_execute` query-count benchmark alongside a live `curl -N` SSE audit stream clip in your README."
-      - "LinkedIn angle: 'How I turned zero-N+1 queries, zero oversell, RFC 9457 errors, and live SSE audit streaming into automated CI gates on PostgreSQL 16 + FastAPI.'"
-    aiReviewPrompts:
-      - "Audit my `repository.py` and `app.py` for detached ORM leaks, hidden N+1 queries, `contextvars` reset gaps, and SSE disconnect resource leaks. List risks before rewriting."
-      - "Review my Alembic migrations, RFC 9457 handlers, and concurrency barrier tests: do `downgrade()` steps cleanly reverse every index/column, and do tests trigger real lock contention?"
-
-  - id: "proj-02-hardened-event-gateway"
-    order: 2
-    title: "Hardened Multi-Tenant Event Gateway"
-    milestoneLabel: "Gate #2 // Client Pilot Deliverable After Module 6 (Track 2 Resilience & Defensive AppSec)"
-    requiredModulesCompleted: 6
-    prerequisiteModuleIds:
-      - "module-01"
-      - "module-02"
-      - "module-03"
-      - "module-04"
       - "module-05"
       - "module-06"
     techStack:
       - "Python 3.13"
-      - "FastAPI & PyJWT"
-      - "Transactional Outbox & DLQ"
-      - "Circuit Breaker & SIGTERM Drain"
-      - "OWASP AppSec (scrypt, BOLA, SSRF)"
-      - "Docker Compose"
+      - "Okapi BM25 + Vector RRF"
+      - "Pre-Retrieval Tenant ACLs"
+      - "Mini GraphRAG & Citations"
+      - "MCP (JSON-RPC 2.0)"
+      - "Supervisor -> SubAgents & HITL"
     businessContext: |
-      Multi-tenant SaaS webhook and artifact gateways live at the intersection of distributed failure
-      modes and adversarial security threats. A naive relay loses events on dual writes, burns DLQ
-      budgets during partner outages, drops in-flight jobs on rolling deploys, or exposes tenants to
-      BOLA, timing enumeration, SSRF via IPv4-mapped IPv6/redirects, and symlink escapes. Build a
-      Hardened Multi-Tenant Event Gateway uniting Module 5 resilience (SHA-256 `Idempotency-Key`,
-      atomic Outbox, thread-safe Circuit Breaker, HMAC anti-replay webhooks, `SIGTERM` graceful drain)
-      with Module 6 defensive AppSec (`scrypt` timing parity, `404` cross-tenant isolation, `extra='forbid'`,
-      DNS-resolved SSRF guard, confined artifact vault, and hardened security headers).
+      Enterprise copilots fail pilots when post-retrieval ACL filters leak cross-tenant signals into
+      vector rankings, answers hallucinate without verifiable citations, or tool-calling agents
+      trust LLM-supplied `tenant_id` parameters (Confused Deputy). Build a Grounded Multi-Tenant
+      RAG & MCP Copilot uniting Module 5 (sentence-boundary contextual chunking, Okapi BM25 +
+      cosine RRF fusion, pre-retrieval `tenant_id + role` ACL isolation, semantic caching, verified
+      `[doc_id:idx]` citations, abstention, and mini GraphRAG) with Module 6 (constrained ReAct /
+      Plan-and-Execute memory, offline JSON-RPC 2.0 MCP server/client, Agent Skills loader,
+      Supervisor -> SubAgent minimal DTO handoffs, and idempotent HITL checkpoints).
     packageLayout: |
-      hardened-event-gateway/
-      ├── .github/workflows/ci.yml        # ruff + pytest adversarial security & resilience suite
-      ├── docs/pilot-spec.md              # 1-Page Pilot Spec (baseline, security/SLO gates, Wave-1 tenant, rollback)
-      ├── docker-compose.yml              # Gateway API + Outbox Worker + PostgreSQL 16
-      ├── pyproject.toml
-      ├── src/event_gateway/
-      │   ├── auth.py                     # hashlib.scrypt PHC hashing, dummy-verify parity & PyJWT
-      │   ├── ssrf_guard.py               # Injectable DNS resolver, ipv4_mapped unwrap & redirect check
-      │   ├── vault.py                    # Path.resolve().is_relative_to() symlink-safe artifact store
-      │   ├── outbox.py                   # SHA-256 Idempotency-Key + atomic Outbox & DLQ repository
-      │   ├── breaker.py                  # Lock-safe CircuitBreaker (CLOSED -> OPEN -> HALF_OPEN)
-      │   ├── worker.py                   # SIGTERM bounded graceful drain & safe job requeue
-      │   └── app.py                      # Multi-tenant FastAPI endpoints, BOLA 404 & security headers
+      grounded-rag-mcp-copilot/
+      ├── .github/workflows/ci.yml        # Runs ruff, pytest & mutation-validated ACL/citation suite
+      ├── docs/pilot-spec.md              # 1-Page Pilot Spec (baseline, Recall@K/citation SLOs, Wave-1 slice, fallback)
+      ├── pyproject.toml                  # Python 3.13 + uv (pydantic, pytest, ruff)
+      ├── src/copilot/
+      │   ├── rag/
+      │   │   ├── chunker.py              # Sentence-boundary overlapping chunker + contextual prefix
+      │   │   ├── hybrid_index.py         # Inverted index + Okapi BM25 + cosine RRF + Mini GraphRAG
+      │   │   ├── acl_retriever.py        # Pre-retrieval tenant + role ACL isolation & multi-query rerank
+      │   │   └── verifier.py             # Embedding/semantic cache, [doc_id:idx] citation check & abstention
+      │   ├── mcp/
+      │   │   ├── server.py               # Offline JSON-RPC 2.0 server (initialize, tools/list, tools/call)
+      │   │   └── skills.py               # Agent Skills loader & server-bound CallerContext guard
+      │   └── agents/
+      │       ├── react_loop.py           # Constrained decoding & ReAct / Plan-and-Execute memory
+      │       └── supervisor.py           # Supervisor -> SubAgent DTO handoffs & idempotent HITL
       └── tests/
-          ├── test_outbox_breaker_sigterm.py
-          ├── test_appsec_bola_ssrf_vault.py
-          └── test_hmac_webhooks.py
+          ├── test_rag_acl_citations.py   # Mutation-validated pre-ACL + verified citation regression suite
+          └── test_mcp_and_hitl.py        # Confused Deputy, ping-pong loop cap & HITL idempotency tests
     sprints:
       - id: "sprint-1"
-        title: "Sprint 1: 1-Page Pilot Spec, Idempotency, Atomic Outbox, Circuit Breaker & SIGTERM Worker"
+        title: "Sprint 1: 1-Page Pilot Spec, Pre-ACL Hybrid RAG & Citation Verifier"
         items:
           - id: "s1-0"
-            text: "Author a 1-Page Pilot Spec (`docs/pilot-spec.md`) specifying (a) measured current delivery baseline (webhook drop/duplicate rate & MTTR), (b) pre-agreed numeric go-live criteria (0 cross-tenant BOLA leaks, 100% SSRF/symlink blocks, <= 0.1% DLQ false-quarantine, drain <= timeout), (c) narrow Wave-1 rollout slice (1 low-risk pilot tenant / read-only shadow events), and (d) instant circuit-breaker kill switch & manual replay fallback."
+            text: "Author a 1-Page Pilot Spec (`docs/pilot-spec.md`) defining (a) measured baseline triage/search time, (b) numeric go-live gates (0 cross-tenant leaks, 100% verified citations or abstention), (c) narrow Wave-1 pilot slice, and (d) deterministic/human escalation fallback."
           - id: "s1-1"
-            text: "Implement SHA-256 `Idempotency-Key` payload fingerprinting (`409` on mismatch) and atomic domain + `outbox_events` persistence."
+            text: "Implement sentence-boundary overlapping chunking, Okapi BM25 + cosine RRF fusion, and pre-retrieval `tenant_id + role` ACL filtering before scoring."
           - id: "s1-2"
-            text: "Add a lock-safe Circuit Breaker (`CLOSED -> OPEN -> HALF_OPEN`, releasing lock before I/O, never burning DLQ retries on `CircuitOpenError`) and a `SIGTERM` worker loop that drains in-flight jobs within timeout and requeues leftovers."
+            text: "Add embedding + semantic caching, lexical claim verification for `[doc_id:idx]` citations, safe abstention, and mutation-validated ACL/citation regression tests."
       - id: "sprint-2"
-        title: "Sprint 2: Auth Timing Parity, Multi-Tenant BOLA Isolation & SSRF Guard"
+        title: "Sprint 2: Offline JSON-RPC 2.0 MCP Runtime & Supervisor Orchestration"
         items:
           - id: "s2-1"
-            text: "Verify passwords with `hashlib.scrypt` + dummy verify for unknown accounts, enforce `ConfigDict(extra='forbid')`, and return `404` across all primary and secondary (`/export`) cross-tenant routes."
+            text: "Expose an offline JSON-RPC 2.0 MCP server/client (`initialize`, `tools/list`, `tools/call`) with server-bound `CallerContext` and Agent Skills loading."
           - id: "s2-2"
-            text: "Implement `validate_outbound_url` with injectable DNS resolution blocking private/loopback/link-local/IPv4-mapped IPv6 (`::ffff:169.254.169.254`) targets and re-validating every HTTP redirect hop."
-      - id: "sprint-3"
-        title: "Sprint 3: Confined Artifact Vault, HMAC Webhooks & Adversarial Tests"
-        items:
-          - id: "s3-1"
-            text: "Confine artifact reads/writes via `Path.resolve().is_relative_to(root)`, verify inbound webhooks via `hmac.compare_digest` + replay window, and attach `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cache-Control: no-store`."
-          - id: "s3-2"
-            text: "Write adversarial tests covering `::ffff:169.254.169.254` SSRF, 302 internal redirects, symlink traversal, cross-tenant BOLA, `SIGTERM` requeue, and breaker fast-fail DLQ preservation."
+            text: "Build Supervisor -> SubAgent orchestration with minimal DTO handoffs, ping-pong loop caps, and idempotent HITL pause/resume checkpoints."
     reviewCriteria:
-      - "1-Page Pilot Spec (`docs/pilot-spec.md`) locks in measured baseline metrics, numeric security/resilience go-live gates, narrow Wave-1 tenant scope, and rollback + manual replay fallback."
-      - "Circuit Breaker releases `threading.Lock` before network I/O and fast-fails (`CircuitOpenError`) without incrementing job retry counts."
-      - "`SIGTERM` stops new claims, drains in-flight work up to `drain_timeout_sec`, requeues unfinished jobs, and always calls `close()` in `finally`."
-      - "Every multi-tenant primary and secondary route enforces `tenant_id` ownership (`404` anti-enumeration), and outbound webhook URLs + redirects pass `validate_outbound_url`."
-      - "Artifact vault rejects `..` traversal and symlinks pointing outside the confined tenant directory."
+      - "1-Page Pilot Spec (`docs/pilot-spec.md`) locks in baseline metrics, numeric accuracy/ACL gates, Wave-1 scope, and human fallback."
+      - "ACL filtering runs BEFORE BM25/vector scoring so unauthorized tenant chunks never influence IDF, ranks, or top-K slots."
+      - "Every non-abstained response cites verified `[doc_id:idx]` chunks; ungrounded queries return `abstained=True`."
+      - "MCP `tools/call` derives tenant scope exclusively from authenticated `CallerContext` (never LLM-supplied arguments)."
+      - "HITL checkpoints prevent duplicate side effects across pause/resume replays."
     showcaseTips:
-      - "Publish an AppSec & Resilience threat matrix showing each failure mode (dual-write, DLQ burn, SIGTERM drop, BOLA, `::ffff:169.254.169.254` SSRF, symlink escape) and its exact pytest regression."
-      - "LinkedIn angle: 'How we hardened a multi-tenant webhook gateway against both distributed outages (Outbox, Circuit Breaker, SIGTERM drain) and OWASP API attacks (BOLA 404, redirect/IPv6-mapped SSRF, symlink confinement).'"
+      - "Include a mutation-test report showing your RAG regression suite catches post-retrieval ACL leaks and fabricated citations."
+      - "LinkedIn angle: 'How we built a multi-tenant Hybrid RAG + JSON-RPC 2.0 MCP copilot with pre-retrieval ACLs, verified citations, and idempotent HITL checkpoints.'"
     aiReviewPrompts:
-      - "Red-team my `ssrf_guard.py`, `vault.py`, `auth.py`, and `app.py` for BOLA on secondary routes, IPv4-mapped IPv6 SSRF, redirect bypasses, timing leaks, and symlink escapes."
-      - "Audit my `breaker.py`, `outbox.py`, and `worker.py` for lock contention during I/O, DLQ retry budget leaks on `CircuitOpenError`, and orphaned `PROCESSING` jobs during `SIGTERM` shutdown."
+      - "Audit `acl_retriever.py` and `verifier.py` for post-retrieval ACL leaks, stale semantic cache hits across tenants, and unverified claim fallbacks."
+      - "Red-team `server.py` and `supervisor.py` for Confused Deputy tenant spoofing, unbounded history dumps, and duplicate HITL action execution."
+
+  - id: "proj-02-evaluated-hardened-ai-gateway"
+    order: 2
+    title: "Evaluated & Hardened Enterprise AI Trust Gateway"
+    milestoneLabel: "Gate #2 // Client Pilot Deliverable After Module 9 (Evals, Observability & AI Security)"
+    requiredModulesCompleted: 4
+    prerequisiteModuleIds:
+      - "module-05"
+      - "module-06"
+      - "module-08"
+      - "module-09"
+    techStack:
+      - "Python 3.13"
+      - "Recall@K / MRR@K & Trajectory Evals"
+      - "Calibrated LLM-as-a-Judge"
+      - "contextvars Observability & Drift"
+      - "OWASP LLM + API AppSec (BOLA, SSRF, scrypt)"
+      - "Watermark Provenance & Poisoning Filter"
+    businessContext: |
+      Moving from a working AI prototype to an enterprise pilot requires proving both quality
+      (deterministic RAG/agent evals, calibrated LLM-as-a-Judge scoring, `contextvars` telemetry,
+      and drift release gates) and defense-in-depth security (PII redaction, zero-width prompt
+      injection sanitization, `hashlib.scrypt` timing parity, `404` BOLA isolation, DNS/redirect
+      SSRF guards, symlink confinement, and poisoning filters). Build an Evaluated & Hardened
+      Enterprise AI Trust Gateway uniting Modules 5, 6, 8, and 9.
+    packageLayout: |
+      evaluated-hardened-ai-gateway/
+      ├── .github/workflows/ci.yml        # ruff, pytest, CI eval release gate & adversarial security suite
+      ├── docs/pilot-spec.md              # 1-Page Pilot Spec (eval thresholds, security invariants, shadow mode)
+      ├── pyproject.toml
+      ├── src/trust_gateway/
+      │   ├── evals/
+      │   │   ├── rag_eval.py             # Recall@K, MRR@K & faithfulness harness
+      │   │   ├── agent_eval.py           # Tool-trajectory scorer & calibrated LLM-as-a-Judge
+      │   │   ├── telemetry.py            # contextvars trace collector & statistical drift detector
+      │   │   └── release_gate.py         # Production AI Eval & Observability Release Gate
+      │   └── security/
+      │       ├── guardrails.py           # PII redaction, zero-width injection defense & token caps
+      │       ├── hardening.py            # BOLA 404, scrypt parity, SSRF (::ffff: & redirects) & vault
+      │       └── provenance.py           # Watermark provenance verifier & data poisoning filter
+      └── tests/
+          ├── test_eval_release_gate.py   # Golden dataset Recall@K, trajectory & drift gate regressions
+          └── test_security_audit.py      # BOLA, IPv4-mapped IPv6 SSRF, redirect & injection tests
+    sprints:
+      - id: "sprint-1"
+        title: "Sprint 1: Deterministic RAG/Agent Evals, contextvars Telemetry & Drift Gate"
+        items:
+          - id: "s1-1"
+            text: "Build deterministic `Recall@K`, `MRR@K`, faithfulness, and agent trajectory evaluators plus a bias-calibrated LLM-as-a-Judge scorer."
+          - id: "s1-2"
+            text: "Add `contextvars`-isolated telemetry spans, statistical drift detection, and a release gate blocking deploys when thresholds regress."
+      - id: "sprint-2"
+        title: "Sprint 2: LLM Guardrails, Enterprise AppSec & Provenance Filtering"
+        items:
+          - id: "s2-1"
+            text: "Implement PII/secret scrubbing, zero-width Unicode injection sanitization, watermark provenance verification, and poisoning filters."
+          - id: "s2-2"
+            text: "Enforce `hashlib.scrypt` timing parity, `404` cross-tenant BOLA isolation, redirect-safe SSRF validation (`::ffff:` unwrap), and `resolve().is_relative_to()` path confinement."
+    reviewCriteria:
+      - "CI release gate deterministically enforces Recall@K, MRR@K, faithfulness, trajectory accuracy, and drift thresholds."
+      - "LLM-as-a-Judge scorer mitigates position bias and calibrates against reference anchors."
+      - "SSRF guard unwraps IPv4-mapped IPv6 addresses (`::ffff:169.254.169.254`) and re-validates every HTTP redirect hop."
+      - "All multi-tenant endpoints enforce `tenant_id` ownership (`404` anti-enumeration) and confined vault paths."
+    showcaseTips:
+      - "Publish an Eval + Security Scorecard showing CI release-gate thresholds alongside adversarial OWASP LLM/API regression tests."
+      - "LinkedIn angle: 'Why AI security needs both LLM guardrails and classic AppSec: pairing Recall@K/drift release gates with BOLA 404, redirect SSRF, and injection defense.'"
+    aiReviewPrompts:
+      - "Audit `release_gate.py` and `telemetry.py` for `contextvars` token reset leaks and uncalibrated judge bias."
+      - "Red-team `guardrails.py` and `hardening.py` for zero-width prompt injection bypasses, `::ffff:` SSRF redirects, and symlink escapes."
 
   - id: "proj-03-governed-agentic-ai-platform"
     order: 3
-    title: "Governed Agentic AI & MCP Platform"
-    milestoneLabel: "Gate #3 // Client Pilot Deliverable After Module 10 (Track 3 Applied AI, MCP & Agentic Delivery)"
-    requiredModulesCompleted: 10
+    title: "End-to-End Governed Agentic AI Platform & Serving Infra"
+    milestoneLabel: "Gate #3 // FDE Graduation Capstone After Module 12 (Full-Stack AI Platform & Serving Router)"
+    requiredModulesCompleted: 5
     prerequisiteModuleIds:
-      - "module-01"
-      - "module-02"
-      - "module-03"
-      - "module-04"
       - "module-05"
       - "module-06"
-      - "module-07"
       - "module-08"
       - "module-09"
-      - "module-10"
+      - "module-12"
     techStack:
       - "Python 3.13"
-      - "FastAPI & SSE Streaming"
-      - "Pydantic v2 & Decimal USD Budgets"
-      - "Hybrid Multi-Tenant RAG (BM25 + RRF)"
-      - "MCP (JSON-RPC 2.0) & AppSec Guards"
-      - "Supervisor -> Workers & SQLite HITL"
-      - "Offline CI Evals & GitHub Actions"
-      - "AWS (RDS / SQS / S3 / ECS)"
+      - "Hybrid Multi-Tenant RAG & GraphRAG"
+      - "MCP (JSON-RPC 2.0) & Supervisor HITL"
+      - "CI Evals, contextvars & Drift Gate"
+      - "OWASP LLM + API Security Gateway"
+      - "Resilient LLM Gateway, Breaker & SSE Proxy"
     businessContext: |
-      Production AI systems fail in ways demos never trigger: uncapped retry loops drain USD
-      budgets, post-retrieval ACL filters leak private tenant documents into vector rankings,
-      unvalidated MCP tools invite SSRF or Confused Deputy privilege escalation, and multi-agent
-      loops double-execute refunds on container restarts. Build the Track 3 Graduation Capstone—a
-      Governed Agentic AI & MCP Platform uniting Modules 7–10: a resilient LLM Gateway (`Decimal`
-      token/USD budgets, PII/secret scrubbing, Pydantic v2 repair loops, cascading fallback + SSE
-      streaming), a Multi-Tenant Grounded RAG engine (Okapi BM25 + vector RRF, pre-retrieval
-      `tenant + role` ACL isolation, verified `[doc_id:idx]` citations & safe abstention), a
-      hardened offline MCP server/client over JSON-RPC 2.0 (strict `extra='forbid'` schemas,
-      server-bound `CallerContext`, SSRF/path/injection guards), and a bounded `PLAN -> ACT -> VERIFY`
-      Supervisor -> Workers orchestrator with idempotent SQLite HITL checkpoints and offline CI eval
-      regression gates.
-
-      AWS Production Mapping & Protocol Ports (Modules 1–10):
-      - PostgreSQL 16 + pgvector / FTS -> Amazon RDS (Multi-AZ) behind `RetrievalIndexPort`
-      - Durable Checkpoints & Audit Trail -> Amazon RDS / DynamoDB behind `CheckpointStorePort`
-      - Asynchronous High-Impact Approvals -> Amazon SQS + DLQ behind `QueuePort`
-      - FastAPI Gateway & MCP Workers -> Amazon ECS Fargate / AWS App Runner (non-root container)
-      - Provider Keys & Signing Secrets -> AWS Secrets Manager via `SecretStr` settings
+      Production AI systems fail under real load when gateways hold locks across network I/O,
+      floating-point token billing drifts, provider outages cascade without circuit breakers, or
+      SSE streams leak tasks on client disconnect. Build the FDE Graduation Capstone uniting all
+      five core modules (Modules 5, 6, 8, 9, and 12): Pre-ACL Hybrid RAG + GraphRAG, Governed
+      MCP + Supervisor HITL orchestration, Deterministic Evals & Drift Release Gates, Hardened AI
+      Trust & AppSec Guards, and a Multi-Provider Resilient LLM Gateway (`Decimal` USD cost ledger,
+      rate limiting, fallback cascade, lock-safe Circuit Breaker, SHA-256 `Idempotency-Key`, and
+      cancellation-safe SSE streaming proxy).
     packageLayout: |
       governed-agentic-ai-platform/
-      ├── .github/workflows/ci.yml        # ruff, pytest unit + adversarial security + CI eval gates
-      ├── docs/pilot-spec.md              # 1-Page Pilot Spec (human baseline, eval/USD go-live gates, Wave-1 slice, fallback)
-      ├── docs/adr/
-      │   ├── 0001-pre-retrieval-rag-acl.md
-      │   ├── 0002-mcp-confused-deputy-guards.md
-      │   └── 0003-hitl-idempotent-checkpoints.md
-      ├── docker-compose.yml              # FastAPI Gateway + PostgreSQL 16 (pgvector)
-      ├── Dockerfile                      # Multi-stage non-root uv runtime with HEALTHCHECK + SIGTERM
+      ├── .github/workflows/ci.yml        # ruff, pytest unit + adversarial security + eval + infra gates
+      ├── docs/pilot-spec.md              # 1-Page Pilot Spec (baseline, SLOs, Wave-1 slice, rollback)
+      ├── docs/architecture-adr.md        # Cloud API vs. GPU/TPU/LPU/NPU serving & residency trade-offs
       ├── pyproject.toml
       ├── src/agent_platform/
-      │   ├── gateway/                    # M7: Decimal USD ledger, PII scrub, repair loop, SSE stream
-      │   ├── rag/                        # M8: Sentence chunker, BM25+RRF, pre-retrieval ACL, grounding
-      │   ├── mcp/                        # M9: JSON-RPC 2.0 server/client, SSRF/path/injection guards
-      │   ├── orchestrator/               # M10: PLAN->ACT->VERIFY Supervisor->Workers & SQLite HITL
-      │   ├── evals/                      # M10: Golden dataset, Recall@K, MRR@K, groundedness, p95, USD
-      │   └── api/app.py                  # FastAPI + RFC 9457 + SSE streaming + HITL resume endpoints
+      │   ├── rag/                        # M5: Pre-ACL BM25+RRF, Mini GraphRAG, citations & abstention
+      │   ├── mcp_agents/                 # M6: JSON-RPC 2.0 MCP, Agent Skills, Supervisor & HITL
+      │   ├── evals_obs/                  # M8: Recall@K, trajectory, calibrated judge, contextvars & drift
+      │   ├── security/                   # M9: Guardrails, BOLA/scrypt/SSRF/vault & provenance filter
+      │   └── infra_gateway/              # M12: Fallback cascade, Decimal ledger, breaker, idempotency & SSE
       └── tests/
-          ├── test_gateway_budgets_and_repair.py
-          ├── test_rag_acl_and_citations.py
-          ├── test_mcp_security_guards.py
-          └── test_orchestrator_hitl_and_evals.py
+          ├── test_rag_mcp_hitl.py
+          ├── test_evals_and_security.py
+          └── test_gateway_breaker_sse.py
     sprints:
       - id: "sprint-1"
-        title: "Sprint 1: 1-Page Pilot Spec, Resilient LLM Gateway & Pre-Retrieval Multi-Tenant RAG"
+        title: "Sprint 1: Grounded RAG, Governed MCP & Trust Security Core"
         items:
           - id: "s1-0"
-            text: "Author a 1-Page Pilot Spec (`docs/pilot-spec.md`) capturing (a) measured human/deterministic baseline (median triage time, deflection rate, current error rate), (b) pre-agreed numeric go-live criteria (Recall@K >= 0.85, groundedness >= 0.90, p95 <= 250ms, USD/run cap, 0 cross-tenant/MCP policy leaks), (c) narrow Wave-1 rollout slice (1 internal queue in shadow/HITL-gated mode), and (d) instant disable switch & deterministic/human escalation fallback."
+            text: "Author `docs/pilot-spec.md` and `docs/architecture-adr.md` documenting baseline metrics, eval/USD/latency go-live gates, data residency, and Cloud API vs. GPU/TPU/LPU/NPU serving trade-offs."
           - id: "s1-1"
-            text: "Build the LLM Gateway (`Decimal` token/USD caps, PII/secret scrubbing, Pydantic v2 `ValidationError` repair loop, cascading provider Circuit Breaker fallback, and cancellation-safe SSE streaming)."
-          - id: "s1-2"
-            text: "Implement the Multi-Tenant RAG engine with deterministic `[doc_id:idx]` chunking, pre-retrieval `tenant_id + role` ACL filtering, Okapi BM25 + vector RRF fusion, lexical claim verification, and safe abstention."
+            text: "Integrate Pre-ACL Hybrid RAG + verified citations (M5) with JSON-RPC 2.0 MCP + Supervisor HITL (M6) and Trust/AppSec guards (M9)."
       - id: "sprint-2"
-        title: "Sprint 2: Hardened MCP (JSON-RPC 2.0) Runtime & AppSec Defense"
+        title: "Sprint 2: Resilient Multi-Provider Gateway, Breaker, Idempotency & SSE Proxy"
         items:
           - id: "s2-1"
-            text: "Expose an offline JSON-RPC 2.0 MCP server/client (`initialize`, `tools/list`, `tools/call`, `resources/read`) with strict `ConfigDict(extra='forbid')` schemas and server-bound `CallerContext`."
+            text: "Build the LLM Gateway with cascading fallback, token-bucket rate limiting, and exact `Decimal` USD cost ledgering."
           - id: "s2-2"
-            text: "Harden MCP tools against SSRF (`::ffff:169.254.169.254` + redirects), symlink path escapes (`resolve().is_relative_to()`), and indirect prompt injection (zero-width stripping + `<untrusted_data>` wrapping)."
+            text: "Add a lock-safe Circuit Breaker (releasing `threading.Lock` before I/O), SHA-256 `Idempotency-Key` deduplication, and cancellation-safe SSE streaming."
       - id: "sprint-3"
-        title: "Sprint 3: Supervisor -> Workers, Idempotent SQLite HITL & CI Evals"
+        title: "Sprint 3: CI Eval & Drift Release Gate"
         items:
           - id: "s3-1"
-            text: "Implement the bounded `PLAN -> ACT -> VERIFY -> DONE` Supervisor -> Workers orchestrator with minimal DTO handoffs, ping-pong detection, and SQLite HITL pause/resume checkpoints keyed by `run_id:step_id`."
-          - id: "s3-2"
-            text: "Build an offline CI eval harness enforcing golden dataset Recall@K, MRR@K, groundedness, tool precision, p95 latency, and USD cost thresholds in GitHub Actions."
+            text: "Wire deterministic RAG/trajectory evals, `contextvars` observability, and drift detection into an automated CI release gate."
     reviewCriteria:
-      - "1-Page Pilot Spec (`docs/pilot-spec.md`) documents the measured pre-AI baseline, numeric eval/latency/USD/security go-live gates, narrow Wave-1 slice, and human-fallback rollback trigger."
-      - "All LLM USD cost accounting uses exact `Decimal` (zero `float` drift) and repair loops + retries obey global step/token/USD ceilings."
-      - "RAG ACL filtering runs BEFORE BM25/vector scoring so unauthorized tenant chunks never influence IDF, ranks, or top-k slots, and ungrounded answers trigger `abstained=True`."
-      - "MCP server derives tenant scope exclusively from authenticated `CallerContext` (never LLM-supplied arguments) and passes SSRF, symlink, and injection tests."
-      - "HITL resume is idempotent across duplicate deliveries (`executed_action_ids` keyed by `run_id:step_id`), and CI evals gate PR merges cleanly offline."
+      - "All LLM USD cost accounting uses exact `Decimal` (zero `float` drift) with per-request and global budget caps."
+      - "Circuit Breaker never holds `threading.Lock` across provider I/O and fast-fails cleanly without corrupting state."
+      - "RAG ACLs filter before scoring, MCP binds `CallerContext` server-side, and HITL resume is idempotent."
+      - "Security layer blocks PII leaks, zero-width injections, BOLA, `::ffff:` redirect SSRF, and symlink escapes."
+      - "CI release gate enforces Recall@K, trajectory accuracy, drift, and cancellation-safe SSE proxy tests."
     showcaseTips:
-      - "Publish an end-to-end trace showing a multi-tenant triage run: PII scrub -> pre-ACL BM25+RRF -> hardened MCP fetch -> HITL checkpoint pause/resume -> CI eval scorecard."
-      - "LinkedIn angle: 'How we engineered a governed agentic AI backend in pure Python 3.13: pre-retrieval RAG ACLs, JSON-RPC 2.0 MCP security guards, idempotent SQLite HITL checkpoints, and deterministic CI eval gates.'"
+      - "Publish an end-to-end architecture diagram + trace from resilient SSE gateway -> Trust guardrails -> Pre-ACL RAG / MCP -> CI eval release gate."
+      - "LinkedIn angle: 'Engineering a governed enterprise AI platform in pure Python 3.13: Pre-ACL RAG, JSON-RPC 2.0 MCP, OWASP AppSec, CI eval gates, and a lock-safe Decimal LLM gateway.'"
     aiReviewPrompts:
-      - "Red-team my `rag/` and `mcp/` layers for post-retrieval ACL leaks, Confused Deputy tenant spoofing, IPv4-mapped IPv6 SSRF, symlink escapes, and indirect prompt injection obfuscated with zero-width Unicode."
-      - "Audit my `gateway/` and `orchestrator/` layers for `float` vs `Decimal` cost drift, unbounded retry loops bypassing global budgets, worker ping-pong loops, and non-idempotent HITL action replays."
+      - "Audit `infra_gateway/` for locks held across I/O, missing upstream timeouts, `float` USD drift, leaked provider secrets, and SSE disconnect task leaks."
+      - "Review `rag/`, `mcp_agents/`, `evals_obs/`, and `security/` together for end-to-end tenant isolation, HITL idempotency, and CI eval gate completeness."

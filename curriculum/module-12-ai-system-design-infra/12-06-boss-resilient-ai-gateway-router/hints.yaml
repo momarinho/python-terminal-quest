@@ -1,0 +1,4 @@
+hints:
+  - "Implement ledger.py first: scrub_pii(), estimate_tokens(), calculate_cost_usd() with ROUND_HALF_UP, TenantRateLimiter with clock-based eviction, and CostLedger."
+  - "In router.py, ensure ProviderCircuitBreaker.call() releases self._lock before calling fn() and uses a generation counter so stale HALF_OPEN probes cannot corrupt newer state."
+  - "In gateway.py, check idempotency before consuming rate limits or charging the ledger, pass explicit connect_timeout and read_timeout to each endpoint, and close upstream token streams in a finally block on disconnect."

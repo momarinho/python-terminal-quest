@@ -1,4 +1,0 @@
-hints:
-  - "Which configuration property on a Pydantic v2 `BaseModel` confirms that extra keys are forbidden at registration time, and how should `list_tools(read_only=True)` filter mutating tools?"
-  - "In `invoke`, why must identity-spoofing checks (`'tenant_id'` / `'actor_id'` in `raw_args`) map to `ToolPolicyError` independently of `ToolValidationError`, and which context flags guard side effects vs. approval-required actions?"
-  - "In `build_notes_registry`, where must `tenant_id` come from inside each handler so `TenantNoteStore` queries remain isolated even when a caller asks for another tenant's `note_id`?"

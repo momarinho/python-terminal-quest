@@ -1,4 +1,0 @@
-hints:
-  - "Module Boundaries & Cache Placement: Which module owns PII scrubbing and Decimal math, which owns circuit-breaker state and SSE framing, and why should complete_structured scrub/trim inputs BEFORE checking the tenant-isolated TTL cache?"
-  - "Cache Key & Ledger Integrity: What dimensions must the cache key include to prevent cross-tenant or cross-schema collisions, how do cache hits affect ledger_total_usd, and when must failed repair attempts still bill the ledger before max_request_cost_usd aborts retries?"
-  - "Streaming Fault & Cleanup Boundary: Why must the gateway pull the first token inside endpoint selection before committing to a stream, and how do you ensure streamed token costs are billed and upstream iterators are closed on both normal exit and cancellation?"

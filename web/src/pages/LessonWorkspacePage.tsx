@@ -184,6 +184,7 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
   onProgressUpdated,
 }) => {
   const [lesson, setLesson] = useState<LessonDetail | null>(null);
+  const [moduleBadge, setModuleBadge] = useState<string | null>(null);
   const [files, setFiles] = useState<Record<string, string>>({});
   const [activeFile, setActiveFile] = useState<string>('');
   const [leftTab, setLeftTab] = useState<'concept' | 'hints' | 'tests' | 'oracle' | 'notes'>('concept');
@@ -289,6 +290,7 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
     setAssessmentStudyFocus(false);
     setLintCollapsed(false);
     setErrorBanner(null);
+    setModuleBadge(null);
     setSolutionFiles(null);
     setShowSolutionConfirm(false);
     setEditorMode('CODE');
@@ -321,6 +323,14 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
           '';
         setActiveFile(preferred);
         setLoading(false);
+        api
+          .getModule(data.moduleId)
+          .then((mod) => {
+            if (!cancelled) {
+              setModuleBadge(mod.badge ?? null);
+            }
+          })
+          .catch(() => {});
       })
       .catch((err: Error) => {
         if (cancelled) return;
@@ -347,6 +357,7 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
     }
     setSaveState('SAVING');
     setErrorBanner(null);
+    setModuleBadge(null);
     try {
       await api.saveDraft(currentLesson.id, filesRef.current);
       setSaveState('SAVED');
@@ -370,6 +381,7 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
     emitCodeEvent({ type: 'run_start' });
     setSaveState('SAVING');
     setErrorBanner(null);
+    setModuleBadge(null);
     const wasCompletedBefore = currentLesson.progress.status === 'COMPLETED';
     try {
       const res = await api.runTests(currentLesson.id, filesRef.current);
@@ -651,6 +663,7 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
     setEditorMode('CODE');
     setSaveState('SAVING');
     setErrorBanner(null);
+    setModuleBadge(null);
     try {
       await api.saveDraft(lesson.id, updated);
       setSaveState('SAVED');
@@ -1296,7 +1309,7 @@ export const LessonWorkspacePage: React.FC<LessonWorkspacePageProps> = ({
                       ) : (
                         <PixelPythonIcon className="w-3 h-3" />
                       )}
-                      <span>{isWebLesson ? 'Web & AI' : 'Python 3.13'}</span>
+                      <span>{moduleBadge || (isWebLesson ? 'Web & AI' : 'Python 3.13')}</span>
                     </span>
                     {(() => {
                       const badge = PRODUCTION_MODE_BADGES[lesson.mode];

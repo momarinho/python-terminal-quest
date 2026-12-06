@@ -1,0 +1,15 @@
+id: "12-06"
+moduleId: "module-12"
+moduleTitle: "Module 12: AI System Design, Serving & Hardware Infra"
+title: "Boss: End-to-End Multi-Provider Resilient AI Gateway & Serving Router"
+objective: "Build a multi-module resilient AI gateway combining PII scrubbing, sliding-window rate limiting, Decimal USD ledger, lock-free circuit breakers, idempotency keys, and cancellation-safe SSE streaming."
+mode: AI_SYSTEMS
+kind: BOSS
+xp: 250
+tags:
+  - "Boss"
+  - "AI Gateway"
+  - "Circuit Breaker"
+  - "SSE Streaming"
+  - "Decimal Ledger"
+entryFile: gateway.py

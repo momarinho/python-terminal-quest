@@ -1,4 +1,0 @@
-hints:
-  - "In extract_citations, how can you deduplicate [chunk_id] matches while strictly preserving first-appearance order?"
-  - "In content_tokens, why should purely numeric tokens bypass the >=4-character length filter alongside non-stopword words?"
-  - "In verify_grounded_answer, why must [chunk_id] markers be stripped from a sentence before measuring claim overlap, and in what priority order must evidence score, citation existence, uncited sentences, and low overlap be evaluated?"

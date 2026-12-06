@@ -1,0 +1,17 @@
+id: "05-06"
+moduleId: "module-05"
+moduleTitle: "Module 5: RAG & Grounding on Customer Data"
+title: "Boss Fight: Customer Multi-Tenant Hybrid RAG Engine (with Mini GraphRAG)"
+objective: "Assemble a complete multi-tenant grounded RAG engine combining sentence-boundary contextual chunking, pre-retrieval ACL isolation, Okapi BM25 + vector RRF + mini GraphRAG entity-link boost, verified citations, abstention, and deterministic offline fallback."
+mode: AI_SYSTEMS
+kind: BOSS
+xp: 250
+tags:
+  - "Boss Fight"
+  - "Multi-Tenant"
+  - "RAG"
+  - "GraphRAG"
+  - "BM25"
+  - "RRF"
+  - "Grounding"
+entryFile: engine.py

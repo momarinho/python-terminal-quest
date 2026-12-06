@@ -1,4 +1,0 @@
-hints:
-  - "Keep boundary validation at the outer edge: how does `pydantic-settings` load prefixed environment variables while keeping secrets masked in `repr()`?"
-  - "How can a field validator reject whitespace-only values without exposing a `SecretStr` in logs, and how do you attach a discriminator field to a union of event models so `TypeAdapter` picks the right variant?"
-  - "Check two edge cases: what should `WebhookEnvelope` do when unexpected JSON keys arrive, and how does `RefundEvent` validate that a reason exists whenever a refund is marked partial?"

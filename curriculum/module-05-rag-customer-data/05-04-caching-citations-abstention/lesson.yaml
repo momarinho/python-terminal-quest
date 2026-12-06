@@ -1,0 +1,15 @@
+id: "05-04"
+moduleId: "module-05"
+moduleTitle: "Module 5: RAG & Grounding on Customer Data"
+title: "Embedding Cache, Semantic Caching, Verified Citations & Abstention"
+objective: "Build an offline embedding cache, a tenant/role-partitioned semantic cache, and a post-generation citation and lexical grounding verifier that abstains safely on unsupported claims."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "AI Systems"
+  - "Semantic Cache"
+  - "Grounding"
+  - "Citations"
+  - "Abstention"
+entryFile: grounded_verifier.py

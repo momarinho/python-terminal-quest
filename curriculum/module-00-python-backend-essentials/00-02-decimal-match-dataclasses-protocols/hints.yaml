@@ -1,0 +1,4 @@
+hints:
+  - "In resolve_tier_rate, place the enterprise high-volume case before the general enterprise case and guard int(vol) with not isinstance(vol, bool) and vol >= 100_000."
+  - "Quantize both the parsed amount and the computed fee to Decimal('0.01') using ROUND_HALF_UP, and raise PricingError(...) from exc on InvalidOperation, ValueError, or sink errors."
+  - "Store tags as tuple(tags) if tags is not None else () on the frozen slotted ChargeQuote, and convert str(...) for Decimal fields in the payload sent to sink.record('pricing.quotes', payload)."

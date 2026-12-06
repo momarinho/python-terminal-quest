@@ -1,0 +1,14 @@
+id: "09-04"
+moduleId: "module-09"
+moduleTitle: "Module 9: AI Safety, Guardrails & Enterprise Security"
+title: "Watermark Provenance Verifier & Data Poisoning Filter"
+objective: "Build cryptographic HMAC/SHA-256 provenance verification, invisible zero-width watermarking, and an ingestion anomaly/poisoning filter for customer RAG pipelines."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+entryFile: provenance_filter.py
+tags:
+  - "AI Safety"
+  - "Data Poisoning"
+  - "Watermarking"
+  - "Provenance"

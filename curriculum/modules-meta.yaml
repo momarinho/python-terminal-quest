@@ -2,338 +2,211 @@ modules:
   - moduleId: "module-00"
     order: 0
     phase: 0
-    track: "Optional Fast-Track"
+    track: "Optional Appendix"
     optional: true
-    title: "Module 0: Appendix // Python 3.13 Essentials"
-    subtitle: "Collapsed-by-default syntax refresher (Decimal, match/case, comprehensions, dataclasses, generators, atomic writes) so engineers can jump straight into field missions"
+    badge: "Appendix"
+    cardTags:
+      - "Python 3.13"
+      - "Asyncio"
+      - "FastAPI"
+      - "SIGTERM"
+    title: "Module 0: Appendix // Python & Backend Essentials"
+    subtitle: "Collapsed-by-default field survival refresher (Decimal, Pydantic v2, legacy refactor, async pool bug hunt, expand-contract, FastAPI SSE, SIGTERM drain)"
     shareMode: "field_notes"
     linkedinAngle:
       shareMode: "field_notes"
-      hook: "Field Note — Python 3.13 Fast-Track Essentials: Exact `Decimal`, `match/case` bool guards, `deque(maxlen=...)`, and same-FS `os.replace`."
-      pythonInsight: "Distills core Python 3.13 runtime gotchas (`Decimal(str)` vs IEEE-754 `float`, mutable defaults `= []`, `isinstance(True, int)`, lazy `yield` generators, and atomic `NamedTemporaryFile(dir=target.parent)` + `os.replace`) into seven tight checkpoints."
+      hook: "Field Note — Production Python 3.13 Essentials: Exact `Decimal`, Pydantic v2 `TypeAdapter`/`SecretStr`, RFC 9457 FastAPI, and `SIGTERM` graceful drain."
+      pythonInsight: "Compresses core backend survival skills—`Decimal(str)` accounting, `os.replace` atomic writes, `Protocol` fakes, `TaskGroup` timeout hygiene, Expand-and-Contract backfills, `contextvars` correlation IDs, and bounded `SIGTERM` shutdown—into one optional appendix."
       codeComparison: |
-        # Guard bool subclasses in match/case & never share mutable defaults:
-        match rule:
-            case {"tier": "enterprise", "volume": int(v)} if not isinstance(v, bool) and v >= 100_000:
-                return Decimal("0.0125")
+        token = REQUEST_ID_CTX.set(req_id)
+        try:
+            return await call_next(request)
+        finally:
+            REQUEST_ID_CTX.reset(token)
     bossLinkedinAngle:
       shareMode: "field_notes"
-      hook: "Field Note (`00-07` Fast-Track Ledger Boss) — Combining `csv.DictReader`, `@dataclass(frozen=True, slots=True)`, `Protocol`, and `os.replace`."
-      pythonInsight: "Proves modern Python fundamentals work cleanly together: streaming CSV ingestion into frozen slotted records, exact `Decimal` aggregation, structural `NotifierPort` injection, and crash-safe atomic JSON output."
+      hook: "Field Note (`00-10` Field Survival Capstone) — Uniting `Decimal` ledgers, `Protocol` ports, `SIGTERM` drain, and atomic JSON state persistence."
+      pythonInsight: "Proves end-to-end backend readiness: streaming ingestion, exact `Decimal` aggregation, structural `Protocol` injection, and crash-safe atomic writes without leaking resources."
       codeComparison: |
         @dataclass(frozen=True, slots=True)
         class LedgerEntry:
             account: str
             amount: Decimal
     reflectionPrompts:
-      - "Why does `os.replace` require the temporary file to live in `target.parent` rather than `/tmp`?"
-      - "Why does `def fn(tags: list[str] = [])` break isolation across requests, and how does `None` sentinel fixing prevent it?"
-
-  - moduleId: "module-01"
-    order: 1
-    phase: 1
-    track: "Track 1: Surviving Legacy & Runtime Systems"
-    optional: false
-    title: "Module 1: Architecture, Typing & pytest"
-    subtitle: "Ports & Adapters, Pydantic v2 TypeAdapter/SecretStr, Protocol Fakes, PR Review & Legacy Refactor"
-    shareMode: "linkedin"
-    linkedinAngle:
-      shareMode: "field_notes"
-      hook: "Field Note — Unidirectional Imports & Static Boundaries: Separating `domain <- ports <- service` with `TYPE_CHECKING` and Pydantic v2 `TypeAdapter`."
-      pythonInsight: "Enforcing unidirectional package boundaries, validating discriminated unions via `TypeAdapter`, and replacing `unittest.mock.patch` with structural `Protocol` Fakes eliminates circular imports and fragile refactors."
-      codeComparison: |
-        ChargeCommand = Annotated[SubscriptionCharge | UsageCharge, Field(discriminator="kind")]
-        cmd = TypeAdapter(ChargeCommand).validate_python(raw_command)
-
-        class ReceiptRepoPort(Protocol):
-            def save(self, receipt: Receipt) -> None: ...
-    bossLinkedinAngle:
-      shareMode: "linkedin"
-      hook: "Unit tests using `unittest.mock.patch('service.gateway.charge')` break every time you rename a module. Replacing monkeypatching with 3-line `typing.Protocol` ports, `SecretStr`, and Pydantic `TypeAdapter` doubles fixed our refactoring friction."
-      pythonInsight: "Across Module 1's legacy-refactor (`01-06`) and 4-module Hexagonal Billing Core (`01-07`), decoupling global `_LEDGER` state and hardcoded `datetime.now()` behind `Protocol` ports + `InMemoryInvoiceRepository` makes refactors fast and deterministic."
-      codeComparison: |
-        class BillingOrchestrator:
-            def __init__(
-                self,
-                settings: BillingSettings,
-                gateway: PaymentGatewayPort,
-                repo: ReceiptRepoPort,
-            ) -> None: ...
-    reflectionPrompts:
-      - "Why do characterization tests come BEFORE extracting `Protocol` ports on a working legacy God-function (`01-06`)?"
-      - "Why do `Protocol`-backed Fake/Spy test doubles survive package refactors better than `unittest.mock.patch`?"
-
-  - moduleId: "module-02"
-    order: 2
-    phase: 1
-    track: "Track 1: Surviving Legacy & Runtime Systems"
-    optional: false
-    title: "Module 2: Concurrency, Asyncio & Runtime Discipline"
-    subtitle: "CPython GIL, Thread/Process pools, tracemalloc, TaskGroup, httpx backpressure & Async Pool Bug Hunt"
-    shareMode: "linkedin"
-    linkedinAngle:
-      shareMode: "field_notes"
-      hook: "Field Note — Profiling & Runtime Triage: Separating `ThreadPoolExecutor` (I/O), `ProcessPoolExecutor` (CPU), `tracemalloc`, and container OOM/event-loop starvation."
-      pythonInsight: "CPython releases the GIL during blocking I/O but serializes Python bytecode—meaning CPU-heavy loops stall `async def` workers unless isolated cleanly, and prefork worker sizing must respect container memory limits."
-      codeComparison: |
-        already_tracing = tracemalloc.is_tracing()
-        if not already_tracing:
-            tracemalloc.start()
-        else:
-            tracemalloc.reset_peak()
-    bossLinkedinAngle:
-      shareMode: "linkedin"
-      hook: "Unbounded `asyncio.gather()` and coarse shared timeouts look fine locally and starve pools in production. Splitting `connect` vs `read` timeouts, wrapping `async with self._semaphore`, and never swallowing `CancelledError` fixed our incident."
-      pythonInsight: "In `02-06` Bug Hunt (`AsyncPoolClient`) and `02-07` (`HealthAggregator`), isolating connect/read phases, protecting semaphore slots on exception paths, and verifying `httpx.MockTransport` retry exhaustion prevent silent pool starvation."
-      codeComparison: |
-        async with self._semaphore:
-            conn = await asyncio.wait_for(self._transport.connect(url), timeout=self.connect_timeout)
-            try:
-                return await asyncio.wait_for(self._transport.read(conn), timeout=self.read_timeout)
-            finally:
-                await self._transport.close(conn)
-    reflectionPrompts:
-      - "Why does catching `BaseException` inside an async worker break `TaskGroup` cancellation and leak tasks?"
-      - "Why does testing async clients with `httpx.MockTransport` beat patching `httpx.AsyncClient.get`?"
-
-  - moduleId: "module-03"
-    order: 3
-    phase: 2
-    track: "Track 2: Production Data, APIs, Resilience & AppSec"
-    optional: false
-    title: "Module 3: PostgreSQL, SQLAlchemy 2.0 & Zero-Downtime Ops"
-    subtitle: "CTEs, NOT EXISTS, EXPLAIN indexes, keyset cursors, FOR UPDATE SKIP LOCKED, selectinload Zero-N+1, Alembic & Expand-Contract"
-    shareMode: "linkedin"
-    linkedinAngle:
-      shareMode: "linkedin"
-      hook: "Two SQL bugs that pass code review and break production: `NOT IN` returning zero rows on one `NULL`, and `OFFSET` duplicating rows under writes. `NOT EXISTS` + `(created_at, id)` keyset cursors fix both."
-      pythonInsight: "Combining `NULL`-safe `NOT EXISTS`, composite B-tree index order verified with `EXPLAIN`, keyset pagination, SQLAlchemy 2.0 `selectinload` query-count budgets (`<= 2` SQL via `before_cursor_execute`), and Expand-Contract bounded backfills prevents outages."
-      codeComparison: |
-        # Zero-N+1 CI assertion + Expand-Contract bounded backfill:
-        @event.listens_for(engine, "before_cursor_execute")
-        def _count_sql(*_args: object) -> None:
-            query_count += 1
-        assert query_count <= 2
-    bossLinkedinAngle:
-      shareMode: "linkedin"
-      hook: "N+1 queries and destructive schema migrations rarely raise syntax errors—they quietly bring down production. Automated `before_cursor_execute` budgets and Expand-Contract batch verification turned both into CI gates."
-      pythonInsight: "Enforces `<= 2` SQL queries on `list_orders_dto`, `version_id_col` optimistic concurrency mapped to conflicts, and resumable `backfill_in_batches` preserving v1/v2 coexistence before contraction."
-      codeComparison: |
-        SELECT id, plan_tier FROM billing_accounts
-        WHERE tier_code IS NULL ORDER BY id LIMIT :limit;
-    reflectionPrompts:
-      - "Why must a zero-downtime migration keep legacy columns alive during the Expand & Backfill phases (`03-06`)?"
-      - "How does `before_cursor_execute` turn Zero-N+1 into a deterministic CI invariant (`03-07`)?"
-
-  - moduleId: "module-04"
-    order: 4
-    phase: 2
-    track: "Track 2: Production Data, APIs, Resilience & AppSec"
-    optional: false
-    title: "Module 4: Production FastAPI & Real-Time SSE Streaming"
-    subtitle: "Layered monolith, RFC 9457 Problem Details, PyJWT + RBAC, contextvars, Cache-Aside, Rate Limiting, SSE & Regression Suites"
-    shareMode: "linkedin"
-    linkedinAngle:
-      shareMode: "linkedin"
-      hook: "Shared request trace state without `try/finally` reset leaks trace IDs across concurrent FastAPI requests. `contextvars.ContextVar` paired with RFC 9457 `application/problem+json` error handlers isolates every request cleanly."
-      pythonInsight: "Production FastAPI relies on coroutine-local `ContextVar` correlation IDs, `401` vs `403` RBAC boundaries, RFC 9457 error handlers hiding internal secrets, write-time cache invalidation, real-time SSE streams (`text/event-stream`), and mutation-tested regression suites (`04-06`)."
-      codeComparison: |
-        token = REQUEST_ID_CTX.set(req_id)
-        try:
-            response = await call_next(request)
-            response.headers["X-Request-ID"] = req_id
-            return response
-        finally:
-            REQUEST_ID_CTX.reset(token)
-    bossLinkedinAngle:
-      shareMode: "field_notes"
-      hook: "Field Note (`04-07` Hardened Admin Gateway) — Centralizing `GatewayProblemError` into RFC 9457 JSON, audit logs, and live SSE streaming inside `try/finally`."
-      pythonInsight: "Routing authentication (`401`) and RBAC (`403`) errors through a single `@app.exception_handler` guarantees consistent `X-Request-ID` tracing, structured audit logging, and real-time SSE audit event streaming."
-      codeComparison: |
-        @app.post("/admin/policies", status_code=201)
-        def create_policy(
-            body: PolicyCreate,
-            actor: Annotated[AuthUser, Depends(require_roles("admin"))],
-        ) -> dict[str, object]: ...
-    reflectionPrompts:
-      - "Why does `WRITE_THE_TEST` (`04-06`) verify your tests against BOTH a buggy and a fixed app factory?"
-      - "Why must mutating routes explicitly invalidate cache keys instead of waiting for TTL expiry, and how do SSE streams clean up on disconnect?"
+      - "Why does `os.replace` require the temporary file to live in `target.parent` rather than `/tmp` (`00-03`)?"
+      - "Why must a `SIGTERM` worker stop claiming new jobs, drain in-flight work up to a deadline, and requeue unfinished jobs (`00-09`)?"
 
   - moduleId: "module-05"
     order: 5
-    phase: 2
-    track: "Track 2: Production Data, APIs, Resilience & AppSec"
+    phase: 1
+    track: "FDE Core: RAG & Agentic Systems"
     optional: false
-    title: "Module 5: Distributed Resilience, Workers & Graceful Shutdown"
-    subtitle: "Idempotency SHA-256 keys, Circuit Breakers, Outbox, DLQ, HMAC webhooks & SIGTERM drain"
+    badge: "RAG & Grounding"
+    cardTags:
+      - "BM25 + RRF"
+      - "Pre-ACL"
+      - "Citations"
+      - "GraphRAG"
+    title: "Module 5: RAG & Grounding on Customer Data"
+    subtitle: "Sentence chunking, Okapi BM25 + vector RRF, pre-retrieval ACL isolation, semantic caching, verified citations & mini GraphRAG"
     shareMode: "linkedin"
     linkedinAngle:
-      shareMode: "field_notes"
-      hook: "Field Note — Eliminating Dual-Write Split-Brain, Replay Attacks & Orphaned Rolling-Deploy Jobs: Atomic Outbox + `SIGTERM` bounded drain."
-      pythonInsight: "Writing `outbox_events` in the same ACID commit prevents split-brain loss, `hmac.compare_digest` + replay windows guard webhooks, and catching `SIGTERM` drains in-flight jobs safely within `drain_timeout_sec` before requeuing."
+      shareMode: "linkedin"
+      hook: "Post-retrieval ACL filtering is a silent data leak: unauthorized tenant chunks still skew BM25 IDF and crowd out top-K slots. Filtering by `tenant_id + role` BEFORE scoring fixes both security and relevance."
+      pythonInsight: "Combines sentence-boundary overlapping chunking with contextual prefixes, Okapi BM25 + cosine Reciprocal Rank Fusion (RRF), pre-retrieval ACL isolation, semantic/embedding caches, and lexical claim verification with safe abstention."
       codeComparison: |
-        try:
-            breaker.call(lambda: transport.send(event_id, event_type, payload))
-        except CircuitOpenError:
-            skipped_open += 1  # Keep PENDING without burning DLQ attempt budget
+        # Pre-retrieval ACL isolation BEFORE BM25/vector scoring:
+        eligible = [c for c in chunks if c.tenant_id == caller.tenant_id and caller.role in c.allowed_roles]
+        ranked = rrf_fuse(bm25_rank(eligible, q), vector_rank(eligible, q_vec))
     bossLinkedinAngle:
       shareMode: "linkedin"
-      hook: "Naive retry workers burn DLQ retry budgets when partners are down AND drop in-flight jobs in `PROCESSING` on container deploys. Circuit-breaker gating + `SIGTERM` bounded drain solve both."
-      pythonInsight: "Combines SHA-256 `Idempotency-Key` fingerprinting, atomic Outbox persistence, monotonic-clock Circuit Breakers (`CLOSED -> OPEN -> HALF_OPEN`), and signal-driven graceful shutdown (`05-06` / `05-07`)."
+      hook: "Shipped a multi-tenant Hybrid RAG + Mini GraphRAG engine (`05-06`) with mutation-validated regression tests (`05-05`), verified `[doc_id:idx]` citations, and deterministic abstention."
+      pythonInsight: "Unites BM25 + vector RRF, entity-graph hop expansion, pre-retrieval tenant ACLs, and claim-level grounding checks so ungrounded queries abstain instead of hallucinating."
       codeComparison: |
-        if done_event.is_set() and not errors:
-            self._queue.complete(job_id)
-        else:
-            self._queue.requeue(job_id)  # Never leave job stranded in PROCESSING
+        if not verified_claims:
+            return RagAnswer(answer="", citations=[], abstained=True)
     reflectionPrompts:
-      - "Why must a fast-fail `CircuitOpenError` NEVER increment an outbox row's retry attempt counter?"
-      - "What happens to jobs and DB connections during an ECS/Kubernetes rolling deploy if workers ignore `SIGTERM` (`05-06`)?"
+      - "Why does post-retrieval ACL filtering leak information even when unauthorized chunks are stripped from the final response (`05-03`)?"
+      - "How does Reciprocal Rank Fusion (RRF) combine BM25 lexical scores and cosine vector rankings without score-scale calibration (`05-02`)?"
 
   - moduleId: "module-06"
     order: 6
-    phase: 2
-    track: "Track 2: Production Data, APIs, Resilience & AppSec"
+    phase: 1
+    track: "FDE Core: RAG & Agentic Systems"
     optional: false
-    title: "Module 6: Defensive AppSec & OWASP API Security"
-    subtitle: "scrypt & timing parity, BOLA/BOPLA isolation, SSRF IPv4-mapped IPv6/redirect guards, path confinement & PR security audit"
+    badge: "Agents & MCP"
+    cardTags:
+      - "ReAct"
+      - "JSON-RPC MCP"
+      - "Supervisor"
+      - "HITL"
+    title: "Module 6: AI Agents, Tool Use, MCP & Multi-Agent Orchestration"
+    subtitle: "Constrained ReAct/Plan-and-Execute loops, offline JSON-RPC 2.0 MCP server/client, Agent Skills, Supervisor -> SubAgents & HITL checkpoints"
     shareMode: "linkedin"
     linkedinAngle:
       shareMode: "linkedin"
-      hook: "SSRF filters checking `ip.is_private` get bypassed cleanly by IPv4-mapped IPv6 (`::ffff:169.254.169.254`) or `302` redirect hops. Unwrapping `.ipv4_mapped` and validating every hop closes both."
-      pythonInsight: "Defensive Python APIs pair `scrypt` + dummy-hash timing parity, `extra='forbid'` + `404` anti-enumeration across secondary export routes (OWASP API1), redirect-safe SSRF guards (API7), and `resolve().is_relative_to()` symlink confinement."
+      hook: "Trusting `tenant_id` from an LLM tool argument is a Confused Deputy vulnerability. Binding `CallerContext` at the MCP server boundary and checkpointing high-impact actions for HITL approval keeps agents governed."
+      pythonInsight: "Covers constrained tool calling, ReAct vs. Plan-and-Execute memory, offline JSON-RPC 2.0 MCP (`initialize`, `tools/list`, `tools/call`), Agent Skills loading, minimal DTO handoffs, and idempotent HITL pause/resume."
       codeComparison: |
-        addr = ipaddress.ip_address(raw_ip)
-        effective = addr.ipv4_mapped or addr if isinstance(addr, ipaddress.IPv6Address) else addr
-        if effective.is_private or effective.is_loopback or effective.is_link_local:
-            raise BlockedTargetError(f"Forbidden resolved IP: {raw_ip}")
+        # Server-bound CallerContext overrides any LLM-supplied tenant field:
+        scope = caller_ctx.tenant_id
+        result = registry.dispatch(tool_name, validated_args, scope=scope)
     bossLinkedinAngle:
       shareMode: "linkedin"
-      hook: "AppSec rules rot in PDFs unless enforced by adversarial negative tests. Built a multi-tenant FastAPI Webhook & Artifact Vault tested against BOLA, `::ffff:169.254.169.254` SSRF, redirect hops, and symlink traversal."
-      pythonInsight: "Verifies `scrypt` unknown-user timing parity, Pydantic `extra='forbid'` `422` checks, `404` cross-tenant isolation across primary and `/export` routes (`06-06`/`06-07`), symlink escape blocking, and mandatory security response headers."
+      hook: "Built a governed MCP + Multi-Agent Customer Operations Runtime (`06-06`): JSON-RPC 2.0 tool server, Supervisor -> SubAgent DTO handoffs, ping-pong loop caps, and idempotent HITL checkpoints."
+      pythonInsight: "Prevents runaway agent loops, unbounded history dumps, and Confused Deputy escalations (`06-05`) while guaranteeing at-most-once execution across HITL pause/resume."
       codeComparison: |
-        @app.middleware("http")
-        async def security_headers(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
-            response = await call_next(request)
-            response.headers["X-Content-Type-Options"] = "nosniff"
-            response.headers["X-Frame-Options"] = "DENY"
-            response.headers["Cache-Control"] = "no-store"
-            return response
+        action_key = f"{run_id}:{step_id}"
+        if store.was_executed(action_key):
+            return store.get_cached_result(action_key)
     reflectionPrompts:
-      - "Why does `ipaddress.IPv6Address('::ffff:169.254.169.254').is_private` miss metadata SSRF unless you unwrap `.ipv4_mapped`?"
-      - "Why do secondary endpoints like `/reports/{id}/export` commonly leak BOLA even when `/reports/{id}` is protected (`06-06`)?"
-
-  - moduleId: "module-07"
-    order: 7
-    phase: 3
-    track: "Track 3: Applied AI, MCP & Agentic Delivery"
-    optional: false
-    title: "Module 7: LLM Engineering & Structured I/O"
-    subtitle: "Decimal token/USD budgets, PII scrubbing, Pydantic v2 repair loops, provider fallback & cancellation-safe SSE streaming"
-    shareMode: "linkedin"
-    linkedinAngle:
-      shareMode: "linkedin"
-      hook: "Prompting 'return JSON only' isn't a schema contract. String-aware fence extraction, Pydantic v2 `ConfigDict(extra='forbid', strict=True)`, and bounded `ValidationError` repair loops turn LLM outputs into deterministic backend DTOs."
-      pythonInsight: "Production LLM gateways enforce pre-flight PII/secret redaction, deterministic history trimming within strict token/`Decimal` USD caps, bounded Pydantic v2 validation repair retries, and provider fallback with `CircuitBreaker` + SSE disconnect cleanup."
-      codeComparison: |
-        clean_prompt = scrub_pii_and_secrets(user_prompt)
-        triage, attempts = generate_structured_output(
-            client, clean_prompt, IncidentTriage, max_retries=2
-        )
-    bossLinkedinAngle:
-      shareMode: "linkedin"
-      hook: "Float rounding drift and uncapped retries silently wreck AI unit economics. Pairing `Decimal` USD accounting, response caching, cascading provider fallbacks, and cancellation-safe SSE streaming keeps our LLM gateway predictable."
-      pythonInsight: "Lesson `07-07` integrates PII scrubbing, `Decimal` token/USD ledger accounting, Pydantic v2 repair loops, provider circuit breaking, and clean SSE streaming under strict `ruff` and `pytest` verification."
-      codeComparison: |
-        cost_usd = (
-            Decimal(prompt_tokens) * model.input_per_million
-            + Decimal(completion_tokens) * model.output_per_million
-        ) / Decimal("1000000")
-    reflectionPrompts:
-      - "Why must LLM token-to-USD cost accounting use `Decimal` instead of IEEE-754 `float` (`07-02`, `07-07`)?"
-      - "Why should structured-output validation repair inject the exact Pydantic `ValidationError` back into a strictly bounded retry loop (`07-03`)?"
+      - "Why should a Supervisor pass minimal typed DTOs to SubAgents rather than dumping the entire conversation history (`06-04`, `06-05`)?"
+      - "How does server-bound `CallerContext` prevent Confused Deputy privilege escalation in MCP `tools/call` (`06-03`, `06-05`)?"
 
   - moduleId: "module-08"
     order: 8
-    phase: 3
-    track: "Track 3: Applied AI, MCP & Agentic Delivery"
+    phase: 2
+    track: "FDE Production: Evals, Security & Infra"
     optional: false
-    title: "Module 8: Production Multi-Tenant RAG"
-    subtitle: "Contextual sentence chunking, Okapi BM25 + vector RRF, pre-retrieval ACL isolation, citation verification & abstention"
+    badge: "Evals & Drift"
+    cardTags:
+      - "Recall@K"
+      - "LLM Judge"
+      - "contextvars"
+      - "Drift"
+    title: "Module 8: AI Evals, Observability, LLM-as-a-Judge & Drift"
+    subtitle: "Deterministic Recall@K/MRR@K/faithfulness harnesses, agent trajectory & calibrated LLM-as-a-Judge scorers, contextvars telemetry & drift release gates"
     shareMode: "linkedin"
     linkedinAngle:
       shareMode: "linkedin"
-      hook: "Post-retrieval ACL filtering in RAG leaks private tenant data into IDF stats, top-k slots, and rankings. Filtering `tenant + role + visibility` BEFORE scoring guarantees zero cross-tenant leakage."
-      pythonInsight: "Reliable multi-tenant RAG combines deterministic sentence chunking (`doc_id:idx`), Okapi BM25 + dense vector Reciprocal Rank Fusion (RRF), pre-retrieval ACL isolation, and lexical claim-to-citation verification with safe abstention."
+      hook: "Shipping prompt or model changes without offline Recall@K, trajectory, and drift gates is flying blind. Turning golden datasets, calibrated judges, and `contextvars` telemetry into deterministic CI checks catches regressions before users do."
+      pythonInsight: "Implements deterministic RAG evals (`Recall@K`, `MRR@K`, faithfulness), agent tool-trajectory scoring, bias-calibrated LLM-as-a-Judge evaluation, `contextvars` trace collection, and statistical drift detection."
       codeComparison: |
-        allowed_indices = [
-            idx for idx, meta in enumerate(self._metas)
-            if meta.tenant_id == caller.tenant_id and caller.role in meta.allowed_roles
-        ]
-        # Score BM25 & vector similarity strictly inside allowed_indices
+        # Calibrated judge + deterministic retrieval gate:
+        assert report.recall_at_k >= 0.85
+        assert report.faithfulness >= 0.90
+        assert not drift_detector.has_critical_shift(window)
     bossLinkedinAngle:
       shareMode: "linkedin"
-      hook: "Most RAG prototypes fail on two production invariants: cross-tenant leaks and ungrounded citations. Mutation-testing our ACL/citation suite (`08-06`) and enforcing `[doc_id:idx]` claim verification (`08-07`) eliminated both."
-      pythonInsight: "Lesson `08-07` unites contextual sentence chunking, pre-retrieval multi-tenant ACL filtering, BM25+RRF hybrid fusion, lexical grounding verification, and explicit `abstained=True` fallback when evidence is insufficient."
+      hook: "Built a Production AI Eval & Observability Release Gate (`08-06`) combining RAG Recall@K/MRR@K, agent trajectory evals, `contextvars` trace spans, and drift thresholds."
+      pythonInsight: "Bridges offline golden-set CI gates (`08-02`, `08-03`) with shadow-mode production observability and drift alarms (`08-04`, `08-05`)."
       codeComparison: |
-        verified = verify_grounded_answer(draft_answer, retrieved_chunks)
-        if not verified.is_grounded:
-            return RagResponse(abstained=True, citations=[], answer=ABSTENTION_TEXT)
+        decision = release_gate.evaluate(rag_report, trajectory_report, drift_snapshot)
+        if not decision.approved:
+            raise ReleaseBlockedError(decision.reasons)
     reflectionPrompts:
-      - "Why does filtering by `tenant_id` AFTER vector/BM25 top-k retrieval leak unauthorized documents and skew results (`08-03`)?"
-      - "How does Reciprocal Rank Fusion (RRF) combine BM25 lexical ranks and dense cosine ranks without fragile score normalization (`08-02`)?"
+      - "Why must LLM-as-a-Judge prompts be calibrated against human-labeled anchors and position-bias swapped (`08-03`)?"
+      - "When should a team run shadow-mode evaluation before promoting a new RAG/agent pipeline (`08-05`)?"
 
   - moduleId: "module-09"
     order: 9
-    phase: 3
-    track: "Track 3: Applied AI, MCP & Agentic Delivery"
+    phase: 2
+    track: "FDE Production: Evals, Security & Infra"
     optional: false
-    title: "Module 9: MCP (Model Context Protocol) & Tool Security"
-    subtitle: "JSON-RPC 2.0 MCP runtime, strict Pydantic schemas, read-only vs side-effect policies, SSRF/path guards & injection sanitization"
+    badge: "AI Safety & AppSec"
+    cardTags:
+      - "Guardrails"
+      - "BOLA & SSRF"
+      - "Provenance"
+      - "OWASP"
+    title: "Module 9: AI Safety, Guardrails, Adversarial Security & Governance"
+    subtitle: "PII redaction, prompt injection defense, BOLA/scrypt/SSRF/path confinement, watermark provenance, poisoning filters & trust gateway"
     shareMode: "linkedin"
     linkedinAngle:
       shareMode: "linkedin"
-      hook: "An MCP tool is an authenticated RPC endpoint driven by untrusted model output. Enforcing `extra='forbid'`, tenant-bound `CallerContext` (anti-Confused-Deputy), and SSRF/symlink/injection guards stops Excessive Agency cold."
-      pythonInsight: "Hardened MCP servers pair JSON-RPC 2.0 protocol framing (`initialize`, `tools/list`, `tools/call`, `resources/read`) with strict Pydantic tool schemas, side-effect approval gates, DNS-resolved SSRF guards, path confinement, and `<untrusted_data>` wrapping."
+      hook: "AI security is both LLM guardrails and classic AppSec: stripping zero-width prompt injections means little if your tool layer still allows `::ffff:169.254.169.254` SSRF redirects or cross-tenant BOLA."
+      pythonInsight: "Pairs PII scrubbing, injection sanitization, token budgets, watermark provenance verification, and poisoning filters with `hashlib.scrypt` timing parity, `404` BOLA isolation, DNS-resolved SSRF guards, and `resolve().is_relative_to()` path confinement."
       codeComparison: |
-        sanitized = sanitize_tool_output(raw_body, source=f"http:{safe_target.host}")
-        # Strips zero-width obfuscation, redacts injections & wraps in <untrusted_data>
+        # Unwrap IPv4-mapped IPv6 before checking private/link-local ranges:
+        ip = ipaddress.ip_address(raw_ip)
+        if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+            ip = ip.ipv4_mapped
+        if ip.is_private or ip.is_loopback or ip.is_link_local:
+            raise SsrfBlockedError(str(ip))
     bossLinkedinAngle:
       shareMode: "linkedin"
-      hook: "Connecting LLMs to internal tools without Confused Deputy isolation or redirect-safe SSRF checks is an RCE waiting to happen. Built a zero-framework hardened MCP runtime (`09-07`) verified against injection, traversal, and `::ffff:169.254.169.254`."
-      pythonInsight: "Across `09-06` Bug Hunt and `09-07` Boss, every JSON-RPC tool invocation validates strict arguments, binds caller tenant identity on the server, confines file reads via `resolve().is_relative_to()`, and writes an immutable audit trail."
+      hook: "Hardened an Enterprise AI Trust & Tool Security Gateway (`09-06`) against OWASP LLM Top 10 and API Top 10: PII/injection guardrails, BOLA 404 isolation, redirect-safe SSRF guards, and poisoning filters."
+      pythonInsight: "Turns adversarial security audit findings (`09-05`)—BOLA leaks, HTTP redirect SSRF, symlink escapes, and indirect prompt injection—into automated regression gates."
       codeComparison: |
-        if spec.side_effect and not caller.approved_side_effects:
-            raise MCPRPCError(POLICY_DENIED, "Side-effect tool requires explicit approval")
+        resolved = (vault_root / rel_path).resolve()
+        if not resolved.is_relative_to(vault_root.resolve()):
+            raise PathTraversalError(rel_path)
     reflectionPrompts:
-      - "How does the Confused Deputy vulnerability occur in MCP servers when tool arguments accept `tenant_id` from the LLM instead of `CallerContext` (`09-03`, `09-05`)?"
-      - "Why must indirect prompt injection defense strip zero-width Unicode characters before scanning tool outputs (`09-04`, `09-06`)?"
+      - "Why must an SSRF guard re-validate every HTTP 302 redirect target and unwrap `::ffff:` IPv4-mapped IPv6 addresses (`09-03`, `09-05`)?"
+      - "How do zero-width Unicode characters bypass naive prompt-injection filters, and how does normalization + `<untrusted_data>` framing mitigate it (`09-02`, `09-05`)?"
 
-  - moduleId: "module-10"
-    order: 10
-    phase: 3
-    track: "Track 3: Applied AI, MCP & Agentic Delivery"
+  - moduleId: "module-12"
+    order: 12
+    phase: 2
+    track: "FDE Production: Evals, Security & Infra"
     optional: false
-    title: "Module 10: Agent Orchestration, HITL & CI Evals"
-    subtitle: "Bounded PLAN->ACT->VERIFY state machines, Supervisor->Workers DTO handoffs, SQLite HITL checkpoints & offline CI eval gates"
+    badge: "AI Infra & Gateway"
+    cardTags:
+      - "Fallback"
+      - "Decimal Ledger"
+      - "Breaker"
+      - "SSE Proxy"
+    title: "Module 12: AI System Design, Model Serving & Hardware Infra"
+    subtitle: "LLM gateway fallback cascades, rate limiting, Decimal cost ledger, circuit breaker, idempotency keys, SSE proxy & whiteboard trade-offs"
     shareMode: "linkedin"
     linkedinAngle:
       shareMode: "linkedin"
-      hook: "Unbounded agent loops burn USD budgets and double-execute side effects on container restarts. Bounded state machines, minimal DTO worker handoffs, and idempotent SQLite HITL checkpoints make agents production-safe."
-      pythonInsight: "Following Anthropic's *Building Effective Agents*, production orchestrators use explicit `PLAN -> ACT -> VERIFY -> DONE` budgets, ping-pong detection between workers, `WAITING_APPROVAL` SQLite snapshots keyed by `run_id:step_id`, and offline CI eval regression gates."
+      hook: "Holding a `threading.Lock` across an upstream LLM HTTP call serializes your entire gateway; floating-point token billing drifts silently. Releasing locks before I/O and accounting in `Decimal` keeps serving infra resilient."
+      pythonInsight: "Covers multi-provider fallback cascades, token-bucket rate limiting, exact `Decimal` cost ledgers, lock-safe Circuit Breakers, SHA-256 `Idempotency-Key` deduplication, cancellation-safe SSE proxies, and cloud vs. GPU/TPU/LPU/NPU trade-offs."
       codeComparison: |
-        action_id = f"{run_id}:{step.step_id}"
-        if step.high_impact and action_id not in snapshot.executed_action_ids:
-            snapshot.status = "WAITING_APPROVAL"
-            store.save(snapshot)
-            return snapshot
+        with self._lock:
+            self._check_state()
+        # Lock released BEFORE upstream provider I/O!
+        return await self._transport.send(request, timeout=self.timeout)
     bossLinkedinAngle:
       shareMode: "linkedin"
-      hook: "Multi-agent demos look magical until a worker loop blows your token budget or replays a refund webhook twice. Built a governed triage orchestrator (`10-07`) uniting multi-tenant RAG, hardened MCP, SQLite HITL checkpoints, and CI eval gates."
-      pythonInsight: "Capstone `10-07` brings together all Track 3 invariants: pre-retrieval ACL RAG, hardened MCP tool calls, `Supervisor -> Worker` context isolation, idempotent pause/resume checkpoints, and automated Recall/groundedness/p95/USD CI evals."
+      hook: "Engineered a Multi-Provider Resilient AI Gateway & Serving Router (`12-06`) with cascading fallback, exact `Decimal` USD ledgering, lock-safe Circuit Breaker, idempotency, and cancellation-safe SSE streaming."
+      pythonInsight: "Eliminates real-world gateway failure modes caught in `12-05` PR review: missing timeouts, locks held across I/O, and leaked provider secrets."
       codeComparison: |
-        report = run_eval_suite(dataset, orchestrator, thresholds=EvalThresholds(
-            min_recall_at_k=0.85, min_groundedness=0.90, max_p95_ms=250.0
-        ))
+        cost_usd = (
+            Decimal(prompt_tokens) * model.input_per_1m
+            + Decimal(completion_tokens) * model.output_per_1m
+        ) / Decimal("1000000")
     reflectionPrompts:
-      - "When should you choose a deterministic workflow state machine instead of an open-ended multi-agent loop (`10-01`, `10-02`)?"
-      - "How does keying `executed_action_ids` by `f'{run_id}:{step_id}'` make HITL webhook approvals idempotent across duplicate deliveries (`10-04`, `10-07`)?"
+      - "Why does holding a `threading.Lock` across provider I/O collapse gateway throughput, and how should Circuit Breaker state transitions synchronize instead (`12-03`, `12-05`)?"
+      - "What architectural factors determine whether to deploy on Cloud APIs vs. dedicated GPU/TPU/LPU/NPU serving (`12-04`)?"

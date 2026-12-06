@@ -1,4 +1,0 @@
-hints:
-  - "Before hashing a payload, what variations in key ordering, whitespace, or currency casing could cause two identical requests to produce different digests?"
-  - "How can you make the idempotency lookup, invoice insert, outbox insert, and key insert succeed or fail as a single atomic unit so an IntegrityError leaves no partial rows?"
-  - "Why must OutboxRelay call the external broker before opening the SQLite write transaction that updates outbox_events, and which columns change on success versus failure?"

@@ -1,0 +1,16 @@
+id: "06-06"
+moduleId: "module-06"
+moduleTitle: "Module 6: AI Agents, Tool Use & MCP"
+title: "Boss Fight: Governed MCP & Multi-Agent Customer Operations Runtime"
+objective: "Build an end-to-end Governed MCP & Multi-Agent Customer Operations Runtime uniting JSON-RPC 2.0 MCP, strict schemas, SSRF/path/injection guards, audit logging, typed Supervisor->SubAgent handoffs, Decimal budgets, and idempotent SQLite HITL checkpoints."
+mode: AI_SYSTEMS
+kind: BOSS
+xp: 250
+tags:
+  - "Boss Fight"
+  - "MCP"
+  - "Multi-Agent"
+  - "HITL"
+  - "AppSec"
+  - "AI Systems"
+entryFile: "ops_runtime.py"

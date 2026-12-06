@@ -1,0 +1,77 @@
+id: "05-01"
+moduleId: "module-05"
+moduleTitle: "Module 5: RAG & Grounding on Customer Data"
+title: "Briefing: RAG End-to-End (Embeddings, HNSW, HyDE, ColBERT, GraphRAG & Vectorless)"
+objective: "Master end-to-end RAG architecture: embeddings, ANN/HNSW, sparse vs dense + RRF, ColBERT, HyDE, OCR/image embeddings, Agentic RAG, GraphRAG, Vectorless RAG, and pre-retrieval ACL isolation."
+mode: BRIEFING
+kind: STANDARD
+xp: 50
+tags:
+  - "Briefing"
+  - "RAG"
+  - "HNSW"
+  - "GraphRAG"
+  - "Multi-Tenant"
+assessment:
+  scenario: "You are an FDE designing a multi-tenant enterprise RAG service for customer policies, scanned PDFs, and incident logs where cross-tenant leakage or ungrounded extrapolation is unacceptable."
+  questions:
+    - id: "q-post-acl-leak"
+      prompt: "Why is applying tenant and role ACL checks AFTER top-K hybrid retrieval unsafe in a multi-tenant RAG system?"
+      multi_select: false
+      options:
+        - id: "starvation-and-idf-leak"
+          label: "Foreign-tenant hits can crowd out authorized chunks from top-K, while global BM25 IDF, avgdl, and rank shifts leak corpus term statistics across tenants."
+          is_correct: true
+          explanation: "Pre-retrieval ACL filtering guarantees unauthorized chunks never consume top-K slots and never influence BM25 IDF, avgdl, or RRF rank positions—and the same tenant/role partition must isolate any semantic cache layer."
+        - id: "overfetch-top100-safe"
+          label: "Post-filtering is safe if you over-fetch top-100 globally and drop unauthorized hits in Python, because BM25 IDF depends only on the caller's query terms."
+          is_correct: false
+          explanation: "Over-fetching reduces—but cannot eliminate—top-K starvation on skewed corpora, and global IDF still depends on every tenant's document frequencies rather than only the query."
+        - id: "embeddings-encode-tenant"
+          label: "Dense embeddings encode tenant boundaries in vector norms, so post-filtering only risks leakage when BM25 keyword search is combined with ANN retrieval."
+          is_correct: false
+          explanation: "Cosine similarity measures semantic geometry only and has no awareness of tenant boundaries, RBAC roles, or document visibility; both dense ANN and BM25 require pre-retrieval ACL isolation."
+        - id: "prompt-guard-sufficient"
+          label: "Post-retrieval ACL checks are safe for public and internal documents as long as the system prompt instructs the LLM to ignore unauthorized context blocks."
+          is_correct: false
+          explanation: "Prompt instructions are a soft control—once unauthorized chunks influence retrieval stats or enter the context window, cross-tenant leakage and prompt-injection risks remain."
+    - id: "q-retrieval-paradigms"
+      prompt: "Which statements accurately match advanced RAG paradigms (HNSW, ColBERT, HyDE, GraphRAG, Vectorless RAG, and OCR/multimodal) to their production trade-offs?"
+      multi_select: true
+      options:
+        - id: "colbert-and-vectorless"
+          label: "ColBERT stores per-token embeddings for late MaxSim precision at higher storage cost, while Vectorless RAG walks a hierarchical ToC tree to avoid chunk-boundary splits on structured policies."
+          is_correct: true
+          explanation: "ColBERT bridges bi-encoder speed and cross-encoder precision using token-level MaxSim, while Vectorless RAG preserves whole-section structure for rule-and-exception documents."
+        - id: "graphrag-and-agentic"
+          label: "GraphRAG links entities across documents for multi-hop questions, and Agentic RAG iterates with retrieval tools when a single-shot search is insufficient."
+          is_correct: true
+          explanation: "GraphRAG adds entity-relationship traversal across scattered documents, while Agentic RAG trades extra tool hops for multi-step query refinement."
+        - id: "hyde-always-exact"
+          label: "HyDE is the safest default for exact SKU and error-code lookups because generating a hypothetical answer preserves verbatim identifiers."
+          is_correct: false
+          explanation: "HyDE can hallucinate or alter exact identifiers like SKUs and error codes; sparse BM25 or SQL filtering is far safer for exact-ID lookups."
+        - id: "ocr-never-needed"
+          label: "Standard PDF text extraction automatically recovers text inside scanned images and complex multi-column charts without OCR or multimodal embeddings."
+          is_correct: false
+          explanation: "Scanned pages and embedded charts have no selectable text stream; without OCR or vision-language page embeddings, their facts are invisible to the index."
+    - id: "q-hybrid-rrf-hnsw"
+      prompt: "Why do production RAG pipelines pair pre-filtered HNSW dense search with Okapi BM25 via Reciprocal Rank Fusion (RRF) instead of summing raw scores?"
+      multi_select: true
+      options:
+        - id: "scale-invariance"
+          label: "BM25 produces unbounded positive floats while cosine lies in [-1, 1], so rank-based 1 / (k + rank) avoids brittle score calibration."
+          is_correct: true
+          explanation: "Because unbounded BM25 scores crush [0, 1] cosine scores under direct addition, scale-free RRF (typically k=60) combines rank positions cleanly."
+        - id: "exact-and-semantic"
+          label: "BM25 preserves exact identifiers (error codes, SKUs) that dense vectors blur, while HNSW dense search recovers semantic paraphrases."
+          is_correct: true
+          explanation: "Pairing BM25 (exact lexical match) with dense ANN/HNSW (semantic paraphrases) closes recall gaps before generation."
+        - id: "hnsw-postfilter-perfect"
+          label: "Running an HNSW scan across all tenants and filtering afterward always returns the exact top-K authorized neighbors with zero recall loss."
+          is_correct: false
+          explanation: "Post-filtering an approximate HNSW graph scan can discard most visited candidates for small tenants, collapsing recall unless partitioned or using iterative scans."
+        - id: "minmax-per-query-safe"
+          label: "Per-query min-max normalization scales BM25 to [0, 1] calibrated probabilities that can always be added directly to cosine similarity."
+          is_correct: false
+          explanation: "Per-query min-max normalization stretches even a weak top BM25 hit to 1.0, amplifying noisy keyword matches."

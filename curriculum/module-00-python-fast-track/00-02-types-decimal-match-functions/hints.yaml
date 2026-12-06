@@ -1,4 +1,0 @@
-hints:
-  - "Pattern Orientation: Why can a boolean like `True` sneak past an integer pattern capture in `match/case`, and how can a pattern guard exclude booleans before checking the volume threshold?"
-  - "Precision & Error Flow: Which values in `quote_charge` need `ROUND_HALF_UP` cent quantization before computing `net`, and how do you preserve the original `InvalidOperation` cause when rejecting invalid `amount_str` inputs?"
-  - "Signature Safety: How do keyword-only parameters prevent positional mix-ups for `override_rate` and `tags`, and how can you ensure mutating the returned `tags` list never leaks into subsequent calls?"

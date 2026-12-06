@@ -1,0 +1,4 @@
+hints:
+  - "In ApiKeyStore.authenticate, always run _verify_scrypt(raw_secret, self._dummy_hash) when key_id is absent so invalid key lookups take the same time as valid ones."
+  - "In EnterpriseTrustGateway.call_tool, validate arguments with FetchArgs/ReadFileArgs/DeleteArtifactArgs (extra='forbid'), check approved_side_effects before delete_artifact, and record an AuditEntry for both ALLOWED and BLOCKED outcomes."
+  - "In create_gateway_app, scope GET /audit strictly to caller.tenant_id and map GatewayPolicyError containing 'approval' to HTTP 403 and other policy errors to HTTP 400."

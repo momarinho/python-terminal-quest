@@ -1,4 +1,0 @@
-hints:
-- "Compare the happy-path smoke tests noted in pr_notes.md against the trust boundaries in app.py: which routes accept an object ID or file path without scoping to the authenticated tenant, and what internal details leak on HTTP 400?"
-- "In guards.py, why can naive string-prefix path checks and unguarded IP attribute lookups fail against sibling directories, symlinks, empty DNS responses, or IPv4-mapped IPv6 addresses?"
-- "Trace fetch_with_redirects across multiple hops: what destination address is passed to http_fetch, how are redirect headers and next-hop URLs handled, and how do you stop a redirect or DNS rebind from reaching an internal host?"

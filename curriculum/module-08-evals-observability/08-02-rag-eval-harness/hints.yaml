@@ -1,0 +1,4 @@
+hints:
+  - "Retrieval Bounds & Validation: In `compute_recall_at_k` and `compute_mrr_at_k`, what `ValueError` guards must run before slicing `retrieved_ids[:k]`, and why should `expected_ids` be deduplicated into a set?"
+  - "Fail-Closed Citation Faithfulness: Why must `compute_citation_faithfulness` return `0.0` immediately when `cited_doc_ids` is empty or when any cited ID is absent from `context_snippets`, before comparing `_TOKEN_RE` non-stopword tokens?"
+  - "Suite Alignment & Gate Keys: In `evaluate_rag_suite`, what mismatches between `cases` and `observations` must raise `ValueError`, how do you keep USD math exact in `Decimal`, and which exact gate names must be appended to `failed_gates`?"

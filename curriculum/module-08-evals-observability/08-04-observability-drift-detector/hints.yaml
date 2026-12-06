@@ -1,0 +1,4 @@
+hints:
+  - "ContextVar Isolation & Reset: Why must `TelemetryCollector.trace` and `TelemetryCollector.span` store reset tokens from `ContextVar.set(...)` and call `ContextVar.reset(token)` inside `finally` blocks?"
+  - "Recording Failed Spans: When an exception is raised inside `with collector.span(...)`, capture `status = 'ERROR'` and `error_type = type(exc).__name__`, still record `duration_ms` and any `SpanHandle` token/cost usage in `finally`, and re-raise the original exception."
+  - "PSI Binning & Drift Diagnosis: In `detect_data_drift`, clamp out-of-range `current_scores` into edge bins `[0, num_bins - 1]`, floor bin proportions with `1e-6` before `math.log(curr_p / base_p)`, and map `(drifted, data_drifted)` to the four exact diagnosis strings."

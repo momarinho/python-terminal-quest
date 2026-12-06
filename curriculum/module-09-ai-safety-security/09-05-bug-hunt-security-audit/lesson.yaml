@@ -1,0 +1,15 @@
+id: "09-05"
+moduleId: "module-09"
+moduleTitle: "Module 9: AI Safety, Guardrails & Enterprise Security"
+title: "Bug Hunt: Pre-Go-Live Security Audit (BOLA, SSRF Redirects & Indirect Injection)"
+objective: "Audit pr_notes.md and gateway_audit.py to fix three silent security flaws: cross-tenant BOLA on export, SSRF 302 redirect bypass, and unsanitized indirect prompt injection in tool output."
+mode: BUG_HUNT
+kind: STANDARD
+xp: 150
+entryFile: gateway_audit.py
+runtime: WEB_INTEGRATION
+tags:
+  - "Bug Hunt"
+  - "BOLA"
+  - "SSRF"
+  - "Prompt Injection"

@@ -1,4 +1,0 @@
-hints:
-  - "Redaction vs. Accounting Order: What happens to token counts, reserved USD estimates, and history-trimming decisions if PII placeholders have a different character length than the raw secrets?"
-  - "Mandatory vs. Optional Segments: Which parts of the prompt must be budgeted first before evaluating history turns, and how do configuration errors (ValueError) differ from capacity failures (BudgetExceededError)?"
-  - "Recency vs. Chronology: If you inspect candidate history turns from newest to oldest under dual token and Decimal USD ceilings, what order must the final message list restore before returning?"

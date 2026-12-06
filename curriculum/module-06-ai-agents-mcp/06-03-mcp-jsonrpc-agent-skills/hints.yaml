@@ -1,0 +1,4 @@
+hints:
+  - "In MCPServer.handle_request, check jsonrpc=='2.0' and non-empty method first, return None for notifications (no 'id'), set _initialized on 'initialize', and reject tools/* or resources/read with INVALID_REQUEST (-32600) until initialized."
+  - "In _handle_tool_call, catch ToolExecutionError to return a normal result with isError=True, while unknown tools or bad arguments return INVALID_PARAMS (-32602)."
+  - "In SkillLoader, parse YAML frontmatter between the first two '---' lines for Level 1 discovery, return the stripped body after the second '---' for Level 2, and use Path.resolve().is_relative_to() in load_reference to block traversal."

@@ -1,4 +1,0 @@
-hints:
-  - "Layer the two protections cleanly: enforce the sliding-window rate limit before serving `/products/{sku}`, and separate cache-aside reads (`X-Cache: HIT` vs `MISS`) from explicit cache invalidation on writes."
-  - "In `SlidingWindowRateLimiter.allow`, evict timestamps older than or equal to the window cutoff from the left of the client's `deque` before checking the limit; when rejecting, round up the wait time until the oldest remaining timestamp expires."
-  - "Check the endpoint edge cases: default missing `X-Client-ID` headers to `\"anon\"`, attach `Retry-After` (minimum `1` second) on `429` responses, avoid caching `404` misses on `GET`, and delete the SKU cache key after a successful `PUT`."

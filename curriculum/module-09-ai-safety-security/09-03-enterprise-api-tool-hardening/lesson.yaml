@@ -1,0 +1,14 @@
+id: "09-03"
+moduleId: "module-09"
+moduleTitle: "Module 9: AI Safety, Guardrails & Enterprise Security"
+title: "Enterprise API & Tool Hardening: BOLA, scrypt, SSRF & Path Confinement"
+objective: "Implement timing-safe scrypt authentication, strict extra='forbid' schemas with 404 BOLA tenant isolation, DNS-resolved SSRF guards blocking ::ffff:169.254.169.254, and symlink-safe path confinement."
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 100
+entryFile: hardening.py
+tags:
+  - "AppSec"
+  - "OWASP API"
+  - "SSRF"
+  - "BOLA"

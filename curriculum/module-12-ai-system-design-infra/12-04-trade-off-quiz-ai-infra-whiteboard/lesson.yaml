@@ -1,0 +1,76 @@
+id: "12-04"
+moduleId: "module-12"
+moduleTitle: "Module 12: AI System Design, Serving & Hardware Infra"
+title: "Whiteboard Architecture: Cloud API vs. GPU/TPU/LPU/NPU, Residency & Blast Radius"
+objective: "Evaluate customer architecture trade-offs across Cloud APIs, self-hosted GPUs, TPUs, LPUs, on-device NPUs, data residency, and blast-radius isolation."
+mode: TRADE_OFF_QUIZ
+kind: STANDARD
+xp: 100
+tags:
+  - "Whiteboard"
+  - "Architecture Trade-Offs"
+  - "Data Residency"
+  - "Blast Radius"
+assessment:
+  scenario: "You are standing at a whiteboard with three enterprise customer architects designing AI infrastructure for healthcare, real-time voice, and multi-tenant SaaS."
+  questions:
+    - id: "q-clinical-tablet-residency"
+      prompt: "A hospital network wants an AI assistant on nurses' tablets to summarize vitals and draft short notes inside basements with zero Wi-Fi and strict HIPAA zero-egress rules. Which architecture fits best?"
+      multi_select: false
+      options:
+        - id: "on-device-npu-int4"
+          label: "Deploy a 3B–4B INT4-quantized model running on the tablet's on-device NPU with local storage and zero cloud egress."
+          is_correct: true
+          explanation: "An on-device NPU satisfies offline zero-Wi-Fi operation, strict zero-egress HIPAA residency, and low battery draw for short summarization."
+        - id: "cloud-frontier-api"
+          label: "Call a public frontier Cloud API over cellular fallback whenever tablet Wi-Fi drops."
+          is_correct: false
+          explanation: "Basement dead zones break cellular connectivity too, and public APIs violate the strict zero-egress constraint."
+        - id: "self-hosted-tpu-pod"
+          label: "Provision a multi-rack TPU pod in the hospital's central datacenter and stream tokens over WebSockets."
+          is_correct: false
+          explanation: "A datacenter TPU pod cannot serve tablets when Wi-Fi is unavailable and is wildly over-provisioned for short nurse notes."
+        - id: "lpu-cluster-gateway"
+          label: "Route tablet requests through an external LPU cluster to minimize decode TPOT."
+          is_correct: false
+          explanation: "External LPU clusters still require network connectivity and leave the device boundary, failing both offline and zero-egress requirements."
+    - id: "q-voice-agent-latency"
+      prompt: "A customer's live voice support agent requires <150ms TTFT and >150 tokens/sec decode speed on a 8B–70B open-weights model, with strict EU VPC residency. What serving architecture should you propose?"
+      multi_select: false
+      options:
+        - id: "eu-vpc-lpu-or-quantized-gpu"
+          label: "Deploy inside the EU VPC on SRAM-first LPUs (or FP8/INT4 tensor-parallel GPUs with vLLM chunked prefill) behind a regional gateway."
+          is_correct: true
+          explanation: "EU VPC hosting satisfies residency, while SRAM-first LPUs or FP8/INT4 tensor-parallel GPUs with chunked prefill deliver the low TTFT and high decode speed needed for voice."
+        - id: "us-east-cloud-api"
+          label: "Route all EU voice audio transcripts to a US-East multi-tenant Cloud API for frontier reasoning."
+          is_correct: false
+          explanation: "Cross-region US-East routing violates EU VPC residency and adds trans-Atlantic network RTT to TTFT."
+        - id: "nightly-tpu-batch"
+          label: "Queue voice turns into a TPU batch inference pipeline running every 5 seconds."
+          is_correct: false
+          explanation: "Batching on a 5-second cadence destroys conversational voice latency, even if TPU throughput is high."
+        - id: "browser-cpu-wasm"
+          label: "Run an unquantized 70B model in the customer's browser CPU via WebAssembly."
+          is_correct: false
+          explanation: "A 70B unquantized model exceeds browser memory by an order of magnitude and cannot achieve >150 tok/s on CPU."
+    - id: "q-blast-radius-isolation"
+      prompt: "Which two gateway controls best contain blast radius when a single tenant runs a buggy retry loop during an upstream provider outage? (Select all that apply.)"
+      multi_select: true
+      options:
+        - id: "per-tenant-rate-and-usd-cap"
+          label: "Enforce per-tenant sliding-window rate limits and Decimal USD caps at the gateway edge before dispatching upstream calls."
+          is_correct: true
+          explanation: "Per-tenant rate and USD caps isolate a single noisy tenant so its retry storm cannot exhaust shared upstream quotas or budget."
+        - id: "per-provider-circuit-breaker"
+          label: "Wrap each upstream provider in its own Circuit Breaker that trips OPEN and cascades healthy tenants to a backup provider."
+          is_correct: true
+          explanation: "Per-provider circuit breakers fast-fail degraded upstreams instead of piling up blocked worker threads across all tenants."
+        - id: "shared-global-mutex"
+          label: "Protect all upstream HTTP calls with a single global threading.Lock so only one tenant request executes at a time."
+          is_correct: false
+          explanation: "Holding a global lock across I/O turns one slow upstream call into a total platform outage for every tenant."
+        - id: "disable-client-timeouts"
+          label: "Set upstream HTTP connect and read timeouts to None so slow provider responses eventually succeed."
+          is_correct: false
+          explanation: "Missing timeouts pin worker threads/connections indefinitely during brownouts, causing cascading pool exhaustion."

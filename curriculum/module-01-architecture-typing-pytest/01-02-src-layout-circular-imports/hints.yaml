@@ -1,4 +1,0 @@
-hints:
-  - "Trace the import graph across `domain.py`, `ports.py`, and `service.py`—which layer is creating the cycle by reaching upward into a higher layer?"
-  - "If `ports.py` only mentions a domain class in a type annotation, how can you defer annotation evaluation so `ports.py` never loads `domain.py` at runtime? What invariant should `ShipmentOrder` reject right after initialization?"
-  - "Check your `DispatchService` boundaries: what happens when inputs carry leading/trailing whitespace, or when a caller mutates the list returned by `booked_history()`?"

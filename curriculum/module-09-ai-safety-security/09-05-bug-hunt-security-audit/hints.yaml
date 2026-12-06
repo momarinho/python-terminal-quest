@@ -1,0 +1,4 @@
+hints:
+  - "Inspect GET /records/{record_id}/export: it currently skips the tenant_id/owner_id ownership check that GET /records/{record_id} performs."
+  - "In fetch_with_redirects, call validate_outbound_url on urljoin(current_url, location) at every 301/302/303/307/308 hop before invoking fetcher again."
+  - "In POST /tools/fetch, pass the fetched body through sanitize_tool_output(body, source=f'http:{safe_target.host}') instead of returning raw response text."

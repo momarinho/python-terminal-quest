@@ -1,4 +1,0 @@
-hints:
-  - "Why must zero-width characters and non-printable control bytes be stripped before running injection regexes, and why should `source` itself be sanitized before interpolating into `<untrusted_data>`?"
-  - "In `validate_http_target`, why does checking `ipv4_mapped` require verifying the address is an `IPv6Address` first, and why must redirect targets in `safe_http_fetch` be resolved and re-validated before calling `fetcher`?"
-  - "In `read_confined_file`, why is checking `resolve().is_relative_to(...)` alone insufficient without walking each path segment for symlinks, and in what order should extension/confinement checks run relative to `FileNotFoundError`?"

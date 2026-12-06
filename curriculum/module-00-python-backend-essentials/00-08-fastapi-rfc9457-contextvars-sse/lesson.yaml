@@ -1,0 +1,15 @@
+id: "00-08"
+moduleId: "module-00"
+moduleTitle: "Module 0: Python & Backend Essentials"
+title: "Production FastAPI: Layered Service, RFC 9457, contextvars & SSE"
+objective: "Build a layered FastAPI service with Protocol DI, RFC 9457 application/problem+json handlers, X-Request-ID contextvars middleware, and Last-Event-ID SSE streaming."
+mode: FASTAPI
+kind: STANDARD
+xp: 175
+tags:
+  - "Appendix"
+  - "FastAPI"
+  - "RFC 9457"
+  - "contextvars"
+  - "SSE"
+entryFile: "app.py"

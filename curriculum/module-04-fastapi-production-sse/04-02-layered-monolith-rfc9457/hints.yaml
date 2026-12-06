@@ -1,4 +1,0 @@
-hints:
-  - "How should `TicketService` report conflicts, forbidden access, and missing tickets while keeping `errors.py` and `service.py` completely free of `fastapi` and `starlette` imports?"
-  - "Where should `DomainProblemError` and `RequestValidationError` be translated into `application/problem+json` responses? Centralize both handlers inside `register_problem_handlers` in `app.py` so every error includes `type`, `title`, `status`, `detail`, and `instance` (plus `errors` on validation failures)."
-  - "Check two wiring details: make sure `get_service` receives the repository through `Depends(get_repo)` so `app.dependency_overrides` can swap it in tests, and verify `TicketService.get_ticket` enforces the `\"restricted\"` guard before checking the repository."

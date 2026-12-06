@@ -1,4 +1,0 @@
-hints:
-  - "Durable Persistence: How can `SqliteCheckpointStore.save` atomically replace an existing `run_id` row with serialized `CheckpointSnapshot` JSON and a UTC ISO-8601 timestamp, while `load` distinguishes missing rows with `CheckpointNotFoundError`?"
-  - "Interrupt Boundary: Why must `HitlWorkflowEngine` generate a deterministic `action_id` per `(run_id, step_id)` and persist `WAITING_APPROVAL` *before* invoking `executor.execute(...)` on a `high_impact=True` step?"
-  - "Idempotent Replay & Bounds: On `resume()`, which terminal `(status, approve)` combinations must return immediately without side effects, and what index/step-ID checks prevent `IndexError` or mismatched replays before executing the approved step?"

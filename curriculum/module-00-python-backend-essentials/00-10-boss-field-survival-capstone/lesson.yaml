@@ -1,0 +1,16 @@
+id: "00-10"
+moduleId: "module-00"
+moduleTitle: "Module 0: Python & Backend Essentials"
+title: "Boss: Production Python Field Survival Capstone"
+objective: "Combine Decimal/Protocol typing, bounded asyncio timeouts, FastAPI RFC 9457 endpoints, SSE streaming, and clean lifespan shutdown into a unified production service."
+mode: PYTEST_TDD
+kind: BOSS
+xp: 200
+tags:
+  - "Appendix"
+  - "Boss"
+  - "Typing"
+  - "asyncio"
+  - "FastAPI"
+  - "SSE"
+entryFile: "capstone.py"

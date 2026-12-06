@@ -282,6 +282,7 @@ export const ModuleBranchBand: React.FC<ModuleBranchBandProps> = ({
             isDone={isDone}
             isActive={isActive}
             isWeb={isWeb}
+            badge={module.badge}
             isActiveMarker={isActiveMarker}
             heroTier={heroTier}
             isSelected={isHubSelected}
@@ -317,6 +318,7 @@ export const ModuleBranchBand: React.FC<ModuleBranchBandProps> = ({
               isDone={isDone}
               isActive={isActive}
               isWeb={isWeb}
+              badge={module.badge}
               isActiveMarker={isActiveMarker}
               heroTier={heroTier}
               isSelected={isHubSelected}
@@ -368,6 +370,7 @@ interface ModuleSpineNodeProps {
   isDone: boolean;
   isActive: boolean;
   isWeb: boolean;
+  badge?: string | null;
   isActiveMarker: boolean;
   heroTier: number;
   isSelected: boolean;
@@ -385,6 +388,7 @@ const ModuleSpineNode = React.forwardRef<HTMLButtonElement, ModuleSpineNodeProps
       isDone,
       isActive,
       isWeb,
+      badge,
       isActiveMarker,
       heroTier,
       isSelected,
@@ -438,10 +442,18 @@ const ModuleSpineNode = React.forwardRef<HTMLButtonElement, ModuleSpineNodeProps
           <span className={`text-xs font-semibold ${isDone ? 'text-[#2DD4A0]' : 'text-[#F5B942]'}`}>
             {modNumLabel}
           </span>
-          {isWeb && (
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#2DD4A0]/12 text-[#2DD4A0]">
-              <PixelBoltIcon className="w-2.5 h-2.5" />
-              <span>Web & AI</span>
+          {(badge || isWeb) && (
+            <span
+              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                isWeb ? 'bg-[#2DD4A0]/12 text-[#2DD4A0]' : 'bg-[#38BDF8]/12 text-[#38BDF8]'
+              }`}
+            >
+              {isWeb ? (
+                <PixelBoltIcon className="w-2.5 h-2.5" />
+              ) : (
+                <PixelPythonIcon className="w-2.5 h-2.5" />
+              )}
+              <span>{badge || 'Web & AI'}</span>
             </span>
           )}
         </div>

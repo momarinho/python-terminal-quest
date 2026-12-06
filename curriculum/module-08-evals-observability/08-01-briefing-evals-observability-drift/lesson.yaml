@@ -1,0 +1,97 @@
+id: "08-01"
+moduleId: "module-08"
+moduleTitle: "Module 8: Evals, Observability & Drift"
+title: "Briefing: Evals, Observability, LLM-as-a-Judge & Drift"
+objective: "Understand the AI evaluation pyramid, RAG and agent trajectory metrics, LLM-as-a-Judge bias mitigation, contextvars-based trace/span observability, and Data vs. Concept Drift."
+mode: BRIEFING
+kind: STANDARD
+xp: 50
+tags:
+  - "Briefing"
+  - "Evals"
+  - "LLM-as-a-Judge"
+  - "Observability"
+  - "Drift"
+assessment:
+  scenario: "You are leading the production readiness review for an enterprise RAG + tool-calling support assistant. Stakeholders cite high public MMLU scores, while recent shadow traffic shows inconsistent multi-step tool runs, rising token bills, and shifting customer topics."
+  questions:
+    - id: "q1-eval-pyramid-and-pass-metrics"
+      prompt: "Why do FDEs pair deterministic CI assertions with distinct pass@k and pass^k metrics rather than relying on public benchmarks or single-run averages?"
+      multi_select: false
+      options:
+        - id: "domain-golden-and-consistency"
+          label: "Public benchmarks saturate and miss customer schemas, while pass^k exposes flaky regressions across repeated trials that single-run averages or pass@k hide."
+          is_correct: true
+          explanation: "Domain golden suites test actual customer schemas and edge cases; pass@k measures capability (at least one success in k trials), whereas pass^k measures production reliability (all k trials succeed)."
+        - id: "public-benchmarks-predict-acl"
+          label: "Public benchmarks accurately predict domain tool accuracy, but they run too slowly in CI pipelines compared to single-trial pass@k checks."
+          is_correct: false
+          explanation: "Public leaderboards suffer from saturation and contamination and do not test domain-specific schemas, ACLs, or multi-step tool policies."
+        - id: "pass-at-k-stricter-than-power"
+          label: "pass@k is strictly harder to pass than pass^k because it requires every sampled trajectory in k trials to match the exact reference tool order."
+          is_correct: false
+          explanation: "The opposite is true: pass@k only needs at least one success in k trials, while pass^k requires all k trials to succeed."
+        - id: "llm-judge-replaces-deterministic"
+          label: "LLM-as-a-Judge graders eliminate the need for deterministic Recall@K and citation checks by scoring retrieval and prose in a single cheaper pass."
+          is_correct: false
+          explanation: "Code-based deterministic graders are faster, cheaper, and objective for retrieval, schema, and citation checks; LLM judges complement them for open-ended quality."
+    - id: "q2-judge-biases"
+      prompt: "Which two practices directly mitigate LLM-as-a-Judge biases when scoring open-ended assistant responses?"
+      multi_select: true
+      options:
+        - id: "pairwise-order-swapping"
+          label: "Evaluate pairwise candidates in both (A, B) and (B, A) orderings and treat disagreements as ties to neutralize position bias."
+          is_correct: true
+          explanation: "Position bias causes judges to favor the first or last slot; requiring agreement across swapped orderings prevents slot preference from skewing results."
+        - id: "human-calibration-set"
+          label: "Calibrate judge scores against a human-annotated golden set using MAE, systematic bias, and exact agreement before trusting automated scores."
+          is_correct: true
+          explanation: "Comparing judge outputs against human ground truth surfaces systematic leniency/harshness and rubric drift before model-based scores gate releases."
+        - id: "reward-longer-responses"
+          label: "Instruct the judge to prefer detailed multi-paragraph answers over brief ones so verbosity bias cancels out missing citations."
+          is_correct: false
+          explanation: "Rewarding length amplifies verbosity bias rather than mitigating it; rubrics should score accuracy and conciseness explicitly."
+        - id: "same-model-self-grade"
+          label: "Use the exact same model checkpoint that generated the response as the uncalibrated judge so formatting conventions always align."
+          is_correct: false
+          explanation: "Self-grading without human calibration reinforces self-enhancement bias and shared blind spots."
+    - id: "q3-observability-contextvars"
+      prompt: "When instrumenting an async/sync Python AI pipeline with Trace -> Span observability, why should trace_id and parent_span_id live in contextvars.ContextVar rather than global module variables?"
+      multi_select: false
+      options:
+        - id: "isolated-concurrent-correlation"
+          label: "ContextVar isolates trace and parent-span stacks per concurrent request/task and restores prior state via reset tokens in finally blocks."
+          is_correct: true
+          explanation: "Global variables corrupt parent-child span links across concurrent requests; ContextVar propagates cleanly across call stacks and resets deterministically even when exceptions occur."
+        - id: "contextvars-auto-redact-pii"
+          label: "ContextVar automatically encrypts prompt attributes and strips PII from tool outputs before spans are exported to storage."
+          is_correct: false
+          explanation: "ContextVar manages execution-context propagation only; PII redaction and attribute sanitization must be implemented explicitly."
+        - id: "globals-block-json-serialization"
+          label: "Module-level globals cannot store string trace IDs or Decimal cost values when FastAPI serializes span records."
+          is_correct: false
+          explanation: "Globals can hold strings and Decimals, but they fail under concurrency because interleaved requests overwrite each other's active trace state."
+        - id: "contextvars-bypass-retry-metering"
+          label: "ContextVar skips recording failed or retried LLM calls so transient timeouts do not inflate p95 latency metrics."
+          is_correct: false
+          explanation: "Every attempt—including failed and retried calls—must be recorded as a span so retry cost leaks and latency spikes remain visible."
+    - id: "q4-data-vs-concept-drift"
+      prompt: "Which two statements accurately distinguish Data Drift from Concept Drift in a deployed AI system?"
+      multi_select: true
+      options:
+        - id: "data-drift-input-shift"
+          label: "Data Drift occurs when incoming query or document distributions shift (measurable via PSI), even before ground-truth labels are collected."
+          is_correct: true
+          explanation: "Data drift tracks shifts in input or score distributions (e.g., via Population Stability Index) and serves as an early warning signal."
+        - id: "concept-drift-mapping-shift"
+          label: "Concept Drift occurs when the mapping from inputs to expected outputs changes (e.g., updated business policies or silent model regressions), dropping golden-set accuracy."
+          is_correct: true
+          explanation: "Concept drift means what counts as a correct answer has changed—or the model's input-to-output behavior regressed—requiring updated golden sets or model/prompt fixes."
+        - id: "psi-measures-policy-change"
+          label: "A low PSI on incoming query lengths guarantees zero Concept Drift even after a customer rewrites its refund policy."
+          is_correct: false
+          explanation: "Input distributions can stay identical while business rules or target labels change completely; Concept Drift requires outcome/accuracy monitoring."
+        - id: "concept-drift-only-tokenizer"
+          label: "Concept Drift refers exclusively to UTF-8 encoding mismatches in the embedding tokenizer and never affects deterministic rule engines."
+          is_correct: false
+          explanation: "Concept Drift is a semantic shift in the input-to-target relationship, not a character-encoding bug."

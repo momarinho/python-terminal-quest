@@ -1,0 +1,15 @@
+id: "00-04"
+moduleId: "module-00"
+moduleTitle: "Module 0: Python & Backend Essentials"
+title: "Pydantic v2 Boundaries (TypeAdapter, ConfigDict, SecretStr) & pytest Fakes"
+objective: "Validate discriminated unions with TypeAdapter, enforce extra='forbid' and SecretStr masking on AppSettings, and build Protocol-backed Fakes, Stubs, and Spies."
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 125
+tags:
+  - "Appendix"
+  - "Pydantic v2"
+  - "TypeAdapter"
+  - "SecretStr"
+  - "pytest Fakes"
+entryFile: "events_schema.py"

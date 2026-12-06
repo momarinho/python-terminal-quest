@@ -1,4 +1,0 @@
-hints:
-  - "Start by matching each workload to its boundary: why must the hashing helper live at module top level for multiprocessing, while blocking I/O tasks share a thread pool and preserve submission order?"
-  - "For ThreadSafeCounter, why is guarding only mutations insufficient when another thread reads the property concurrently? And in resilient batch execution, what happens to remaining futures if you handle exceptions per future rather than letting the first failure abort collection?"
-  - "Before starting memory tracing in profile_memory_peak, ask whether an outer profiler might already have tracing active: how should peak reset vs. teardown in a finally block differ depending on who started the session?"

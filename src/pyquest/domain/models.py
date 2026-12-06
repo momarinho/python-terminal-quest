@@ -61,6 +61,8 @@ class ModuleMeta(CamelModel):
     subtitle: str = ""
     track: str | None = None
     optional: bool = False
+    badge: str | None = None
+    card_tags: list[str] = Field(default_factory=list)
     insight: ModuleInsight | None = None
 
 
@@ -252,6 +254,8 @@ class ModuleGroup(CamelModel):
     subtitle: str = ""
     track: str | None = None
     optional: bool = False
+    badge: str | None = None
+    card_tags: list[str] = Field(default_factory=list)
     title: str
     total_lessons: int
     completed_lessons: int

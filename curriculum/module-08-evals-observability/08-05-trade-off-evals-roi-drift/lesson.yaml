@@ -1,0 +1,96 @@
+id: "08-05"
+moduleId: "module-08"
+moduleTitle: "Module 8: Evals, Observability & Drift"
+title: "Trade-Off Quiz: Baselines, Shadow Mode & Drift Diagnosis"
+objective: "Make sound FDE trade-off decisions on establishing baselines before coding, defining shadow-mode go-live gates, proving enterprise ROI, and diagnosing drift vs. model regressions."
+mode: TRADE_OFF_QUIZ
+kind: STANDARD
+xp: 75
+tags:
+  - "Trade-Offs"
+  - "Enterprise ROI"
+  - "Shadow Mode"
+  - "Drift Diagnosis"
+assessment:
+  scenario: "An enterprise insurance client wants your FDE team to automate claims triage. Their VP of Operations asks how you will prove ROI in 4 weeks, decide when the system is safe for live traffic, and debug accuracy drops after launch."
+  questions:
+    - id: "q1-baseline-before-coding"
+      prompt: "Decision A: On day 1 of the engagement, stakeholders push you to immediately build a multi-agent RAG orchestrator. What is the highest-leverage first step?"
+      multi_select: false
+      options:
+        - id: "golden-suite-and-baseline"
+          label: "Collect 25–50 real historical tickets, measure the incumbent process's accuracy, latency, and unit cost, and benchmark a simple baseline before adding complexity."
+          is_correct: true
+          explanation: "Establishing a measurable baseline on real customer tasks lets you prove incremental ROI for every added component (retrieval, reranking, or multi-step agents) and prevents over-engineering."
+        - id: "build-multi-agent-first"
+          label: "Deploy a multi-agent supervisor immediately and collect the first baseline metrics after 30 days of live customer traffic."
+          is_correct: false
+          explanation: "Without an upfront baseline and golden suite, you cannot tell whether the multi-agent architecture helps or hurts compared to a simple prompt or the legacy workflow."
+        - id: "use-synthetic-only"
+          label: "Generate 500 synthetic tickets with an LLM and use them as the sole ROI benchmark without inspecting real customer claims."
+          is_correct: false
+          explanation: "Synthetic-only suites miss messy real-world schemas, edge cases, and domain exceptions, leading to inflated confidence and poor production transfer."
+        - id: "optimize-p95-before-accuracy"
+          label: "Spend week 1 tuning async connection pools and token streaming latency before defining what a correct triage decision looks like."
+          is_correct: false
+          explanation: "Optimizing latency before defining correctness (Definition of Done) risks shipping fast, confident wrong answers."
+    - id: "q2-shadow-mode-go-live"
+      prompt: "Decision B: Your offline golden suite passes. Before turning on live automated triage for policyholders, you run in shadow mode for 5 days. Which two criteria should gate the go-live decision?"
+      multi_select: true
+      options:
+        - id: "shadow-accuracy-and-grounding"
+          label: "Verified agreement/accuracy against human triage decisions on shadow traffic, with zero ungrounded citations or unauthorized tool calls."
+          is_correct: true
+          explanation: "Shadow mode tests the pipeline against real production inputs; confirming accuracy and safety invariants on live traffic validates that offline golden scores generalize."
+        - id: "shadow-latency-and-cost-roi"
+          label: "Observed p95 latency within SLA and measured Decimal USD cost per ticket (including retries) staying well below the client's ROI savings threshold."
+          is_correct: true
+          explanation: "Enterprise ROI requires net unit-economics improvement; shadow telemetry captures real retry costs and tail latency under production load."
+        - id: "ignore-shadow-outliers"
+          label: "Approve go-live as soon as mean latency meets SLA, excluding failed or retried LLM spans from the unit-cost calculation."
+          is_correct: false
+          explanation: "Tail latency (p95) and retry token spend directly impact user experience and monthly bills; excluding failed spans hides silent cost leaks."
+        - id: "skip-shadow-for-small-prompts"
+          label: "Bypass shadow mode whenever the offline Recall@K exceeds 0.90, since offline golden sets guarantee identical production query distributions."
+          is_correct: false
+          explanation: "Production traffic frequently contains edge-case phrasing, unexpected attachments, and distribution shifts absent from small offline golden sets."
+    - id: "q3-diagnose-drift-vs-regression"
+      prompt: "Decision C: Two months after launch, weekly human audits show claim-triage accuracy dropped from 94% to 78%. Your frozen CI golden suite still passes at 96%, while input PSI jumped to 0.34 after a new flood-insurance product launched. What is the root cause?"
+      multi_select: false
+      options:
+        - id: "data-drift-new-product"
+          label: "Data Drift: live inputs shifted to an uncovered product distribution (high PSI), while existing golden-suite capabilities remain intact."
+          is_correct: true
+          explanation: "A high PSI combined with a passing frozen golden suite signals Data Drift—the model/harness hasn't regressed on old tasks, but production traffic now includes new query/document patterns."
+        - id: "upstream-model-regression"
+          label: "Model Regression: the LLM provider silently degraded reasoning weights across all claim types, requiring an immediate prompt rewrite."
+          is_correct: false
+          explanation: "If the provider regressed broadly, the frozen CI golden suite would typically fail as well, and input PSI would remain low."
+        - id: "contextvars-span-leak"
+          label: "Observability Bug: ContextVar trace IDs leaked across async tasks, causing the retriever to return another tenant's documents."
+          is_correct: false
+          explanation: "Telemetry context variables track spans for observability; they do not cause a 0.34 input PSI jump on a new product launch."
+        - id: "verbosity-bias-in-prod"
+          label: "Verbosity Bias: the production judge started preferring shorter answers, which lowered the offline golden suite's Recall@K."
+          is_correct: false
+          explanation: "Recall@K is a deterministic retrieval metric unaffected by LLM-judge verbosity bias, and the offline golden suite is still passing at 96%."
+    - id: "q4-proving-roi-to-buyer"
+      prompt: "Decision D: At the 4-week executive readout, how should you present ROI using your evals and observability data?"
+      multi_select: false
+      options:
+        - id: "delta-vs-baseline-with-guardrails"
+          label: "Present accuracy, time-saved, and net USD cost-per-ticket (including LLM + infra spend) compared directly against the day-1 baseline, alongside CI regression gates."
+          is_correct: true
+          explanation: "Executives buy measurable business impact and operational safety: comparing net unit economics and quality against the day-1 baseline—backed by automated CI gates—proves durable ROI."
+        - id: "show-raw-mmlu-and-tokens"
+          label: "Highlight public MMLU benchmark gains and total prompt tokens processed as the primary proof of business value."
+          is_correct: false
+          explanation: "Public benchmarks and raw token volume are cost/vanity metrics, not customer ROI."
+        - id: "report-pass-at-5-only"
+          label: "Report pass@5 capability scores instead of pass^5 reliability so leadership sees the highest possible success percentage."
+          is_correct: false
+          explanation: "Showing only pass@5 overstates production reliability when customers experience single-attempt runs; reliability-critical workflows must report single-run or pass^k consistency."
+        - id: "hide-abstention-rate"
+          label: "Disable safe abstention fallbacks during the readout week so 100% of claims receive an automated answer regardless of citation faithfulness."
+          is_correct: false
+          explanation: "Forcing ungrounded answers destroys enterprise trust and creates compliance liability; safe abstention on low-evidence cases is a feature, not a defect."

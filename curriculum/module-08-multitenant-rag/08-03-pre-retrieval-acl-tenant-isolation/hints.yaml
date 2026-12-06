@@ -1,4 +1,0 @@
-hints:
-  - "In is_chunk_authorized, which conditions must force a fail-closed False return before checking public, internal, or restricted role rules?"
-  - "In MultiTenantRetriever.add_chunks and search, how do you validate an entire batch atomically before mutating state, and why must BM25 df and avgdl be computed strictly after filtering authorized_chunks(principal)?"
-  - "In build_context_window, how should invalid max_chars budgets be rejected, and what boundary rule applies when the very first formatted '[chunk_id] text' block exceeds max_chars?"

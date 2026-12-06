@@ -1,4 +1,0 @@
-hints:
-  - "Which checks must happen before decoding JSON or mutating state on an inbound webhook, and why does signature verification need constant-time comparison over the raw timestamp-prefixed bytes?"
-  - "How should EventConsumer order its SQLite transaction so a failure inside handler rolls back both the domain write and the deduplication marker, while a retry before next_retry_at avoids burning another attempt?"
-  - "When a poison event reaches max_attempts or an optional jitter callback returns out-of-bounds values, how do you clamp the delay and prevent redeliveries from creating duplicate DLQ records?"

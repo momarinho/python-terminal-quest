@@ -1,4 +1,0 @@
-hints:
-  - "Separate authentication from authorization in `security.py`: when a `Bearer` token is missing, malformed, expired, or fails HS256 claim checks, return `401`; when a valid user's role is not allowed, return `403`."
-  - "What happens to `REQUEST_ID_CTX` if a downstream route raises an exception before the HTTP middleware finishes? Save the token returned when setting `REQUEST_ID_CTX` and always reset it inside a `finally:` block."
-  - "Check two edge cases in `observability.py`: strip incoming `X-Request-ID` values before falling back to a generated UUID, and initialize the tracked status code to `500` before `try:` so unhandled exceptions still emit a log record and increment `errors_total`."

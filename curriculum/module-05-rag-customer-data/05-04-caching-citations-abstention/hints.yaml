@@ -1,0 +1,4 @@
+hints:
+  - "In rag_cache.py, how should EmbeddingCache normalize text keys, and why must SemanticCache partition entries by (tenant_id, frozenset(roles)) while skipping abstained reports?"
+  - "In content_tokens, why should purely numeric tokens bypass the >=4-character length filter alongside non-stopword words?"
+  - "In verify_grounded_answer, why must [chunk_id] markers be stripped from a sentence before measuring claim overlap, and in what priority order must evidence score, citation existence, uncited sentences, and low overlap be evaluated?"

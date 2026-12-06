@@ -1,4 +1,0 @@
-hints:
-  - "Think about responsibility boundaries: why should `PasswordResetService` normalize and verify user existence before touching the token generator or email sender?"
-  - "What should `SpyEmailSender` do during and after `close()`, and how does a generator `@pytest.fixture` guarantee that teardown executes even if a test assertion fails?"
-  - "Look at your `@pytest.mark.parametrize` cases in `test_reset_suite.py`: would your suite still fail if the service forgot to normalize email casing, emailed an unknown address, or returned `True` without recording a delivery?"

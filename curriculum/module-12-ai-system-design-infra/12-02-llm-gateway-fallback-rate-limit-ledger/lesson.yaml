@@ -1,0 +1,14 @@
+id: "12-02"
+moduleId: "module-12"
+moduleTitle: "Module 12: AI System Design, Serving & Hardware Infra"
+title: "Production LLM Gateway: Fallback Cascade, Rate Limiting & Decimal Cost Ledger"
+objective: "Build a production LLM gateway with pre-egress PII scrubbing, per-tenant sliding-window rate limiting, exact Decimal USD cost ledger enforcement, and ordered provider fallback."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 120
+tags:
+  - "LLM Gateway"
+  - "Fallback Cascade"
+  - "Rate Limiting"
+  - "Decimal Ledger"
+entryFile: gateway.py

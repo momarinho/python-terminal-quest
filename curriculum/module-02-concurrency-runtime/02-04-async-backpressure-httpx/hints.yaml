@@ -1,4 +1,0 @@
-hints:
-  - "Consider what happens when a retrying request sleeps while still holding a semaphore permit: how can one flaky upstream endpoint starve unrelated healthy requests under tight concurrency limits?"
-  - "How can you structure the retry loop in fetch_one so the concurrency permit covers only the network attempt and response check, releasing before the backoff sleep runs? And how does TaskGroup let fetch_all run requests concurrently while keeping output order?"
-  - "Verify every failure boundary: what should happen for non-positive concurrency, permanent 4xx errors versus transient gateway statuses or timeouts, invalid or non-object JSON payloads, and preserving cause chains in FetchClientError?"

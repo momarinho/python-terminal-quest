@@ -1,0 +1,15 @@
+id: "08-03"
+moduleId: "module-08"
+moduleTitle: "Module 8: Evals, Observability & Drift"
+title: "Agent Trajectory Evals & Calibrated LLM-as-a-Judge Scorer"
+objective: "Evaluate multi-step agent trajectories (tool accuracy, exact sequence, step efficiency, goal completion) and implement a position-debiased pairwise judge with human calibration."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "AI Systems"
+  - "Agent Evals"
+  - "Trajectory"
+  - "LLM-as-a-Judge"
+  - "Calibration"
+entryFile: "agent_eval.py"

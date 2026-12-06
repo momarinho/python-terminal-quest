@@ -1,0 +1,4 @@
+hints:
+  - "Tool Recall vs. Exact Order: Why does `compute_tool_accuracy` compare deduplicated sets (`expected_sequence` vs `actual_sequence`) while `compute_exact_trajectory` checks exact list equality—and what happens to `compute_step_efficiency` when `actual_steps == 0`?"
+  - "Goal Terms & Alignment: In `evaluate_agent_trajectories`, remember that a case counts as goal-completed only when BOTH `obs.goal_achieved` is True AND every term in `case.required_goal_terms` appears (case-insensitively) in `obs.final_answer`."
+  - "Position-Debiased Pairwise Judge: In `score_pairwise_debiased`, when `judge.compare(response_b, response_a, criterion)` returns `'B'`, which original candidate did the swapped call actually pick? Only return `'A'` or `'B'` when both orderings agree on the same candidate; otherwise return `'TIE'`."

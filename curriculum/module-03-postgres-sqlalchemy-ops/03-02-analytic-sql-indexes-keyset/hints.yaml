@@ -1,4 +1,0 @@
-hints:
-  - "In SQL three-valued logic, why does NOT IN return an empty set when the subquery yields any NULL? Choose an anti-join construct that tests row-by-row existence without tripping on NULLs, and aggregate non-cancelled orders in a CTE before joining customers."
-  - "In create_audit_index, order index columns with equality predicates first and the sort column last so SQLite avoids both a table scan and a temporary B-tree sort. In audit_index_health, inspect row[3] of EXPLAIN QUERY PLAN for index usage vs. full scans."
-  - "For keyset pagination, requesting limit + 1 rows reveals has_more without a separate COUNT(*). On subsequent pages, filter using a row-value comparison on (created_at, id) to handle timestamp ties deterministically, and validate limit >= 1 plus malformed cursors with ValueError."

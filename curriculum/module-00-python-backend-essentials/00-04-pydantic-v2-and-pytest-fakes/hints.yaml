@@ -1,0 +1,4 @@
+hints:
+  - "In events_schema.py, use Annotated[CardChargeEvent | PixTransferEvent | RefundEvent, Field(discriminator='kind')] with TypeAdapter(PaymentPayload), and set model_config = ConfigDict(extra='forbid') on WebhookEnvelope."
+  - "In settings.py, make api_token: SecretStr required (no default), and validate value.get_secret_value().strip() inside @field_validator('api_token')."
+  - "In doubles.py and notifier_service.py, normalize emails with .strip().lower() in both FakeUserRepo and PasswordResetService.request_reset, and have SpyEmailSender.send raise RuntimeError when self.closed is True."

@@ -1,4 +1,0 @@
-hints:
-  - "Start by correlating each alert line in `incident.log` with the corresponding entry point in `server.py`—look at schema permissiveness, subprocess `argv` assembly, outbound URL/redirect validation, and response wrapping."
-  - "Why do `tar`-style CLI tools still interpret positional inputs starting with `'-'` as flags unless an explicit end-of-options marker is present, and why can string checks for `'localhost'` or `'127.0.0.1'` be bypassed via DNS, IPv4-mapped IPv6, or `3xx` redirects?"
-  - "Which two methods return external or stored text back to the model, and why must zero-width obfuscation characters be removed before applying injection redaction rules and `<untrusted_data>` delimiters?"

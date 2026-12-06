@@ -328,71 +328,6 @@ export const RoadmapPage: React.FC<RoadmapPageProps> = ({
 
       {/* Main Skill-Tree Canvas */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 pb-16 space-y-8">
-        {optionalModules.length > 0 && (
-          <section className="rounded-xl border border-[#2DD4A0]/30 bg-[#101B1B] overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setShowFastTrack((prev) => !prev)}
-              className="w-full px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-left hover:bg-white/[0.03] cursor-pointer transition"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <Sparkles className="w-4 h-4 text-[#2DD4A0] shrink-0" />
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[#2DD4A0]">
-                    Appendix // Python 3.13 Essentials
-                  </div>
-                  <div className="text-xs text-slate-400">
-                    {optionalModules[0].module.subtitle ||
-                      'Collapsed by default — minimal syntax refresher so engineers can jump straight into field missions'}
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <span className="px-2.5 py-0.5 rounded-md bg-[#2DD4A0]/15 text-[#A7F3D0] text-xs font-mono font-medium">
-                  {optionalModules[0].module.completedLessons}/{optionalModules[0].module.totalLessons} cleared
-                </span>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#F5B942]">
-                  {showFastTrack ? (
-                    <>
-                      <span>Hide Appendix</span>
-                      <ChevronDown className="w-4 h-4" />
-                    </>
-                  ) : (
-                    <>
-                      <span>Expand Appendix</span>
-                      <ChevronRight className="w-4 h-4" />
-                    </>
-                  )}
-                </span>
-              </div>
-            </button>
-
-            {showFastTrack && (
-              <div className="p-4 sm:p-6 border-t border-[#2DD4A0]/20 space-y-6 bg-[#0D1017]/60">
-                {optionalModules.map(({ module, order, visibleLessons }) => (
-                  <ModuleBranchBand
-                    key={module.id}
-                    module={module}
-                    moduleOrder={order}
-                    lessons={visibleLessons}
-                    compact={viewMode === 'COMPACT'}
-                    isActiveMarker={activeModuleId === module.id}
-                    heroTier={curriculum.hero.tier}
-                    hoveredLessonId={hoveredLessonId}
-                    selectedLessonId={selectedLessonId}
-                    selectedModuleId={selectedModuleId}
-                    onHoverLesson={setHoveredLessonId}
-                    onClickLesson={(lesson, mod) =>
-                      setSelectedNode({ kind: 'lesson', lesson, module: mod })
-                    }
-                    onClickModule={(mod) => setSelectedNode({ kind: 'module', module: mod })}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        )}
-
         {visibleSections.length === 0 && optionalModules.length === 0 ? (
           <div className="rpg-panel p-12 text-center space-y-4">
             <p className="text-sm text-slate-400">No roadmap nodes match the selected filter.</p>
@@ -465,6 +400,71 @@ export const RoadmapPage: React.FC<RoadmapPageProps> = ({
               </section>
             ))}
           </div>
+        )}
+
+        {optionalModules.length > 0 && (
+          <section className="rounded-xl border border-[#2DD4A0]/30 bg-[#101B1B] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowFastTrack((prev) => !prev)}
+              className="w-full px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-left hover:bg-white/[0.03] cursor-pointer transition"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Sparkles className="w-4 h-4 text-[#2DD4A0] shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[#2DD4A0]">
+                    Optional Appendix // Python &amp; Backend Essentials
+                  </div>
+                  <div className="text-xs text-slate-400">
+                    {optionalModules[0].module.subtitle ||
+                      'Collapsed by default — minimal syntax refresher so engineers can jump straight into field missions'}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <span className="px-2.5 py-0.5 rounded-md bg-[#2DD4A0]/15 text-[#A7F3D0] text-xs font-mono font-medium">
+                  {optionalModules[0].module.completedLessons}/{optionalModules[0].module.totalLessons} cleared
+                </span>
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#F5B942]">
+                  {showFastTrack ? (
+                    <>
+                      <span>Hide Appendix</span>
+                      <ChevronDown className="w-4 h-4" />
+                    </>
+                  ) : (
+                    <>
+                      <span>Expand Appendix</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </>
+                  )}
+                </span>
+              </div>
+            </button>
+
+            {showFastTrack && (
+              <div className="p-4 sm:p-6 border-t border-[#2DD4A0]/20 space-y-6 bg-[#0D1017]/60">
+                {optionalModules.map(({ module, order, visibleLessons }) => (
+                  <ModuleBranchBand
+                    key={module.id}
+                    module={module}
+                    moduleOrder={order}
+                    lessons={visibleLessons}
+                    compact={viewMode === 'COMPACT'}
+                    isActiveMarker={activeModuleId === module.id}
+                    heroTier={curriculum.hero.tier}
+                    hoveredLessonId={hoveredLessonId}
+                    selectedLessonId={selectedLessonId}
+                    selectedModuleId={selectedModuleId}
+                    onHoverLesson={setHoveredLessonId}
+                    onClickLesson={(lesson, mod) =>
+                      setSelectedNode({ kind: 'lesson', lesson, module: mod })
+                    }
+                    onClickModule={(mod) => setSelectedNode({ kind: 'module', module: mod })}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
         )}
       </main>
 

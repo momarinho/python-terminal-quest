@@ -1,4 +1,0 @@
-hints:
-  - "Map the four-layer dependency direction first (`config` and `domain` as leaf layers, `ports` guarded against runtime local imports, `service` wiring them together)—do any files import across or upward?"
-  - "In `BillingSettings` and the charge command models, which fields require defaults to be removed, whitespace stripped, or numeric bounds tightened, and how can `ports.py` reference `Receipt` statically without importing `domain` at runtime?"
-  - "Trace the money math and boundary serialization in `BillingOrchestrator.process`: are `subtotal` and `tax` both quantized to cents with `ROUND_HALF_UP` before summing `total`, is the secret unwrapped only at the gateway call, and is the returned receipt JSON-serialized?"

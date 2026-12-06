@@ -1,0 +1,4 @@
+hints:
+  - "In fetch_batch, wrap each job inside async with sem: and async with asyncio.timeout(timeout_sec):, explicitly re-raising asyncio.CancelledError before catching Exception."
+  - "In create_capstone_app, use an @asynccontextmanager async def lifespan(app: FastAPI) that sets app.state.shutting_down = False before yield and sets it to True + calls on_shutdown() inside finally."
+  - "Publish each IngestResult to an EventBroker with history so GET /jobs/events/stream?max_events=... can replay missed events via Last-Event-ID and unsubscribe cleanly in finally."

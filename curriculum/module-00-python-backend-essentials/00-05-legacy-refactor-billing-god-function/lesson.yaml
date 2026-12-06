@@ -1,0 +1,14 @@
+id: "00-05"
+moduleId: "module-00"
+moduleTitle: "Module 0: Python & Backend Essentials"
+title: "Legacy Refactor: Decoupling a Billing God-Function"
+objective: "Lock down legacy behavior with characterization tests, then eliminate module-level mutable globals and hardcoded clocks using Protocol dependency injection without breaking callers."
+mode: LEGACY_REFACTOR
+kind: STANDARD
+xp: 150
+tags:
+  - "Appendix"
+  - "Legacy Refactor"
+  - "Dependency Injection"
+  - "Protocol"
+entryFile: "legacy_billing.py"

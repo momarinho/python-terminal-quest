@@ -1,0 +1,4 @@
+hints:
+  - "In SupervisorOrchestrator.build_worker_task, slice scoped_facts to max_scoped_facts, strip each fact and cap to 200 chars, and bind allowed_tools from WorkerSpec."
+  - "In SupervisorOrchestrator.run, check max_handoffs and UnknownWorkerError first, then check consecutive (target, goal) repeats and alternating (prev_worker, target) edge counts against max_ping_pong."
+  - "In HitlWorkflowEngine, use action_id = f'{run_id}:{step.step_id}' and check action_id not in snapshot.executed_action_ids before calling executor.execute so resumed approvals never double-execute."

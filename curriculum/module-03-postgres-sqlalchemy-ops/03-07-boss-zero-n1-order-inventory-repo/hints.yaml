@@ -1,4 +1,0 @@
-hints:
-  - "To stay within the SELECT query budget in reserve_order and cancel_order, avoid querying Product inside a per-item loop: collect distinct SKUs first, load all matching products in a single IN query, and map them in memory by SKU."
-  - "Think about duplicate SKUs and partial failures in reserve_order: validate every line sequentially against the loaded Product objects before flushing once, and translate SQLAlchemy's optimistic-lock exception into ReservationConflictError."
-  - "Audit every read path for N+1 queries: cancel_order must eager-load Order.lines alongside the batched Product lookup (<= 3 SELECTs total), and list_orders_dto must eager-load Order.lines so listing 25+ orders stays within <= 2 SQL queries."

@@ -1,4 +1,0 @@
-hints:
-  - "Schema Boundary: How can `RoutingDecision` enforce conditional required fields (`DELEGATE` vs `FINISH`) using a Pydantic post-validation hook while rejecting whitespace-only strings?"
-  - "Context & Privilege Isolation: In `build_worker_task()`, which fields belong in `WorkerTaskDTO`, how do you enforce `max_scoped_facts` and the 200-char cap, and where must `allowed_tools` originate?"
-  - "Escalation Order: In `run()`, what checks must happen *before* calling `spec.handler.execute(task)` to distinguish `MAX_HANDOFFS_EXCEEDED`, `UnknownWorkerError`, consecutive repeats, and alternating `A <-> B` ping-pong?"

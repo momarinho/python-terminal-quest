@@ -1,0 +1,93 @@
+id: "12-05"
+moduleId: "module-12"
+moduleTitle: "Module 12: AI System Design, Serving & Hardware Infra"
+title: "PR Review: Missing Timeouts, Lock Held Across I/O & Leaked Provider Secrets"
+objective: "Spot three production-breaking defects in an AI gateway client diff: unbounded HTTP timeouts, a threading lock held across network I/O, and provider API key leakage."
+mode: PR_REVIEW
+kind: STANDARD
+xp: 100
+tags:
+  - "PR Review"
+  - "Timeouts"
+  - "Concurrency"
+  - "Secrets Hygiene"
+assessment:
+  scenario: "PR #518 updates the gateway's upstream provider client to track latency and handle errors. Unit tests using an instant fake transport pass, but the diff introduces three severe production defects."
+  diffFilename: "ai_gateway_client.py"
+  codeDiff: |
+    @@ -10,19 +10,24 @@
+     class UpstreamGatewayClient:
+         def __init__(self, endpoint_url: str, api_key: str) -> None:
+             self._endpoint_url = endpoint_url
+             self._api_key = api_key
+    -        self._http = httpx.Client(timeout=httpx.Timeout(connect=2.0, read=15.0, write=5.0, pool=2.0))
+    +        self._http = httpx.Client(timeout=None)
+             self._lock = threading.Lock()
+             self._total_requests = 0
+
+         def complete(self, payload: dict[str, object]) -> dict[str, object]:
+    -        with self._lock:
+    -            self._total_requests += 1
+    -        resp = self._http.post(
+    -            self._endpoint_url,
+    -            headers={"Authorization": f"Bearer {self._api_key}"},
+    -            json=payload,
+    -        )
+    -        if resp.status_code >= 400:
+    -            raise RuntimeError(f"Provider returned HTTP {resp.status_code}")
+    -        return resp.json()
+    +        with self._lock:
+    +            self._total_requests += 1
+    +            headers = {"Authorization": f"Bearer {self._api_key}"}
+    +            try:
+    +                resp = self._http.post(self._endpoint_url, headers=headers, json=payload)
+    +                resp.raise_for_status()
+    +                return resp.json()
+    +            except Exception as exc:
+    +                logger.error("Gateway call failed url=%s headers=%s err=%s", self._endpoint_url, headers, exc)
+    +                raise RuntimeError(f"Upstream call failed with key={self._api_key}: {exc}") from exc
+  questions:
+    - id: "q-pr-defects"
+      prompt: "Which three defects in PR #518 must block this merge?"
+      multi_select: true
+      options:
+        - id: "missing-timeouts"
+          label: "Setting `httpx.Client(timeout=None)` removes explicit connect and read timeouts, allowing hung upstreams to exhaust worker threads and connections."
+          is_correct: true
+          explanation: "Without bounded connect and read timeouts, a stalled upstream socket pins the caller indefinitely and cascades into pool exhaustion."
+        - id: "lock-held-across-io"
+          label: "Holding `self._lock` across `self._http.post(...)` serializes all concurrent tenant requests behind a single slow upstream LLM call."
+          is_correct: true
+          explanation: "A mutex must only guard fast in-memory state like incrementing _total_requests; holding it across network I/O destroys concurrency."
+        - id: "leaked-provider-secrets"
+          label: "Logging `headers` and raising `key={self._api_key}` leaks the raw provider bearer secret into logs, APM traces, and error payloads."
+          is_correct: true
+          explanation: "Upstream credentials must never appear in logs or exception strings; log only sanitized status codes, provider names, and request IDs."
+        - id: "json-dict-payload"
+          label: "Passing `json=payload` directly to `httpx.Client.post` without manually calling `json.dumps` causes malformed HTTP bodies."
+          is_correct: false
+          explanation: "httpx automatically serializes the json= dictionary and sets Content-Type: application/json."
+        - id: "raise-for-status-check"
+          label: "Calling `resp.raise_for_status()` on 4xx/5xx responses prevents the gateway from ever inspecting HTTP status codes."
+          is_correct: false
+          explanation: "raise_for_status() raises httpx.HTTPStatusError which carries .response.status_code; the real bug here is catching it and leaking headers and self._api_key."
+    - id: "q-pr-remediation"
+      prompt: "What is the minimal sound fix for `UpstreamGatewayClient` in PR #518?"
+      multi_select: false
+      options:
+        - id: "bounded-timeout-short-lock-redacted-errors"
+          label: "Restore explicit `httpx.Timeout(connect=..., read=...)`, lock only `_total_requests += 1`, and log/raise sanitized errors without `headers` or `_api_key`."
+          is_correct: true
+          explanation: "Bounding connect/read timeouts, keeping locks strictly around in-memory counters, and scrubbing credentials from logs/exceptions resolves all three defects."
+        - id: "keep-lock-add-read-timeout"
+          label: "Set a 30-second read timeout and keep `with self._lock:` around `self._http.post(...)` so `_total_requests` never drifts."
+          is_correct: false
+          explanation: "Holding self._lock across a 30-second HTTP call still serializes all concurrent requests for up to 30 seconds at a time."
+        - id: "async-client-no-timeout-mask-key"
+          label: "Switch to `httpx.AsyncClient(timeout=None)` and mask only `self._api_key` in the raised `RuntimeError`, keeping `headers` in `logger.error`."
+          is_correct: false
+          explanation: "timeout=None still hangs coroutines indefinitely, and logging headers still leaks the raw Bearer token."
+        - id: "retry-inside-lock-three-times"
+          label: "Add a 3-attempt retry loop inside `with self._lock:` and set `connect=2.0` while leaving `read=None` for long streaming responses."
+          is_correct: false
+          explanation: "Retrying inside the lock worsens head-of-line blocking, read=None allows stalled streams to hang forever, and secrets remain leaked."

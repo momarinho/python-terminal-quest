@@ -1,0 +1,14 @@
+id: "05-05"
+moduleId: "module-05"
+moduleTitle: "Module 5: RAG & Grounding on Customer Data"
+title: "Write the Test: Mutation-Validated Multi-Tenant & Citation Regression Suite"
+objective: "Write a regression test suite in test_regression.py that passes against the fixed RAG engine and catches cross-tenant leakage, hallucinated citations, and uncited claims across mutation variants."
+mode: WRITE_THE_TEST
+kind: STANDARD
+xp: 175
+tags:
+  - "Write the Test"
+  - "Mutation Testing"
+  - "Multi-Tenant"
+  - "Citations"
+entryFile: test_regression.py

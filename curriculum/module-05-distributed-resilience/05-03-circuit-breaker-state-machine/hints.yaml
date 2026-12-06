@@ -1,4 +1,0 @@
-hints:
-  - "Which state transition can happen purely from elapsed monotonic time without any new call arriving, and how can both .state and .call() share that check safely?"
-  - "If a slow network call inside fn() hangs for seconds while the breaker holds its threading.Lock, what happens to other threads reading .state or attempting fast-fail calls?"
-  - "Suppose two HALF_OPEN probes overlap or a stale probe finishes after the circuit has already tripped back to OPEN—how can a state generation counter prevent that stale probe from closing the circuit?"

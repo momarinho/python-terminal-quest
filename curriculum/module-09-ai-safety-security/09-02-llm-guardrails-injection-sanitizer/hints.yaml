@@ -1,0 +1,4 @@
+hints:
+  - "Normalize text first with unicodedata.normalize('NFKC', raw_text), then strip zero-width characters (\\u200b, \\u200c, \\u200d, \\ufeff, \\u2060) and ASCII control characters below 32 (keeping \\n and \\t) before running any regex."
+  - "In check_input_guardrail, enforce checks in order: EMPTY_INPUT, CHAR_BUDGET_EXCEEDED, TOKEN_BUDGET_EXCEEDED, PROMPT_INJECTION, BLOCKED_TOPIC, and finally PII redaction on allowed prompts."
+  - "In sanitize_tool_output, neutralize embedded <untrusted_data> and </untrusted_data> tags before replacing injection rules with [REDACTED_INJECTION:<rule_name>], running redact_pii, and wrapping in <untrusted_data source=\"...\">."

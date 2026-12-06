@@ -1,0 +1,4 @@
+hints:
+  - "In sign_document and verify_provenance, hash content with hashlib.sha256(content.encode('utf-8')).hexdigest() and sign f'{doc_id}|{source}|{content_sha256}' with hmac.new(..., hashlib.sha256).hexdigest(), using hmac.compare_digest during verification."
+  - "In embed_watermark, convert each byte of marker.encode('utf-8') into 8 bits ('0' -> '\\u200b', '1' -> '\\u200c') and wrap with '\\ufeff...\\ufeff'; in extract_watermark, reverse the mapping only if the bit length is a positive multiple of 8."
+  - "In filter_ingestion_batch, check rules in exact order: UNTRUSTED_SOURCE, INVALID_PROVENANCE, ANOMALOUS_LENGTH, POISON_TRIGGER_DETECTED, REPETITION_ANOMALY, and DUPLICATE_CONTENT (tracking seen normalized strings only for accepted docs)."

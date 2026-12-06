@@ -1,4 +1,0 @@
-hints:
-  - "Three Cost & Latency Leaks: Inspect handle() in the baseline—why do repeated requests pay full input tokens and full backend latency every time, and why does a degraded primary backend multiply latency on every call?"
-  - "Cache Key & Order of Operations: Should history trimming happen before or after cache lookup, and which request fields must participate in the cache key so neither cross-tenant leakage nor stale prompt matches can occur?"
-  - "Outage Fast-Fail: How does limiting primary to a single probe per request (plus opening a circuit after failure_threshold consecutive failures) bound p95_latency_ms while still allowing recovery once recovery_timeout_sec elapses?"

@@ -1,0 +1,4 @@
+hints:
+  - "In CircuitBreaker.call(), acquire self._lock only to inspect state and reserve a HALF_OPEN probe slot, then release the lock before calling fn(), and re-acquire it afterward to update failure/success state."
+  - "In IdempotencyStore.execute(), evict expired entries under self._lock, raise IdempotencyConflictError if an existing key has a different payload_hash, and execute fn() outside the lock."
+  - "In stream_sse_proxy(), check await request.is_disconnected() inside the loop and wrap the generator in try...finally so token_stream.close() and on_disconnect() always run when a client disconnects."

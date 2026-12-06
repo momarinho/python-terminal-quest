@@ -1,0 +1,15 @@
+id: "08-06"
+moduleId: "module-08"
+moduleTitle: "Module 8: Evals, Observability & Drift"
+title: "Boss: Production AI Eval & Observability Release Gate"
+objective: "Synthesize RAG evals, agent trajectory checks, pass@k/pass^k stability, position-debiased LLM-as-a-Judge, contextvars trace/span metering, and PSI/concept drift detection into a single CI release gate."
+mode: AI_SYSTEMS
+kind: BOSS
+xp: 250
+tags:
+  - "Boss"
+  - "CI Release Gate"
+  - "Evals"
+  - "Observability"
+  - "Drift"
+entryFile: "release_gate.py"

@@ -1,0 +1,14 @@
+id: "12-03"
+moduleId: "module-12"
+moduleTitle: "Module 12: AI System Design, Serving & Hardware Infra"
+title: "Circuit Breaker, Idempotency Keys & Cancellation-Safe SSE Proxy"
+objective: "Implement a lock-safe Circuit Breaker state machine, an idempotency store preventing duplicate charges on retries, and an SSE streaming proxy that cancels upstream streams on client disconnect."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 120
+tags:
+  - "Circuit Breaker"
+  - "Idempotency"
+  - "SSE Streaming"
+  - "Concurrency"
+entryFile: streaming_proxy.py

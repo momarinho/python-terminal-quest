@@ -1,0 +1,15 @@
+id: "00-02"
+moduleId: "module-00"
+moduleTitle: "Module 0: Python & Backend Essentials"
+title: "Decimal, match/case, Frozen Dataclasses, Protocol & Chaining"
+objective: "Implement exact Decimal fee evaluation using structural match/case routing, @dataclass(frozen=True, slots=True), structural Protocol sinks, and chained domain exceptions."
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 100
+tags:
+  - "Appendix"
+  - "Decimal"
+  - "match/case"
+  - "Dataclasses"
+  - "Protocol"
+entryFile: "pricing.py"

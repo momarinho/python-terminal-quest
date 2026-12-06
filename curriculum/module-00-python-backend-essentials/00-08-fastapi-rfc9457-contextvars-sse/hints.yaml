@@ -1,0 +1,4 @@
+hints:
+  - "In app.py middleware, call token = REQUEST_ID_CTX.set(req_id) before await call_next(request), set response.headers['X-Request-ID'] = req_id, and call REQUEST_ID_CTX.reset(token) inside finally."
+  - "Register @app.exception_handler(DomainProblemError) and @app.exception_handler(RequestValidationError) returning JSONResponse with media_type='application/problem+json' and keys type, title, status, detail, instance."
+  - "In sse.py, when subscribe(last_event_id=...) finds a matching id in self._history, enqueue all subsequent items into the bounded queue; in stream_events, always call broker.unsubscribe(queue) in finally."

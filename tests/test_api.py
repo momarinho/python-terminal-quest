@@ -22,71 +22,76 @@ def test_health_and_curriculum_endpoints(tmp_path: Path) -> None:
     health = client.get("/api/health")
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
-    assert health.json()["modules"] == 11
-    assert health.json()["lessons"] == 77
+    assert health.json()["modules"] == 6
+    assert health.json()["lessons"] == 40
 
     curr = client.get("/api/curriculum")
     assert curr.status_code == 200
     body = curr.json()
-    assert body["totalLessons"] == 77
+    assert body["totalLessons"] == 40
     assert body["completedLessons"] == 0
     assert body["hero"]["tier"] == 1
     assert body["hero"]["title"] == "Apprentice"
-    assert len(body["modules"]) == 11
+    assert len(body["modules"]) == 6
     assert body["modules"][0]["id"] == "module-00"
     assert body["modules"][0]["optional"] is True
-    assert body["modules"][0]["track"] == "Optional Fast-Track"
+    assert body["modules"][0]["track"] == "Optional Appendix"
+    assert body["modules"][0]["badge"] == "Appendix"
     assert body["modules"][0]["insight"]["shareMode"] == "field_notes"
+    assert body["modules"][1]["id"] == "module-05"
     assert body["modules"][1]["insight"]["shareMode"] == "linkedin"
-    assert body["modules"][7]["id"] == "module-07"
-    assert body["modules"][7]["insight"]["shareMode"] == "linkedin"
-    assert body["modules"][10]["id"] == "module-10"
-    assert body["modules"][10]["insight"]["shareMode"] == "linkedin"
+    assert body["modules"][2]["id"] == "module-06"
+    assert body["modules"][2]["insight"]["shareMode"] == "linkedin"
+    assert body["modules"][5]["id"] == "module-12"
+    assert body["modules"][5]["insight"]["shareMode"] == "linkedin"
 
 
 def test_lesson_run_draft_notes_flag_reset_and_oracle(tmp_path: Path) -> None:
     client = _make_client(tmp_path)
 
-    # Multi-file stage 01-03 (settings.py + events_schema.py)
-    lesson_resp = client.get("/api/lessons/01-03")
+    # Multi-file stage 00-04 (doubles.py, events_schema.py, notifier_service.py, settings.py)
+    lesson_resp = client.get("/api/lessons/00-04")
     assert lesson_resp.status_code == 200
     lesson_data = lesson_resp.json()
-    assert set(lesson_data["files"].keys()) == {"settings.py", "events_schema.py"}
+    assert set(lesson_data["files"].keys()) == {
+        "doubles.py",
+        "events_schema.py",
+        "notifier_service.py",
+        "settings.py",
+    }
     assert len(lesson_data["testFiles"]) >= 1
 
     # Save multi-file draft
-    draft_files = {
-        "settings.py": lesson_data["files"]["settings.py"] + "\n# learner note\n",
-        "events_schema.py": lesson_data["files"]["events_schema.py"],
-    }
-    draft_resp = client.post("/api/lessons/01-03/draft", json={"files": draft_files})
+    draft_files = dict(lesson_data["files"])
+    draft_files["settings.py"] = draft_files["settings.py"] + "\n# learner note\n"
+    draft_resp = client.post("/api/lessons/00-04/draft", json={"files": draft_files})
     assert draft_resp.status_code == 200
-    assert "# learner note" in client.get("/api/lessons/01-03").json()["files"]["settings.py"]
+    assert "# learner note" in client.get("/api/lessons/00-04").json()["files"]["settings.py"]
 
     # Notes & Flag
-    notes_resp = client.post("/api/lessons/01-03/notes", json={"notes": "Remember TypeAdapter"})
+    notes_resp = client.post("/api/lessons/00-04/notes", json={"notes": "Remember TypeAdapter"})
     assert notes_resp.status_code == 200
     assert notes_resp.json()["notes"] == "Remember TypeAdapter"
 
-    flag_resp = client.post("/api/lessons/01-03/flag", json={"flagged": True})
+    flag_resp = client.post("/api/lessons/00-04/flag", json={"flagged": True})
     assert flag_resp.status_code == 200
     assert flag_resp.json()["flagged"] is True
 
     # Run with solution passes and updates XP & streak
-    sol_files = client.get("/api/lessons/01-03/solution").json()["files"]
-    run_resp = client.post("/api/lessons/01-03/run", json={"files": sol_files})
+    sol_files = client.get("/api/lessons/00-04/solution").json()["files"]
+    run_resp = client.post("/api/lessons/00-04/run", json={"files": sol_files})
     assert run_resp.status_code == 200
     run_body = run_resp.json()
     assert run_body["result"]["passed"] is True
     assert run_body["progress"]["status"] == "COMPLETED"
-    assert run_body["hero"]["earnedXp"] == 100
+    assert run_body["hero"]["earnedXp"] == 125
 
     # Agentic Hybrid RAG Oracle ask endpoint (offline-rag by default)
     oracle_resp = client.post(
         "/api/oracle/ask",
         json={
-            "lessonId": "00-07",
-            "question": "Why should I use Decimal instead of float?",
+            "lessonId": "00-02",
+            "question": "Why should I use Decimal and ROUND_HALF_UP instead of float?",
             "files": {},
         },
     )
@@ -96,10 +101,10 @@ def test_lesson_run_draft_notes_flag_reset_and_oracle(tmp_path: Path) -> None:
     assert oracle_body["provider"] == "offline-rag"
     assert oracle_body["guardrailTriggered"] is False
     cited_ids = [c["lessonId"] for c in oracle_body["citations"]]
-    assert "00-02" in cited_ids or "00-07" in cited_ids
+    assert "00-02" in cited_ids or "00-10" in cited_ids
 
     # Reset restores starter files
-    reset_resp = client.post("/api/lessons/01-03/reset")
+    reset_resp = client.post("/api/lessons/00-04/reset")
     assert reset_resp.status_code == 200
     assert "# learner note" not in reset_resp.json()["files"]["settings.py"]
 
@@ -111,12 +116,12 @@ def test_projects_endpoint(tmp_path: Path) -> None:
     data = resp.json()
     assert data["totalProjects"] == 3
     assert [p["id"] for p in data["projects"]] == [
-        "proj-01-production-data-streaming-api",
-        "proj-02-hardened-event-gateway",
+        "proj-01-grounded-rag-mcp-copilot",
+        "proj-02-evaluated-hardened-ai-gateway",
         "proj-03-governed-agentic-ai-platform",
     ]
-    assert [p["requiredModulesCompleted"] for p in data["projects"]] == [4, 6, 10]
-    assert [len(p["prerequisiteModuleIds"]) for p in data["projects"]] == [4, 6, 10]
+    assert [p["requiredModulesCompleted"] for p in data["projects"]] == [2, 4, 5]
+    assert [len(p["prerequisiteModuleIds"]) for p in data["projects"]] == [2, 4, 5]
     assert all(not p["milestoneUnlocked"] for p in data["projects"])
 
 
@@ -182,28 +187,28 @@ def test_demo_mode_blocks_arbitrary_code_execution_and_import(tmp_path: Path) ->
 def test_ruff_diagnostics_assessment_and_incident_log_workspace_in_api(tmp_path: Path) -> None:
     client = _make_client(tmp_path)
 
-    bug_hunt = client.get("/api/lessons/02-06")
+    bug_hunt = client.get("/api/lessons/00-06")
     assert bug_hunt.status_code == 200
     detail = bug_hunt.json()
     assert detail["mode"] == "BUG_HUNT"
-    assert detail["prevLessonId"] == "02-05"
-    assert detail["nextLessonId"] == "02-07"
+    assert detail["prevLessonId"] == "00-05"
+    assert detail["nextLessonId"] == "00-07"
     assert "incident.log" in detail["files"]
     assert "client.py" in detail["files"]
 
-    # Module 1+ coding lessons emit structured ruff LintDiagnostic entries
-    m1_sol = client.get("/api/lessons/01-02/solution").json()["files"]
-    m1_with_unused = {
+    # Module 5+ coding lessons emit structured ruff LintDiagnostic entries
+    m5_sol = client.get("/api/lessons/05-02/solution").json()["files"]
+    m5_with_unused = {
         fname: (content + "\nimport os\n" if fname.endswith(".py") else content)
-        for fname, content in m1_sol.items()
+        for fname, content in m5_sol.items()
     }
-    m1_run = client.post("/api/lessons/01-02/run", json={"files": m1_with_unused})
-    assert m1_run.status_code == 200
-    m1_result = m1_run.json()["result"]
-    assert m1_result["passed"] is True
+    m5_run = client.post("/api/lessons/05-02/run", json={"files": m5_with_unused})
+    assert m5_run.status_code == 200
+    m5_result = m5_run.json()["result"]
+    assert m5_result["passed"] is True
     assert any(
         d["code"] == "F401" and d["file"].endswith(".py") and d["line"] >= 1 and d["col"] >= 1
-        for d in m1_result["lintDiagnostics"]
+        for d in m5_result["lintDiagnostics"]
     )
 
     # Optional Module 0 skips ruff diagnostics
@@ -216,12 +221,18 @@ def test_ruff_diagnostics_assessment_and_incident_log_workspace_in_api(tmp_path:
     assert m0_run.status_code == 200
     assert m0_run.json()["result"]["lintDiagnostics"] == []
 
-    # Interactive BRIEFING stage (01-01) grades via /assess and awards XP idempotently
-    briefing = client.get("/api/lessons/01-01").json()
+    # Interactive BRIEFING stage (05-01) grades via /assess and awards XP idempotently
+    briefing = client.get("/api/lessons/05-01").json()
     assert briefing["mode"] == "BRIEFING"
     assess_ok = client.post(
-        "/api/lessons/01-01/assess",
-        json={"answers": {"q1": ["inner-only"], "q2": ["real-state", "refactor-safe"]}},
+        "/api/lessons/05-01/assess",
+        json={
+            "answers": {
+                "q-post-acl-leak": ["starvation-and-idf-leak"],
+                "q-retrieval-paradigms": ["colbert-and-vectorless", "graphrag-and-agentic"],
+                "q-hybrid-rrf-hnsw": ["scale-invariance", "exact-and-semantic"],
+            }
+        },
     )
     assert assess_ok.status_code == 200
     assert assess_ok.json()["passed"] is True

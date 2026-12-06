@@ -1,4 +1,0 @@
-hints:
-  - "Compare each `fault_mode` branch in `app_reference.py` against the fixed path: trace what happens to correlation state across two sequential requests when the first one crashes, and inspect how the `500` error response format changes under the other fault."
-  - "By default `TestClient` re-raises unhandled server exceptions inside pytest instead of returning the `500` response—which `TestClient` flag lets your tests inspect the response produced by the app's exception handler?"
-  - "Design each regression test around one invariant: first confirm a failing traced request does not leak its correlation ID into a subsequent untraced request, then verify the `500` response conforms to RFC 9457 (`application/problem+json`) without exposing internal DSNs, credentials, or tracebacks."

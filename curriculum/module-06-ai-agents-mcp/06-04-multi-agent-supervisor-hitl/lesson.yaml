@@ -1,0 +1,15 @@
+id: "06-04"
+moduleId: "module-06"
+moduleTitle: "Module 6: AI Agents, Tool Use & MCP"
+title: "Multi-Agent Supervisor -> SubAgents, DTO Handoffs & HITL Checkpoints"
+objective: "Build a Supervisor -> SubAgents orchestrator with minimal typed DTO handoffs and ping-pong detection, paired with an idempotent SQLite-backed HITL checkpoint engine."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "AI Systems"
+  - "Multi-Agent"
+  - "Supervisor Workers"
+  - "HITL"
+  - "Checkpointing"
+entryFile: "orchestration_hitl.py"

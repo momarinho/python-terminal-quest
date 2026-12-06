@@ -119,6 +119,8 @@ export interface ModuleGroup {
   subtitle?: string;
   track?: string | null;
   optional?: boolean;
+  badge?: string | null;
+  cardTags?: string[];
   title: string;
   totalLessons: number;
   completedLessons: number;

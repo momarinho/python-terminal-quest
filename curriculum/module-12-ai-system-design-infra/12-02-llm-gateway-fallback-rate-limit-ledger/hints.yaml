@@ -1,0 +1,4 @@
+hints:
+  - "Scrub system_prompt, every history message, and current_query with scrub_pii() before estimating tokens, checking budgets, or dispatching to any provider."
+  - "In TenantRateLimiter.check_and_record(), use a threading.Lock only around the deque eviction and append, evicting timestamps <= now - window_seconds before checking len(bucket) >= max_requests."
+  - "In LlmGateway.complete(), enforce rate limiting first, check cost_ledger.check_budget() against worst-case cost (input_tokens, max_output_tokens) before calling a route, re-raise non-retryable ProviderError immediately, and record actual Decimal spend only on success."

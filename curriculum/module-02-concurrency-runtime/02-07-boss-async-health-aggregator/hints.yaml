@@ -1,4 +1,0 @@
-hints:
-  - "Separate the two responsibilities cleanly: ProbeClient enforces per-attempt concurrency, timeout, retry, and status mapping for one target, while HealthAggregator fans out across targets and computes cluster summary metrics."
-  - "Inside ProbeClient.probe, why must the semaphore permit be released before the retry backoff sleep runs? And why must ProbeClient return structured DOWN dictionaries on failures instead of raising into HealthAggregator's TaskGroup?"
-  - "Double-check every status and aggregation edge case: invalid concurrency configuration, distinguishing healthy vs. degraded HTTP 200 payloads, invalid JSON bodies, non-200 or timeout errors, empty target maps, and deterministic alphabetical sorting of services."

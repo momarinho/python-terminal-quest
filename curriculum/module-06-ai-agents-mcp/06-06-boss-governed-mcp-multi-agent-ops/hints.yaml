@@ -1,0 +1,4 @@
+hints:
+  - "In validate_external_url, require scheme == 'https', resolve IPs with dns_resolver(host), unwrap ip.ipv4_mapped if isinstance(ip, IPv6Address), and reject is_private, is_loopback, is_link_local, is_multicast, or is_unspecified."
+  - "In HardenedMcpServer, check initialized before tools/list, tools/call, and resources/read; reject tenant_id/actor_id in arguments; validate args with ConfigDict(extra='forbid'); and append an AuditEvent on every allowed, blocked, or errored call."
+  - "In CustomerOpsRuntime, use SqliteOpsCheckpointStore to persist WAITING_APPROVAL before HITL_TOOL execution, and in resume(approve=True) check action_id not in snapshot.executed_action_ids before calling the MCP server."

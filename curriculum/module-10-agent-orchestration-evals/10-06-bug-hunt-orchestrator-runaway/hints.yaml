@@ -1,4 +1,0 @@
-hints:
-  - "Incident Triage: Match `inc-9041` (runaway duplicate calls), `inc-9042` (oversized handoff payload), and `inc-9043` (retry spend breach) in `incident.log` to the corresponding execution paths in `orchestrator.py`."
-  - "Metering & Isolation: When an LLM returns invalid JSON during a retry loop, did the provider already consume tokens and USD? And when delegating to a worker, what happens if raw tool blobs are appended into handoff context?"
-  - "Pre-Execution Guards: How can you canonicalize tool arguments regardless of dict key order *before* invoking `self.tools.call(...)`, and what ensures the loop halts cleanly with `HALTED_LOOP`, `HALTED_STEP_LIMIT`, or `HALTED_BUDGET`?"

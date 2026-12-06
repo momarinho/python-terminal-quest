@@ -1,4 +1,0 @@
-hints:
-  - "In register_customer_with_subscription, why does mapping an ORM model to a Pydantic DTO fail or miss primary keys if done after the Session closes? Normalize inputs, flush within the open transaction, and validate the DTO before exiting the session block."
-  - "In count_queries, remember SQLAlchemy's 6-argument before_cursor_execute listener signature (conn, cursor, statement, parameters, context, executemany) and always detach the listener inside a finally block so failed blocks never leak listeners."
-  - "In list_orders_zero_n1, combine a to-one eager strategy for Order.customer with a to-many batch strategy for Order.items, and deduplicate joined scalar rows with .unique() so buyer and line items load in at most 2 SQL statements."

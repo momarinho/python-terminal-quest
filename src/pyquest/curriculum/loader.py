@@ -197,6 +197,13 @@ class CurriculumLoader:
             )
             insights[module_id] = insight
             if "title" in entry:
+                raw_badge = entry.get("badge")
+                badge = (str(raw_badge).strip() or None) if raw_badge is not None else None
+                card_tags = [
+                    str(tag).strip()
+                    for tag in (entry.get("cardTags") or [])
+                    if str(tag).strip()
+                ]
                 modules.append(
                     ModuleMeta(
                         id=module_id,
@@ -206,6 +213,8 @@ class CurriculumLoader:
                         subtitle=str(entry.get("subtitle", "")),
                         track=str(entry["track"]) if entry.get("track") is not None else None,
                         optional=bool(entry.get("optional", False)),
+                        badge=badge,
+                        card_tags=card_tags,
                         insight=insight,
                     )
                 )

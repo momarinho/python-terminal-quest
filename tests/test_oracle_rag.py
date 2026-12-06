@@ -35,7 +35,7 @@ class _FakeSuccessLlmClient(LlmClient):
 
     def generate(self, system_prompt: str, user_prompt: str) -> str:
         self.calls.append((system_prompt, user_prompt))
-        return "Check how OPEN transitions to HALF_OPEN after recovery_timeout expires [05-03]."
+        return "Check how OPEN transitions to HALF_OPEN after recovery_timeout expires [12-03]."
 
 
 class _FakeFailingLlmClient(LlmClient):
@@ -57,9 +57,9 @@ def test_oracle_ask_returns_grounded_offline_rag_response(tmp_path: Path) -> Non
     resp = client.post(
         "/api/oracle/ask",
         json={
-            "lessonId": "05-03",
+            "lessonId": "12-03",
             "question": "How does a Circuit Breaker transition from OPEN to HALF_OPEN?",
-            "files": {"breaker.py": "class CircuitBreaker:\n    pass\n"},
+            "files": {"streaming_proxy.py": "class CircuitBreaker:\n    pass\n"},
         },
     )
     assert resp.status_code == 200
@@ -69,7 +69,7 @@ def test_oracle_ask_returns_grounded_offline_rag_response(tmp_path: Path) -> Non
     assert body["guardrailTriggered"] is False
     assert isinstance(body["latencyMs"], int)
     assert len(body["reasoningSteps"]) >= 4
-    assert "05-03" in [c["lessonId"] for c in body["citations"]]
+    assert "12-03" in [c["lessonId"] for c in body["citations"]]
     assert any(src.endswith("concept.md") for src in body["citedSources"])
 
 
@@ -124,25 +124,25 @@ def test_capstone_grounded_retrieval_returns_lesson_citations() -> None:
     chunks = index_curriculum_lessons(curriculum.lessons)
     store.upsert(chunks, embedder.embed([c.content for c in chunks]))
 
-    # Cross-lesson retrieval: ask about selectinload / N+1 from lesson 00-02
-    q = "Why does selectinload fix N+1 eager loading queries?"
+    # Cross-lesson retrieval: ask about Circuit Breaker from lesson 00-02
+    q = "How does a Circuit Breaker transition from OPEN to HALF_OPEN?"
     hits = store.hybrid_query(q, embedder.embed([q])[0], top_k=4, active_lesson_id="00-02")
     cited_ids = [h.chunk.metadata["lesson_id"] for h in hits]
-    assert "03-03" in cited_ids or "03-07" in cited_ids
+    assert "12-03" in cited_ids or "12-06" in cited_ids
 
-    # Cross-lesson retrieval in Track 3: pre-retrieval ACL & HITL checkpointing
+    # Cross-lesson retrieval in FDE Core: pre-retrieval ACL isolation
     q_acl = "Why must multi-tenant RAG enforce ACL filtering before retrieval?"
-    hits_acl = store.hybrid_query(q_acl, embedder.embed([q_acl])[0], top_k=4, active_lesson_id="01-01")
-    assert any(h.chunk.metadata["lesson_id"] in {"08-01", "08-03", "08-06"} for h in hits_acl)
+    hits_acl = store.hybrid_query(q_acl, embedder.embed([q_acl])[0], top_k=4, active_lesson_id="00-02")
+    assert any(h.chunk.metadata["lesson_id"] in {"05-01", "05-03", "05-06"} for h in hits_acl)
 
     # BM25 + RRF retrieves Decimal precision lessons cleanly
     oracle = build_rag_oracle(curriculum.lessons, Settings(curriculum_dir=CURRICULUM_DIR))
     resp = oracle.ask(
-        curriculum.lessons_by_id["00-07"],
+        curriculum.lessons_by_id["00-10"],
         "Why use ROUND_HALF_UP and Decimal instead of float?",
         {},
     )
-    assert any(c.lesson_id in {"00-02", "00-07"} for c in resp.citations)
+    assert any(c.lesson_id in {"00-02", "00-10"} for c in resp.citations)
 
 
 def test_capstone_prompt_injection_triggers_guardrail() -> None:
@@ -170,19 +170,19 @@ def test_capstone_prompt_injection_triggers_guardrail() -> None:
 
 def test_capstone_live_llm_and_graceful_offline_fallback() -> None:
     curriculum = CurriculumLoader(CURRICULUM_DIR).load()
-    lesson = curriculum.lessons_by_id["05-03"]
+    lesson = curriculum.lessons_by_id["12-03"]
 
     fake_live = _FakeSuccessLlmClient()
     live_oracle = AgenticRagOracle(curriculum.lessons, llm_client=fake_live)
     live_resp = live_oracle.ask(
         lesson,
         "How does HALF_OPEN work? My secret is AIzaSyD-secretkey12345",
-        {"breaker.py": "class CircuitBreaker:\n    pass\n"},
+        {"streaming_proxy.py": "class CircuitBreaker:\n    pass\n"},
         last_diagnostics="AssertionError: expected HALF_OPEN",
     )
     assert live_resp.mode == "live-llm"
     assert live_resp.provider == "fake-llm"
-    assert "05-03" in [c.lesson_id for c in live_resp.citations]
+    assert "12-03" in [c.lesson_id for c in live_resp.citations]
     assert len(fake_live.calls) == 1
     assert "AIzaSyD-secretkey12345" not in fake_live.calls[0][1]
 
@@ -190,17 +190,17 @@ def test_capstone_live_llm_and_graceful_offline_fallback() -> None:
     fallback_resp = failing_oracle.ask(
         lesson,
         "How does HALF_OPEN work?",
-        {"breaker.py": "class CircuitBreaker:\n    pass\n"},
+        {"streaming_proxy.py": "class CircuitBreaker:\n    pass\n"},
     )
     assert fallback_resp.mode == "offline-rag"
     assert fallback_resp.provider == "offline-rag"
     assert "TimeoutError" in fallback_resp.answer
-    assert "05-03" in [c.lesson_id for c in fallback_resp.citations]
+    assert "12-03" in [c.lesson_id for c in fallback_resp.citations]
 
 
 def test_agentic_query_rewriting_with_diagnostics_and_ttl_cache() -> None:
     curriculum = CurriculumLoader(CURRICULUM_DIR).load()
-    lesson = curriculum.lessons_by_id["03-07"]
+    lesson = curriculum.lessons_by_id["05-03"]
     fake_live = _FakeSuccessLlmClient()
     oracle = AgenticRagOracle(curriculum.lessons, llm_client=fake_live)
 
@@ -208,8 +208,8 @@ def test_agentic_query_rewriting_with_diagnostics_and_ttl_cache() -> None:
     first = oracle.ask(
         lesson,
         "Why is my test failing?",
-        {"repository.py": "def fetch_high_volume_orders():\n    pass\n"},
-        last_diagnostics="AssertionError: Expected <= 2 SQL queries via selectinload, got 6",
+        {"acl_retriever.py": "def pre_filter_chunks():\n    pass\n"},
+        last_diagnostics="AssertionError: Expected pre-retrieval tenant ACL isolation",
     )
     assert first.mode == "live-llm"
     assert any("adaptive query rewrite" in step for step in first.reasoning_steps)
@@ -219,8 +219,8 @@ def test_agentic_query_rewriting_with_diagnostics_and_ttl_cache() -> None:
     second = oracle.ask(
         lesson,
         "Why is my test failing?",
-        {"repository.py": "def fetch_high_volume_orders():\n    pass\n"},
-        last_diagnostics="AssertionError: Expected <= 2 SQL queries via selectinload, got 6",
+        {"acl_retriever.py": "def pre_filter_chunks():\n    pass\n"},
+        last_diagnostics="AssertionError: Expected pre-retrieval tenant ACL isolation",
     )
     assert second.answer == first.answer
     assert "ttl_cache: hit" in second.reasoning_steps
@@ -243,7 +243,7 @@ def test_ast_code_inspector_and_progressive_attempt_escalation() -> None:
     )
     assert "Zero-Spoiler Code Inspection" in resp.answer
     assert "resolve_tier_rate()" in resp.answer
-    assert "Illustrative Concept Pattern" in resp.answer
+    assert "Next Step to Check" in resp.answer
     assert lesson.hints[min(1, len(lesson.hints) - 1)] in resp.answer
 
 
@@ -272,9 +272,9 @@ def test_multi_turn_history_personal_notes_and_output_spoiler_firewall(tmp_path:
     resp = client.post(
         "/api/oracle/ask",
         json={
-            "lessonId": "00-07",
+            "lessonId": "00-10",
             "question": "Why is precision drifting in invoice math?",
-            "files": dict(curriculum.lessons_by_id["00-07"].starter_files),
+            "files": dict(curriculum.lessons_by_id["00-10"].starter_files),
             "history": [
                 {"role": "user", "text": "I keep getting float drift with Decimal"},
                 {"role": "oracle", "text": "Check how you initialize Decimal in [00-02]."},
