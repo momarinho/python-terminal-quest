@@ -1,0 +1,14 @@
+id: "10-03"
+moduleId: "module-10"
+moduleTitle: "Module 10: Latency, Cost & Production Inference"
+title: "Continuous Batching vs. Static Batching Scheduler"
+objective: "Implement a deterministic prefill-decode inference scheduler comparing static batching against iteration-level continuous batching across TTFT, TPOT, throughput, and padded slot waste."
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 125
+tags:
+  - "Continuous Batching"
+  - "TTFT"
+  - "TPOT"
+  - "Scheduling"
+entryFile: "batch_scheduler.py"

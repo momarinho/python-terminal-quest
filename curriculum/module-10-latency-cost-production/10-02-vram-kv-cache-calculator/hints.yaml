@@ -1,0 +1,4 @@
+hints:
+  - "Normalize precision strings with `.lower()` before looking them up in `BYTES_PER_PARAM` and `BYTES_PER_KV_ELEM`, raising `ValueError` when unknown or when numeric inputs are out of bounds."
+  - "Remember that `calculate_kv_cache_per_token_bytes` multiplies `2 * model.num_layers * model.num_kv_heads * model.head_dim * bytes_per_elem` because both K and V tensors are stored for each KV head."
+  - "In `estimate_vram_capacity`, compute `usable_vram_gb - weights_gb - hardware.overhead_gb` first; if negative, set `fits_model=False`, `available_kv_gb=0.0`, and `max_concurrent_sequences=0`, then compute contiguous vs. paged block waste using `math.ceil(avg_seq_len / block_size_tokens)`."

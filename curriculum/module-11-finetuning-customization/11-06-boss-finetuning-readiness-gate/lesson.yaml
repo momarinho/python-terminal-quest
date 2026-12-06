@@ -1,0 +1,15 @@
+id: "11-06"
+moduleId: "module-11"
+moduleTitle: "Module 11: Fine-Tuning & Model Customization"
+title: "Boss: Enterprise Fine-Tuning Readiness, LoRA Sizing & DPO Dataset Gate"
+objective: "Build an end-to-end enterprise fine-tuning readiness gate combining strategy selection, DPO/SFT dataset hygiene & leakage checks, LoRA/QLoRA VRAM sizing, and catastrophic-forgetting evaluation."
+mode: AI_SYSTEMS
+kind: BOSS
+xp: 250
+tags:
+  - "Boss"
+  - "Fine-Tuning Gate"
+  - "QLoRA Sizing"
+  - "DPO Hygiene"
+  - "Catastrophic Forgetting"
+entryFile: finetune_gate.py

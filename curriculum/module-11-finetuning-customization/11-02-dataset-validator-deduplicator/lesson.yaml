@@ -1,0 +1,14 @@
+id: "11-02"
+moduleId: "module-11"
+moduleTitle: "Module 11: Fine-Tuning & Model Customization"
+title: "SFT & DPO Dataset Validator and Deduplicator"
+objective: "Build a deterministic dataset gate for Instruction Tuning (SFT) and Direct Preference Optimization (DPO) that enforces schema integrity, eval-set leakage prevention, preference contrast, token length caps, and normalized deduplication."
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 120
+tags:
+  - "SFT"
+  - "DPO"
+  - "Dataset Hygiene"
+  - "Eval Leakage"
+entryFile: dataset_gate.py

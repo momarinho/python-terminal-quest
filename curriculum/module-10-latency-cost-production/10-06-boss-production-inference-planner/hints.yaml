@@ -1,0 +1,4 @@
+hints:
+  - "Start `evaluate_replica_config` by computing `weights_gb`, `kv_per_sequence_gb`, and `effective_batch_size = min(config.configured_max_batch_size, vram_max_batch_size)`; if `not fits_vram` or `effective_batch_size < 1`, return early with `violations=('VRAM_EXCEEDED',)`."
+  - "In the continuous batching loop, apply `shared_prefix_ratio * prefix_cache_hit_rate` to `prompt_tokens` when `supports_prefix_cache` is enabled, and divide `decode_step_ms` by `max(1.0, (1.0 + gamma * acceptance_rate) / (1.0 + draft_overhead_ratio))` when `supports_speculative` is enabled."
+  - "Compute nearest-rank `p95_ttft_ms` using `sorted_ttft[min(n - 1, math.ceil(0.95 * n) - 1)]`, check all four SLA thresholds in order, and in `recommend_fleet` pick `min(valid, key=lambda r: (r.total_hourly_cost_usd, r.p95_ttft_ms, r.config_id))`."

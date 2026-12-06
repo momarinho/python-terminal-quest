@@ -1,0 +1,4 @@
+hints:
+  - "Implement each of the four functions cleanly as single-purpose building blocks, then have evaluate_release_readiness compose them without duplicating validation or math."
+  - "In audit_dpo_dataset, note that passed requires BOTH valid_count >= min_valid_records AND leakage_count == 0—even if enough valid rows remain, any eval leakage must fail the dataset gate."
+  - "In evaluate_release_readiness, check all four gates independently and append each corresponding string to blocking_reasons in the exact documented order."

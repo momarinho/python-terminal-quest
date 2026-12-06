@@ -1,0 +1,15 @@
+id: "13-04"
+moduleId: "module-13"
+moduleTitle: "Module 13: Real-Time Voice AI Capstone"
+title: "Perf Budget: Voice-to-Voice Latency & Streaming Pipeline"
+objective: "Meet a strict <=800ms Time-to-First-Audio (TTFA) budget using incremental sentence chunking into TTS, speculative pre-generation on stable partials, and filler phrases to mask slow tool calls."
+mode: PERF_BUDGET
+kind: STANDARD
+xp: 150
+tags:
+  - "Perf Budget"
+  - "Voice AI"
+  - "TTFA"
+  - "Streaming TTS"
+  - "Speculative Generation"
+entryFile: "voice_pipeline.py"

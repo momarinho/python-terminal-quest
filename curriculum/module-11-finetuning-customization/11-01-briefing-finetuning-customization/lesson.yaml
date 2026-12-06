@@ -1,0 +1,96 @@
+id: "11-01"
+moduleId: "module-11"
+moduleTitle: "Module 11: Fine-Tuning & Model Customization"
+title: "Briefing: Fine-Tuning, LoRA/QLoRA, Distillation, Forgetting & DPO"
+objective: "Master when to customize weights versus prompt or retrieve, how LoRA/QLoRA and Prefix Tuning adapt models efficiently, how Knowledge Distillation compresses frontier capabilities, how to prevent Catastrophic Forgetting, and how RLHF and DPO align model preferences."
+mode: BRIEFING
+kind: STANDARD
+xp: 75
+tags:
+  - "Fine-Tuning"
+  - "LoRA & QLoRA"
+  - "Knowledge Distillation"
+  - "DPO & RLHF"
+assessment:
+  scenario: "You are briefing an enterprise FDE team before scoping a model customization engagement for a regulated customer who asks to 'fine-tune a 70B model on our internal wiki and support tickets.'"
+  questions:
+    - id: "q-prompt-rag-vs-finetune"
+      prompt: "A customer wants their assistant to cite yesterday's updated HR policies and product pricing accurately. What should you recommend first?"
+      multi_select: false
+      options:
+        - id: "rag-and-prompting"
+          label: "Use RAG over their live policy store combined with structured prompting, reserving fine-tuning for style, format, or domain reasoning gaps."
+          is_correct: true
+          explanation: "Fine-tuning bakes static patterns into weights and goes stale as soon as policies change; RAG injects fresh, verifiable facts at inference time."
+        - id: "full-pretraining-nightly"
+          label: "Run nightly full-parameter fine-tuning on the 70B base model whenever an HR document changes."
+          is_correct: false
+          explanation: "Nightly full fine-tuning is expensive, operationally fragile, and still lags behind real-time policy edits while risking hallucinations."
+        - id: "dpo-for-facts"
+          label: "Collect DPO preference pairs to teach the model yesterday's SKU prices."
+          is_correct: false
+          explanation: "DPO aligns style, refusal, and preference behavior; it is not a reliable or maintainable factual database."
+        - id: "prefix-tuning-facts"
+          label: "Train a 20-token prefix vector to memorize the entire HR policy handbook."
+          is_correct: false
+          explanation: "Prefix tuning steers task behavior with a small continuous prompt; it does not replace retrieval for large, changing knowledge bases."
+    - id: "q-lora-qlora-mechanics"
+      prompt: "How do LoRA and QLoRA reduce the GPU memory and trainable-parameter footprint of adapting a large language model?"
+      multi_select: false
+      options:
+        - id: "frozen-low-rank-and-4bit"
+          label: "LoRA freezes base weights and trains low-rank B @ A adapter matrices; QLoRA further quantizes the frozen base weights to 4-bit NormalFloat (NF4) while keeping adapter math in 16-bit."
+          is_correct: true
+          explanation: "By freezing W and optimizing only low-rank B and A (r << d), trainable parameters and optimizer states drop by >95%, and 4-bit base quantization lets 7B-70B models fit on far smaller GPUs."
+        - id: "prune-attention-heads"
+          label: "LoRA permanently deletes 90% of attention heads before training and QLoRA converts all activations to 1-bit binary."
+          is_correct: false
+          explanation: "LoRA keeps the full base model intact and frozen; it adds parallel low-rank residual paths rather than pruning heads or binarizing activations."
+        - id: "cpu-offload-gradients"
+          label: "LoRA trains all base weights normally but compresses AdamW optimizer states into PNG images on disk."
+          is_correct: false
+          explanation: "LoRA avoids computing gradients and optimizer states for frozen base weights altogether."
+        - id: "distill-tokenizer-vocab"
+          label: "QLoRA shrinks the tokenizer vocabulary to 4,096 tokens so every sequence becomes 4x shorter."
+          is_correct: false
+          explanation: "QLoRA quantizes frozen base model weights to 4-bit; it does not alter the tokenizer vocabulary."
+    - id: "q-distillation-vs-prefix"
+      prompt: "Which statement accurately contrasts Knowledge Distillation with Prefix Tuning?"
+      multi_select: false
+      options:
+        - id: "distill-trains-student-prefix-prepends-vectors"
+          label: "Knowledge Distillation trains a smaller student model to mimic a larger teacher's outputs/logits for lower serving cost, whereas Prefix Tuning freezes the model and prepends learned continuous key/value vectors to attention layers."
+          is_correct: true
+          explanation: "Distillation changes the deployed model size (e.g., 70B teacher -> 8B student) to cut latency and cost, while Prefix Tuning keeps the base model fixed and steers it via lightweight virtual tokens."
+        - id: "prefix-shrinks-base-model"
+          label: "Prefix Tuning compresses a 70B model into a 1B model, whereas Knowledge Distillation only modifies system prompts."
+          is_correct: false
+          explanation: "This reverses the concepts: Distillation produces a smaller student model; Prefix Tuning prepends trainable continuous vectors without shrinking the base weights."
+        - id: "both-require-rlhf-reward-model"
+          label: "Both techniques require training a separate PPO reward model before any gradient step can run."
+          is_correct: false
+          explanation: "Neither standard Knowledge Distillation nor Prefix Tuning requires a PPO reward model."
+        - id: "distillation-only-works-offline"
+          label: "Knowledge Distillation only works on tabular decision trees and cannot transfer reasoning from frontier LLMs."
+          is_correct: false
+          explanation: "Synthetic/logit distillation from frontier teacher LLMs to smaller student SLMs is a standard production pattern."
+    - id: "q-forgetting-and-dpo"
+      prompt: "Which two practices belong in a production fine-tuning and alignment pipeline? (Select all that apply.)"
+      multi_select: true
+      options:
+        - id: "replay-mix-and-eval-gate"
+          label: "Mix general instruction replay data with domain examples and enforce a regression gate on general benchmarks to catch catastrophic forgetting."
+          is_correct: true
+          explanation: "Narrow domain fine-tuning can degrade general reasoning and instruction following; replay mixing plus a forgetting gate catches regressions before release."
+        - id: "dpo-direct-preference"
+          label: "Use Direct Preference Optimization (DPO) on (prompt, chosen, rejected) pairs to align tone, format, or refusal boundaries without training a separate reward model or running PPO."
+          is_correct: true
+          explanation: "DPO optimizes the policy directly on preference pairs using a closed-form Bradley-Terry objective, avoiding PPO's reward-model instability."
+        - id: "train-on-eval-set"
+          label: "Include the held-out evaluation benchmark prompts inside the training set so loss converges faster."
+          is_correct: false
+          explanation: "Eval leakage invalidates all offline quality metrics and hides overfitting from the release gate."
+        - id: "skip-rlhf-dpo-dedup"
+          label: "Keep identical chosen and rejected responses in DPO datasets so the model learns neutral calibration."
+          is_correct: false
+          explanation: "When chosen == rejected, the preference signal is zero or noisy and corrupts DPO gradient updates."

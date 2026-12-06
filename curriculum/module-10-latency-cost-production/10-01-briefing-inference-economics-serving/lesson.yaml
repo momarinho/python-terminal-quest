@@ -1,0 +1,96 @@
+id: "10-01"
+moduleId: "module-10"
+moduleTitle: "Module 10: Latency, Cost & Production Inference"
+title: "Briefing: Inference Economics, KV Cache, Batching & Serving Engines"
+objective: "Master the physics and economics of production LLM inference: Prefill vs. Decode, TTFT vs. TPOT, KV cache growth, PagedAttention, Continuous Batching, Speculative Decoding, Prefill-Decode Disaggregation, Quantization/GGUF, and serving engine selection."
+mode: BRIEFING
+kind: STANDARD
+xp: 50
+tags:
+  - "Briefing"
+  - "Inference"
+  - "KV Cache"
+  - "Serving Engines"
+assessment:
+  scenario: "You are an FDE advising an enterprise engineering team moving a 70B-parameter coding and RAG assistant from a single-user prototype to 500 concurrent users with a strict p95 TTFT < 500 ms and TPOT < 25 ms SLA."
+  questions:
+    - id: "q1-prefill-vs-decode"
+      prompt: "During load testing, increasing batch size from 1 to 16 barely slows down per-token decode time (TPOT), while long 16k-token RAG prompts spike Time-to-First-Token (TTFT). Why do these two phases behave differently?"
+      multi_select: false
+      options:
+        - id: "prefill-compute-decode-bandwidth"
+          label: "Prefill processes all prompt tokens in parallel and is compute-bound (FLOP-bound), whereas autoregressive decode emits one token at a time and is memory-bandwidth-bound by loading weights and KV cache from HBM."
+          is_correct: true
+          explanation: "Prefill saturates tensor cores with large matrix-matrix multiplications, so latency scales with prompt length. Decode performs matrix-vector operations per step, so batching up to the arithmetic-intensity knee amortizes weight loads without linearly increasing TPOT."
+        - id: "decode-compute-prefill-network"
+          label: "Decode is compute-bound on GPU tensor cores, while prefill is bottlenecked by tokenizer CPU speed."
+          is_correct: false
+          explanation: "Tokenization takes sub-millisecond CPU time; prefill is GPU compute-bound and decode is GPU HBM memory-bandwidth-bound."
+        - id: "kv-cache-only-used-in-prefill"
+          label: "The KV cache is only allocated during decode, so prefill never touches GPU memory capacity."
+          is_correct: false
+          explanation: "Prefill computes and writes the initial Key and Value tensors for every prompt token into the KV cache."
+        - id: "batching-reduces-prefill-flops"
+          label: "Increasing batch size reduces total FLOPs required per prompt token during prefill."
+          is_correct: false
+          explanation: "Batching amortizes weight reads during decode; prefill FLOPs scale linearly (and attention quadratically) with prompt tokens."
+    - id: "q2-paged-attention-continuous-batching"
+      prompt: "Which two serving optimizations directly solve KV-cache memory fragmentation and head-of-line blocking under mixed short/long request lengths?"
+      multi_select: true
+      options:
+        - id: "paged-attention-blocks"
+          label: "PagedAttention partitions each sequence's KV cache into fixed-size non-contiguous blocks via a block table, eliminating pre-allocation waste and external fragmentation."
+          is_correct: true
+          explanation: "Contiguous pre-allocation reserves max_seq_len per request even when responses are short, wasting 60-80% of VRAM. PagedAttention allocates blocks on demand, raising effective batch concurrency."
+        - id: "continuous-batching-iteration"
+          label: "Continuous (iteration-level) batching evicts finished sequences after each decode step and admits waiting requests immediately instead of waiting for the longest sequence in a static batch."
+          is_correct: true
+          explanation: "Static batching pads every request to the slowest sequence's finish time. Iteration-level scheduling eliminates padded slot waste and keeps GPU utilization high."
+        - id: "static-padding-to-max-len"
+          label: "Pre-allocating contiguous max_seq_len buffers per request and synchronizing batches at EOS guarantees peak throughput."
+          is_correct: false
+          explanation: "Static pre-allocation wastes KV VRAM and static batching creates severe head-of-line blocking."
+        - id: "disable-kv-cache-recompute"
+          label: "Disabling the KV cache and recomputing full attention on every decode step eliminates memory bottlenecks."
+          is_correct: false
+          explanation: "Recomputing all prior tokens on every step turns O(N) decode into O(N^2) compute, destroying latency."
+    - id: "q3-speculative-and-disaggregation"
+      prompt: "How do Speculative Decoding and Prefill-Decode Disaggregation improve production latency without changing the target model's output distribution?"
+      multi_select: false
+      options:
+        - id: "draft-verify-and-pool-split"
+          label: "Speculative decoding uses a fast draft model (or MTP head) to propose gamma tokens verified in one parallel target forward pass, while disaggregation separates prefill and decode onto dedicated GPU pools so long prefills never stall active decode TPOT."
+          is_correct: true
+          explanation: "Parallel verification of gamma draft tokens is nearly as fast as 1 decode step because decode is bandwidth-bound; rejection sampling preserves the exact target distribution. Disaggregation isolates compute-bound prefill spikes from latency-sensitive decode."
+        - id: "speculative-relaxes-greedy-sampling"
+          label: "Speculative decoding skips target-model verification whenever the draft model's confidence exceeds 0.8, trading output fidelity for speed."
+          is_correct: false
+          explanation: "True speculative decoding always verifies draft tokens against the target model so the output distribution remains mathematically lossless."
+        - id: "disaggregation-removes-kv-transfer"
+          label: "Prefill-Decode Disaggregation eliminates KV cache creation entirely by running decode on CPUs."
+          is_correct: false
+          explanation: "Disaggregation transfers the prefilled KV cache over high-speed interconnect (NVLink/RDMA) from prefill workers to decode workers."
+        - id: "speculative-helps-prefill-only"
+          label: "Speculative decoding accelerates the prefill phase of 32k-token prompts by 4x."
+          is_correct: false
+          explanation: "Prefill is already parallel and compute-bound; speculative decoding accelerates autoregressive decode."
+    - id: "q4-quantization-and-serving-engines"
+      prompt: "A customer needs to run a 70B model on a single 48 GB workstation GPU for an air-gapped developer tool, while another customer runs a multi-tenant agentic platform with 80% shared system/RAG prefixes on 8xH100 GPUs. Which pairing fits best?"
+      multi_select: false
+      options:
+        - id: "gguf-llamacpp-and-sglang-vllm"
+          label: "Use 4-bit GGUF quantization with llama.cpp/Ollama (~35-40 GB weights) for the 48 GB single-node workstation, and SGLang (RadixAttention) or vLLM (prefix caching + PagedAttention) on the 8xH100 cluster."
+          is_correct: true
+          explanation: "At FP16 (140 GB) or INT8 (70 GB), a 70B model does not fit in 48 GB VRAM; 4-bit GGUF brings weights down to ~35 GB for llama.cpp/Ollama. Multi-tenant agentic traffic with shared prefixes benefits directly from SGLang RadixAttention / vLLM automatic prefix caching."
+        - id: "fp16-ollama-and-static-trt"
+          label: "Run FP16 weights in Ollama on the 48 GB GPU with CPU swap, and disable prefix caching on the 8xH100 cluster."
+          is_correct: false
+          explanation: "Spilling 90+ GB of FP16 weights over PCIe to system RAM collapses decode speed, and disabling prefix caching wastes 80% of prefill compute."
+        - id: "int8-fits-48gb-easily"
+          label: "Use INT8 weights (~70 GB) on the 48 GB GPU with PagedAttention to compress weights below 48 GB."
+          is_correct: false
+          explanation: "PagedAttention manages KV cache blocks, not model weight compression; 70 GB of INT8 weights still exceeds 48 GB VRAM."
+        - id: "tensorrt-only-for-apple-silicon"
+          label: "Deploy TensorRT-LLM on Apple Silicon laptops and llama.cpp for 8xH100 high-concurrency serving."
+          is_correct: false
+          explanation: "TensorRT-LLM targets NVIDIA GPUs, whereas llama.cpp/Ollama excel on local/edge/Apple Silicon/single-node deployments."

@@ -1,0 +1,96 @@
+id: "11-05"
+moduleId: "module-11"
+moduleTitle: "Module 11: Fine-Tuning & Model Customization"
+title: "FDE Trade-Off Quiz: When to Fine-Tune, LoRA vs QLoRA, Distillation & Forgetting"
+objective: "Apply FDE decision discipline to customer customization scenarios: recognizing when NOT to fine-tune, selecting between LoRA, QLoRA, Distillation, and DPO, and preventing catastrophic forgetting."
+mode: TRADE_OFF_QUIZ
+kind: STANDARD
+xp: 100
+tags:
+  - "FDE Decision Discipline"
+  - "LoRA vs QLoRA"
+  - "Distillation"
+  - "Catastrophic Forgetting"
+assessment:
+  scenario: "You are advising three enterprise engineering teams on whether and how to customize models under strict budget, latency, and quality constraints."
+  questions:
+    - id: "q-when-not-to-finetune"
+      prompt: "A fintech startup has 45 support transcripts and wants to fine-tune a 70B model because their prompt has not been iterated yet and their fee schedule changes weekly. What is the right FDE call?"
+      multi_select: false
+      options:
+        - id: "do-not-finetune-use-rag-prompting"
+          label: "Do NOT fine-tune yet: optimize structured prompting/few-shot examples and ground the weekly fee schedule via RAG."
+          is_correct: true
+          explanation: "With only 45 examples, unoptimized prompts, and weekly-changing facts, fine-tuning will overfit and go stale immediately; RAG + prompting solves both faster."
+        - id: "qlora-70b-immediately"
+          label: "Launch a QLoRA run on the 45 transcripts immediately so the model memorizes the current fee schedule."
+          is_correct: false
+          explanation: "45 examples are far too small for stable weight adaptation, and memorizing weekly fees in weights creates continuous retraining toil."
+        - id: "ppo-rlhf-on-45-rows"
+          label: "Train a PPO reward model on the 45 transcripts to align fee accuracy."
+          is_correct: false
+          explanation: "RLHF/PPO cannot invent or reliably store volatile factual tables, and 45 rows is nowhere near enough for reward-model training."
+        - id: "distill-to-1b"
+          label: "Distill a 70B model into a 1B student using those 45 transcripts."
+          is_correct: false
+          explanation: "Distillation requires thousands of diverse teacher traces and still cannot substitute for RAG on weekly-changing facts."
+    - id: "q-lora-vs-qlora-vs-distill"
+      prompt: "A customer's 70B teacher model passes all JSON tool-calling evals, but costs too much and takes 1,800ms per request; their SLA requires <250ms on a single 24GB L4 GPU. Which strategy fits best?"
+      multi_select: false
+      options:
+        - id: "distill-into-slm-with-qlora"
+          label: "Distill teacher traces into an 8B (or 3B) student SLM using QLoRA on the 24GB GPU, then verify >=90% quality retention and latency speedup."
+          is_correct: true
+          explanation: "Distillation cuts inference cost and latency by 5-10x to meet the <250ms SLA, and QLoRA lets the student adaptation train cleanly within 24GB VRAM."
+        - id: "full-finetune-70b-fp16"
+          label: "Run full-parameter FP16 fine-tuning of the 70B model on the single 24GB L4 GPU."
+          is_correct: false
+          explanation: "70B in FP16 requires >140GB just for weights (plus gradients/optimizer states) and still would not meet <250ms serving latency on one L4."
+        - id: "prefix-tune-70b"
+          label: "Use Prefix Tuning on the 70B model so inference skips all transformer layers."
+          is_correct: false
+          explanation: "Prefix Tuning still runs the full 70B forward pass on every token and cannot shrink serving latency or 70B memory."
+        - id: "dpo-without-sft"
+          label: "Run DPO on the 70B model to make its weights 10x smaller."
+          is_correct: false
+          explanation: "DPO aligns preferences; it does not reduce model parameter count or inference FLOPs."
+    - id: "q-dpo-vs-sft-choice"
+      prompt: "An enterprise legal assistant already extracts clauses accurately after SFT, but frequently writes overly verbose disclaimers and occasionally ignores citation-refusal rules. You have 4,000 (prompt, chosen, rejected) pairs. What should you do?"
+      multi_select: false
+      options:
+        - id: "apply-dpo-with-leakage-gate"
+          label: "Run DPO on the deduplicated preference pairs (verifying chosen != rejected and zero eval leakage) on top of the SFT checkpoint."
+          is_correct: true
+          explanation: "DPO is purpose-built for refining style, conciseness, and refusal boundaries from preference pairs without training a separate PPO reward model."
+        - id: "repeat-sft-10-epochs"
+          label: "Re-run SFT for 10 more epochs on the rejected responses with negative loss."
+          is_correct: false
+          explanation: "Naive negative SFT destabilizes generation; DPO's reference-anchored objective safely increases margin between chosen and rejected."
+        - id: "switch-to-base-model-prompting"
+          label: "Discard the SFT checkpoint and prompt an unaligned base completion model."
+          is_correct: false
+          explanation: "Discarding SFT throws away working clause-extraction capability; DPO builds directly on the SFT model."
+        - id: "merge-identical-pairs"
+          label: "Duplicate the best 500 pairs 8 times and set chosen == rejected on edge cases."
+          is_correct: false
+          explanation: "Duplicates skew gradients and identical chosen/rejected pairs provide zero preference signal."
+    - id: "q-prevent-catastrophic-forgetting"
+      prompt: "Which two practices best prevent and detect catastrophic forgetting when fine-tuning an 8B model on a specialized medical coding taxonomy? (Select all that apply.)"
+      multi_select: true
+      options:
+        - id: "general-replay-mix"
+          label: "Mix a 10-20% general instruction-following replay buffer into the domain training batches."
+          is_correct: true
+          explanation: "Replay mixing anchors general reasoning and instruction-following capabilities while learning the specialized taxonomy."
+        - id: "general-benchmark-regression-gate"
+          label: "Run an automated forgetting regression gate across general benchmarks (e.g., MMLU, GSM8K, IFEval) before promoting any checkpoint."
+          is_correct: true
+          explanation: "A deterministic regression gate blocks promotion if any general capability drops beyond the allowed threshold."
+        - id: "maximize-learning-rate-and-epochs"
+          label: "Train for 20 epochs with a 10x higher learning rate so domain loss reaches 0.000."
+          is_correct: false
+          explanation: "Aggressive learning rates and over-training overwrite general representations and cause severe catastrophic forgetting."
+        - id: "remove-eval-benchmarks"
+          label: "Drop general benchmarks from CI so only medical-coding accuracy is measured."
+          is_correct: false
+          explanation: "Ignoring general benchmarks hides catastrophic forgetting until customers hit broken reasoning in production."

@@ -1,0 +1,4 @@
+hints:
+  - "Start with is_backchannel() and classify_incomplete_pause(): normalize punctuation (.,!?) and case, check backchannel words first, then check incomplete phone digits (1-9 digits) or incomplete emails (@ without domain.tld) before trailing filler words."
+  - "In TurnTakingEngine.process_frame(), track _last_speech_ms, _speech_started, and _buffer_transcript. While vad_speech is True, update _last_speech_ms and return SPEAKING / CONTINUE_LISTENING."
+  - "When vad_speech is False after speech started, compute silence_ms = frame.timestamp_ms - _last_speech_ms. Filter backchannels once silence_ms >= base_silence_ms; otherwise compute effective_timeout_ms (incomplete_entity_ms > thinking_pause_ms > semantic_fast_silence_ms > base_silence_ms) and emit COMMIT_TURN or WAIT_LONGER."

@@ -1,0 +1,14 @@
+id: "11-04"
+moduleId: "module-11"
+moduleTitle: "Module 11: Fine-Tuning & Model Customization"
+title: "Catastrophic Forgetting Gate & Knowledge Distillation Evaluator"
+objective: "Implement a post-training catastrophic-forgetting regression gate across general benchmarks and a knowledge-distillation evaluator comparing student SLM quality retention, cost savings, and latency speedup against a teacher frontier model."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 140
+tags:
+  - "Catastrophic Forgetting"
+  - "Knowledge Distillation"
+  - "Regression Gate"
+  - "SLM vs Teacher"
+entryFile: forgetting_distill_gate.py

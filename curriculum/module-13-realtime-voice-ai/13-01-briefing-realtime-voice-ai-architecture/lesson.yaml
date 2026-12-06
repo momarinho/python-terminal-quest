@@ -1,0 +1,117 @@
+id: "13-01"
+moduleId: "module-13"
+moduleTitle: "Module 13: Real-Time Voice AI Capstone"
+title: "Briefing: Real-Time Voice AI & Telephony Architecture"
+objective: "Master cascaded vs. speech-to-speech pipelines, full-duplex audio transport (WebRTC vs. WebSocket), SIP/RTP telephony, DTMF, voicemail detection, warm human transfer, and per-minute unit economics."
+mode: BRIEFING
+kind: STANDARD
+xp: 75
+tags:
+  - "Voice AI"
+  - "WebRTC"
+  - "SIP & RTP"
+  - "Cascaded vs S2S"
+  - "Telephony"
+assessment:
+  scenario: "You are the Forward-Deployed Engineer leading the architecture review for an enterprise customer-support voice agent handling 5,000 concurrent inbound and outbound PSTN/WebRTC calls."
+  questions:
+    - id: "q-cascaded-vs-s2s"
+      prompt: "When should an enterprise team choose a cascaded (ASR -> LLM -> TTS) pipeline over an end-to-end Speech-to-Speech (S2S) model?"
+      multi_select: false
+      options:
+        - id: "auditability-and-control"
+          label: "When strict transcript auditability, deterministic tool-call gating, custom pronunciation dictionaries, and independent per-stage swaps are required."
+          is_correct: true
+          explanation: "Cascaded pipelines expose intermediate text for PII redaction, compliance logging, keyword boosting, pronunciation rules, and modular swaps of ASR/LLM/TTS providers."
+        - id: "zero-latency-prosody"
+          label: "When the primary goal is preserving non-verbal laughter and singing without ever producing a text transcript."
+          is_correct: false
+          explanation: "Native Speech-to-Speech models excel at non-verbal prosody and skipping text tokenization, whereas cascaded pipelines produce explicit text transcripts."
+        - id: "avoiding-vad"
+          label: "When you want to eliminate Voice Activity Detection and stream raw PSTN mu-law bytes directly into a SQL database."
+          is_correct: false
+          explanation: "Both cascaded and S2S systems rely on turn-taking/VAD signals, and raw audio is never queried directly as SQL."
+        - id: "tcp-head-of-line"
+          label: "When you need to force TCP head-of-line blocking so lost audio packets are always retransmitted 5 seconds later."
+          is_correct: false
+          explanation: "Retransmitting stale real-time audio packets destroys conversational latency; that is a transport concern, not a reason to choose cascaded pipelines."
+    - id: "q-webrtc-vs-websocket"
+      prompt: "Why is WebRTC preferred over WebSockets for browser-to-agent real-time voice transport over lossy cellular or Wi-Fi networks?"
+      multi_select: false
+      options:
+        - id: "udp-jitter-echo"
+          label: "WebRTC runs over UDP/SRTP with adaptive jitter buffers, packet-loss concealment, and built-in acoustic echo cancellation, avoiding TCP head-of-line blocking."
+          is_correct: true
+          explanation: "TCP WebSockets stall all subsequent audio frames when a single packet drops; WebRTC drops or conceals stale frames to keep mouth-to-ear latency low."
+        - id: "sip-invite-bypass"
+          label: "WebRTC automatically converts PSTN DTMF tones into JSON REST webhooks without any media gateway."
+          is_correct: false
+          explanation: "Connecting PSTN SIP/RTP trunks to WebRTC or WebSockets still requires a media gateway or Session Border Controller (SBC)."
+        - id: "stateless-serverless"
+          label: "WebRTC is completely stateless over HTTP/1.1 GET requests, so any Lambda function can process a 10-minute call in one stateless invocation."
+          is_correct: false
+          explanation: "Real-time voice sessions are long-lived stateful connections requiring ICE/DTLS/SRTP state and persistent turn memory."
+        - id: "lossless-retransmit"
+          label: "WebRTC guarantees 100% lossless ordered byte delivery by pausing playback until every dropped audio frame is retransmitted."
+          is_correct: false
+          explanation: "Pausing playback for retransmissions causes unacceptable audio stalls; WebRTC prioritizes timeliness over lossless retransmission."
+    - id: "q-sip-rtp-dtmf"
+      prompt: "In PSTN telephony integrations, how do SIP, RTP, and DTMF divide responsibilities during a live call?"
+      multi_select: false
+      options:
+        - id: "signaling-media-tones"
+          label: "SIP handles call signaling (INVITE, 200 OK, BYE, REFER), RTP carries the bidirectional audio stream, and DTMF encodes keypad digits (e.g., RFC 2833)."
+          is_correct: true
+          explanation: "SIP establishes, transfers, and tears down sessions; RTP transports real-time audio packets; DTMF reliably captures structured digits like PINs and IVR choices."
+        - id: "rtp-for-billing"
+          label: "RTP handles call setup and teardown, SIP carries compressed Opus audio frames, and DTMF encrypts TLS certificates."
+          is_correct: false
+          explanation: "SIP is the signaling protocol and RTP is the media transport protocol; DTMF is dual-tone multi-frequency keypad signaling."
+        - id: "dtmf-replaces-asr"
+          label: "DTMF streams full natural-language sentences as 8 kHz PCM audio so ASR models do not need to run."
+          is_correct: false
+          explanation: "DTMF only encodes the 16 keypad symbols (0-9, *, #, A-D), not arbitrary natural language."
+        - id: "sip-runs-in-browser"
+          label: "Browsers natively dial PSTN numbers over raw UDP port 5060 without ICE, SRTP, or a WebRTC/SIP gateway."
+          is_correct: false
+          explanation: "Browsers cannot open raw unencrypted SIP/RTP sockets; they use WebRTC bridged via a gateway/SBC."
+    - id: "q-amd-and-warm-transfer"
+      prompt: "Which combination of behaviors defines production-grade outbound voicemail detection (AMD) and warm human transfer?"
+      multi_select: false
+      options:
+        - id: "amd-silence-and-warm-brief"
+          label: "AMD classifies live human vs. answering machine cadence/beep before speaking, and warm transfer bridges the human agent with a spoken/structured summary before the bot drops."
+          is_correct: true
+          explanation: "Waiting for the greeting cadence/beep avoids talking over voicemail prompts, and warm transfer briefs the human agent so the caller never repeats themselves."
+        - id: "blind-hangup-on-beep"
+          label: "AMD immediately hangs up on every human who pauses for 300ms, and warm transfer drops the caller into hold music with zero context."
+          is_correct: false
+          explanation: "Dropping the caller with zero context is a cold/blind transfer, and hanging up on a 300ms pause disconnects real humans."
+        - id: "speak-before-connect"
+          label: "The agent streams its full TTS greeting before SIP 200 OK is received so voicemail machines record the pitch early."
+          is_correct: false
+          explanation: "Media before 200 OK (early media) is often dropped or missed by answering machines that start recording only after their beep."
+        - id: "replace-dtmf-with-whisper"
+          label: "The agent disables DTMF and asks the human support rep to read the JSON transcript aloud to the caller."
+          is_correct: false
+          explanation: "Warm transfer passes a concise summary to the human rep privately or via agent desktop before bridging the caller."
+    - id: "q-scaling-and-unit-economics"
+      prompt: "Which two practices are essential when scaling stateful voice agents and modeling cost-per-minute? (Select all that apply.)"
+      multi_select: true
+      options:
+        - id: "sticky-workers-and-headroom"
+          label: "Pin each active call to a stateful worker with CPU/memory headroom for VAD, audio resampling, and jitter buffers, and drain gracefully on deploy."
+          is_correct: true
+          explanation: "Voice calls hold live audio buffers, turn state, and open ASR/TTS streams; draining workers on deploy prevents mid-call drops."
+        - id: "all-in-per-minute-ledger"
+          label: "Model total cost-per-minute across telephony/SIP trunking, ASR streaming, LLM input/output tokens, TTS characters, and concurrency infrastructure."
+          is_correct: true
+          explanation: "LLM tokens are only one slice of voice unit economics; TTS, ASR, and PSTN/WebRTC minutes often dominate per-minute COGS."
+        - id: "round-robin-every-frame"
+          label: "Route every 20ms audio frame to a different stateless container via random round-robin load balancing."
+          is_correct: false
+          explanation: "Scattering 20ms frames across stateless containers breaks VAD state, audio ordering, and conversational memory."
+        - id: "ignore-tts-cost"
+          label: "Exclude TTS synthesis and telephony minutes from unit economics because only LLM tokens incur per-minute charges."
+          is_correct: false
+          explanation: "TTS character/minute pricing and SIP/WebRTC transport are major recurring costs in production voice deployments."

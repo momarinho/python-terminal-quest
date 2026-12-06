@@ -1,0 +1,14 @@
+id: "13-03"
+moduleId: "module-13"
+moduleTitle: "Module 13: Real-Time Voice AI Capstone"
+title: "Barge-In & Conversational Memory Truncation Engine"
+objective: "Build a BargeInEngine that distinguishes real interruptions from coughs/noise and backchannels, stops TTS playback immediately, truncates assistant memory strictly to the spoken audio offset, and recovers from false interruptions."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "Voice AI"
+  - "Barge-In"
+  - "Memory Truncation"
+  - "Full-Duplex"
+entryFile: "barge_in.py"

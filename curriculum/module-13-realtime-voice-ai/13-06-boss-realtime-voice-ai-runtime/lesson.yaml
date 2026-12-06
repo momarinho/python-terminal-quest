@@ -1,0 +1,16 @@
+id: "13-06"
+moduleId: "module-13"
+moduleTitle: "Module 13: Real-Time Voice AI Capstone"
+title: "Boss: End-to-End Real-Time Voice AI Agent Runtime & Simulated Caller Eval Suite"
+objective: "Build a multi-module Real-Time Voice AI Agent Runtime combining dynamic turn-taking, full-duplex barge-in memory truncation, streaming TTS chunking with TTFA budgeting, telephony controls (AMD, DTMF, language switching, warm transfer), Decimal cost-per-minute tracking, and an automated caller eval suite."
+mode: AI_SYSTEMS
+kind: BOSS
+xp: 250
+tags:
+  - "Boss"
+  - "Voice AI"
+  - "Full-Duplex"
+  - "Streaming Pipeline"
+  - "Telephony"
+  - "Evals"
+entryFile: "voice_agent.py"

@@ -348,6 +348,76 @@ modules:
       - "Why must an SSRF guard re-validate every HTTP 302 redirect target and unwrap `::ffff:` IPv4-mapped IPv6 addresses (`09-03`, `09-05`)?"
       - "How do zero-width Unicode characters bypass naive prompt-injection filters, and how does normalization + `<untrusted_data>` framing mitigate it (`09-02`, `09-05`)?"
 
+  - moduleId: "module-10"
+    order: 10
+    phase: 2
+    track: "FDE Production: Evals, Security & Infra"
+    optional: false
+    badge: "Inference & Cost"
+    cardTags:
+      - "KV Cache"
+      - "PagedAttention"
+      - "Batching"
+      - "Quantization"
+    title: "Module 10: Latency, Cost, Caching & Production AI Economics"
+    subtitle: "VRAM & KV cache sizing, continuous batching, prefix caching, speculative decoding, quantization & serving engine selection"
+    shareMode: "linkedin"
+    linkedinAngle:
+      shareMode: "linkedin"
+      hook: "Static batching leaves GPU slots idle behind the longest sequence, while naive KV allocation wastes >80% of VRAM. Continuous batching, PagedAttention, and prefix caching unlock 3-5x throughput without breaking TPOT SLAs."
+      pythonInsight: "Models prefill vs. decode physics, GQA KV-cache VRAM budgets, iteration-level continuous batching, speculative decoding speedup, and cost-per-1M-token replica planning."
+      codeComparison: |
+        # KV cache bytes per token across layers, GQA KV heads, and head_dim:
+        kv_per_token_bytes = 2 * num_layers * num_kv_heads * head_dim * bytes_per_kv_elem
+        effective_batch = min(configured_max_batch, int(remaining_kv_gb // kv_per_sequence_gb))
+    bossLinkedinAngle:
+      shareMode: "linkedin"
+      hook: "Built a Production Inference Capacity Planner & Continuous Batching Simulator (`10-06`) sizing VRAM, KV caches, speculative decoding, prefix caching, and lowest-cost SLA-compliant GPU fleets."
+      pythonInsight: "Unites GPU memory math (`10-02`), iteration-level continuous batching (`10-03`), and TTFT/TPOT/$/1M-token optimization (`10-04`) into a deterministic capacity planner."
+      codeComparison: |
+        # Effective decode step latency with speculative decoding:
+        speedup = max(1.0, (1.0 + gamma * acceptance_rate) / (1.0 + draft_overhead_ratio))
+        eff_decode_step_ms = decode_step_ms / speedup
+    reflectionPrompts:
+      - "Why is LLM prefill compute-bound while decode is memory-bandwidth-bound, and how does prefill-decode disaggregation prevent TPOT jitter (`10-01`, `10-05`)?"
+      - "How do PagedAttention, continuous batching, and automatic prefix caching each target a different production bottleneck (`10-02`, `10-03`, `10-04`)?"
+
+  - moduleId: "module-11"
+    order: 11
+    phase: 2
+    track: "FDE Production: Evals, Security & Infra"
+    optional: false
+    badge: "Fine-Tuning & DPO"
+    cardTags:
+      - "LoRA / QLoRA"
+      - "DPO Hygiene"
+      - "Distillation"
+      - "Forgetting"
+    title: "Module 11: Fine-Tuning, LoRA/QLoRA, Distillation & DPO"
+    subtitle: "Customization ladder discipline, SFT/DPO dataset deduplication & leakage checks, LoRA/QLoRA VRAM sizing & catastrophic forgetting gates"
+    shareMode: "linkedin"
+    linkedinAngle:
+      shareMode: "linkedin"
+      hook: "Fine-tuning on volatile facts bakes stale answers into weights, and eval-prompt leakage silently invalidates every benchmark. Use RAG for what the model knows and LoRA/DPO for how it behaves."
+      pythonInsight: "Implements SFT/DPO dataset validation and eval-leakage detection, LoRA trainable-parameter and 4-bit QLoRA VRAM sizing, knowledge distillation gates, and catastrophic forgetting regression checks."
+      codeComparison: |
+        # Reject DPO triples with identical preferences or eval prompt leakage:
+        if norm(chosen) == norm(rejected):
+            reject("identical_preference")
+        elif norm(prompt) in normalized_eval_prompts:
+            reject("eval_leakage")
+    bossLinkedinAngle:
+      shareMode: "linkedin"
+      hook: "Engineered an Enterprise Fine-Tuning Readiness, LoRA Sizing & DPO Dataset Gate (`11-06`) enforcing RAG-first discipline, preference hygiene, QLoRA VRAM budgets, and forgetting gates."
+      pythonInsight: "Combines dataset deduplication/leakage checks (`11-02`), LoRA/QLoRA memory math (`11-03`), and distillation + forgetting regression gates (`11-04`) into a single pre-training gate."
+      codeComparison: |
+        # LoRA adapter trainable parameters per adapted linear layer:
+        lora_params = rank * (d_in + d_out)
+        merged_delta_scale = alpha / rank
+    reflectionPrompts:
+      - "When should an FDE recommend RAG + prompting instead of fine-tuning, and when is distillation into a QLoRA SLM justified (`11-01`, `11-05`)?"
+      - "How do general replay buffers and multi-benchmark regression gates prevent catastrophic forgetting during domain adaptation (`11-04`, `11-05`)?"
+
   - moduleId: "module-12"
     order: 12
     phase: 2
@@ -383,3 +453,39 @@ modules:
     reflectionPrompts:
       - "Why does holding a `threading.Lock` across provider I/O collapse gateway throughput, and how should Circuit Breaker state transitions synchronize instead (`12-03`, `12-05`)?"
       - "What architectural factors determine whether to deploy on Cloud APIs vs. dedicated GPU/TPU/LPU/NPU serving (`12-04`)?"
+
+  - moduleId: "module-13"
+    order: 13
+    phase: 2
+    track: "FDE Production: Evals, Security & Infra"
+    optional: false
+    badge: "Voice & Telephony"
+    cardTags:
+      - "WebRTC / SIP"
+      - "Endpointing"
+      - "Barge-In"
+      - "TTFA <= 800ms"
+    title: "Module 13: Real-Time Voice AI, Telephony & Full-Duplex Agents"
+    subtitle: "Cascaded ASR->LLM->TTS vs. S2S, dynamic endpointing, barge-in memory truncation, streaming TTS chunking, AMD/DTMF & caller evals"
+    shareMode: "linkedin"
+    linkedinAngle:
+      shareMode: "linkedin"
+      hook: "If a caller interrupts your voice agent mid-sentence and you keep the unspoken LLM tokens in conversation memory, the agent hallucinates having said things the user never heard."
+      pythonInsight: "Builds a full-duplex voice runtime with dynamic endpointing, VAD-confidence barge-in truncation at word-level `played_ms`, sentence-chunked streaming TTS under an 800 ms TTFA budget, and `Decimal` per-minute telephony ledgers."
+      codeComparison: |
+        # Truncate assistant memory strictly to words actually played before barge-in:
+        spoken_words = [w for w in message.words if w.start_ms < played_ms]
+        message.content = " ".join(w.text for w in spoken_words)
+        message.truncated = True
+    bossLinkedinAngle:
+      shareMode: "linkedin"
+      hook: "Built a Real-Time Voice AI Agent Runtime & Simulated Caller Eval Suite (`13-06`) uniting dynamic endpointing, word-accurate barge-in truncation, DTMF/AMD/warm-transfer routing, and sub-800 ms TTFA streaming."
+      pythonInsight: "Integrates full-duplex turn-taking (`13-02`), barge-in memory truncation (`13-03`), streaming TTS latency optimization (`13-04`), and telephony caller evals (`13-05`)."
+      codeComparison: |
+        # Prepend a filler phrase when tool latency exceeds the conversational budget:
+        if tool_latency_ms > filler_threshold_ms:
+            chunks.insert(0, filler_phrase)
+        ttfa_ms = asr_final_ms + tts_ttfb_ms
+    reflectionPrompts:
+      - "Why do regulated enterprise voice workflows favor cascaded `ASR -> LLM -> TTS` over end-to-end Speech-to-Speech despite the extra hop (`13-01`)?"
+      - "How do backchannel filtering, dynamic silence timeouts, and word-level barge-in truncation prevent unnatural cutoffs and memory drift (`13-02`, `13-03`)?"

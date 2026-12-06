@@ -1,0 +1,4 @@
+hints:
+  - "Validate inputs first and sort requests by `(r.arrival_ms, r.request_id)` so both schedulers process requests in deterministic order."
+  - "In `simulate_static_batching`, a chunk cannot start until `max(clock_ms, max(r.arrival_ms for r in chunk))`, and every request in the chunk finishes together at `first_token_ms + max_out * config.decode_step_ms`."
+  - "In `simulate_continuous_batching`, admit waiting requests whose `arrival_ms <= clock_ms` whenever `len(active) < config.max_batch_size`, advance `clock_ms` by each admitted request's prefill time, then step decode by `config.decode_step_ms` and evict finished requests immediately."

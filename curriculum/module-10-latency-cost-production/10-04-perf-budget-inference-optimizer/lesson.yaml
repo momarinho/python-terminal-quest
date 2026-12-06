@@ -1,0 +1,14 @@
+id: "10-04"
+moduleId: "module-10"
+moduleTitle: "Module 10: Latency, Cost & Production Inference"
+title: "Perf Budget: Cutting TTFT, TPOT & $/1M Tokens via Caching, Speculative Decoding & Quantization"
+objective: "Optimize an over-budget FP16 inference baseline by modeling prefix/KV cache reuse, speculative decoding acceptance speedup, and quantization cost-quality trade-offs to meet strict SLA and USD budgets."
+mode: PERF_BUDGET
+kind: STANDARD
+xp: 150
+tags:
+  - "Perf Budget"
+  - "Speculative Decoding"
+  - "Prefix Caching"
+  - "Quantization"
+entryFile: "inference_optimizer.py"

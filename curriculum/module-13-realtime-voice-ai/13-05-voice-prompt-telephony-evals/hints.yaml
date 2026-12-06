@@ -1,0 +1,4 @@
+hints:
+  - "In apply_pronunciation_dict(), sort or iterate dictionary items and use re.sub(rf'\\b{re.escape(term)}\\b', spoken, result, flags=re.IGNORECASE). For format_date_for_tts(), parse with date.fromisoformat(iso_date) and format f'{d.strftime(\"%B\")} {d.day}, {d.year}'."
+  - "In TelephonyController.route_telephony_event(), handle 'AMD_RESULT', 'DTMF_DIGIT' (append digit, complete on '#' or len >= expected_length, strip '#', clear buffer), and 'WARM_TRANSFER'."
+  - "In estimate_call_cost_usd() and run_caller_evals(), use Decimal('0.0001') with ROUND_HALF_UP for cost quantization, and check all three conditions (language, action, latency <= max_latency_ms) per scenario."

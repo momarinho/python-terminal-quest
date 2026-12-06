@@ -1,0 +1,4 @@
+hints:
+  - "In SentenceChunker.push_token(), append token to self._buffer; check if self._buffer.rstrip() ends with '.', '!', '?', or ';' and len(self._buffer.strip()) >= self.min_chunk_chars. If so, emit [self._buffer.strip()] and clear self._buffer."
+  - "In StreamingVoicePipeline.run_turn(), check speculative_hit by comparing turn_spec.speculative_transcript and turn_spec.final_transcript after .strip().lower()."
+  - "When turn_spec.tool_latency_ms > self.budget.filler_threshold_ms, set used_filler=True, prepend self.budget.filler_phrase to tts_chunks, and compute ttfa_ms = turn_spec.asr_final_ms + turn_spec.tts_ttfb_ms."

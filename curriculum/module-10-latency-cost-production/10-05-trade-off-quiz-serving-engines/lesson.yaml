@@ -1,0 +1,97 @@
+id: "10-05"
+moduleId: "module-10"
+moduleTitle: "Module 10: Latency, Cost & Production Inference"
+title: "Trade-Off Quiz: Serving Engines, PagedAttention & Disaggregation"
+objective: "Evaluate customer hardware and workload constraints to choose between vLLM, SGLang, TensorRT-LLM, and llama.cpp/Ollama, and diagnose KV-cache fragmentation and prefill-decode interference."
+mode: TRADE_OFF_QUIZ
+kind: STANDARD
+xp: 100
+tags:
+  - "Trade-Off Quiz"
+  - "vLLM"
+  - "SGLang"
+  - "TensorRT-LLM"
+  - "Ollama"
+assessment:
+  scenario: "You are advising four enterprise deployments: (1) a multi-turn agentic coding platform with heavy shared system/repo prefixes, (2) a latency-critical H100 trading-desk summarizer, (3) a mixed-traffic cluster suffering TPOT jitter spikes during 32k-token RAG uploads, and (4) an air-gapped field laptop fleet."
+  questions:
+    - id: "q1-sglang-vs-vllm-agentic"
+      prompt: "An agentic platform runs 12-turn tool loops where 85% of every prompt is a shared system prompt, tool schema, and repository tree, plus strict JSON tool-call outputs. Which serving engine feature set directly maximizes cache hit rate and structured-output speed?"
+      multi_select: false
+      options:
+        - id: "sglang-radix-fsm"
+          label: "SGLang with RadixAttention (tree-structured KV prefix reuse across multi-turn branches) and compressed FSM constrained decoding, or vLLM with Automatic Prefix Caching enabled."
+          is_correct: true
+          explanation: "RadixAttention maintains a radix tree of KV blocks across requests so shared system prompts, tool schemas, and multi-turn histories are reused automatically, while FSM jump-forward decoding accelerates structured JSON generation."
+        - id: "ollama-single-slot"
+          label: "Ollama with static batch size 1 and GGUF Q4_0 weights on CPU."
+          is_correct: false
+          explanation: "Single-slot CPU/Ollama serving lacks multi-tenant continuous batching and high-concurrency GPU throughput for an enterprise agentic cluster."
+        - id: "disable-kv-cache-for-json"
+          label: "Disable KV caching on multi-turn requests so each turn recomputes fresh JSON schemas without stale attention."
+          is_correct: false
+          explanation: "Recomputing 85% shared prefixes on every turn multiplies TTFT and GPU cost unnecessarily."
+        - id: "static-batching-max-seq"
+          label: "Contiguous max_seq_len KV pre-allocation with static batching to avoid block-table lookups."
+          is_correct: false
+          explanation: "Contiguous pre-allocation wastes 60-80% of VRAM and prevents prefix sharing across divergent agent branches."
+    - id: "q2-tensorrt-llm-vs-llamacpp"
+      prompt: "Compare TensorRT-LLM on 8xH100 vs. llama.cpp / Ollama on developer laptops. Which engineering trade-off statement is accurate?"
+      multi_select: false
+      options:
+        - id: "trt-peak-nvidia-vs-llamacpp-portable"
+          label: "TensorRT-LLM delivers maximum NVIDIA throughput and lowest latency via ahead-of-time compiled FP8/INT4-AWQ kernels at the cost of hardware lock-in and engine-build complexity; llama.cpp/Ollama trades peak multi-tenant throughput for zero-ops portability across CPUs, Apple Silicon, and single GPUs via GGUF."
+          is_correct: true
+          explanation: "TensorRT-LLM compiles GPU-architecture-specific engines for peak H100/B200 efficiency, whereas llama.cpp/Ollama prioritizes portable GGUF execution on heterogeneous local/edge hardware."
+        - id: "llamacpp-beats-trt-at-128-concurrency"
+          label: "llama.cpp achieves higher throughput than TensorRT-LLM at 128+ concurrent requests on 8xH100."
+          is_correct: false
+          explanation: "At high concurrency on datacenter NVIDIA GPUs, TensorRT-LLM, vLLM, and SGLang outperform llama.cpp significantly."
+        - id: "trt-runs-natively-on-m3"
+          label: "TensorRT-LLM compiles natively to Apple Silicon Metal GPUs without NVIDIA CUDA."
+          is_correct: false
+          explanation: "TensorRT-LLM requires NVIDIA GPUs and CUDA/TensorRT."
+        - id: "gguf-requires-a100"
+          label: "GGUF quantized models can only execute on datacenter A100/H100 GPUs."
+          is_correct: false
+          explanation: "GGUF is designed specifically for portable CPU, Apple Silicon, and consumer/workstation GPU execution."
+    - id: "q3-disaggregation-for-tpot-jitter"
+      prompt: "In a unified vLLM pool, p99 TPOT spikes from 18 ms to 180 ms whenever a user submits a 32k-token document for RAG summarization. Which architectural change eliminates this cross-request interference?"
+      multi_select: false
+      options:
+        - id: "prefill-decode-disaggregation"
+          label: "Adopt Prefill-Decode Disaggregation: route compute-heavy 32k prefills to a dedicated Prefill GPU pool and transfer KV caches over NVLink/RDMA to an isolated Decode GPU pool."
+          is_correct: true
+          explanation: "In a unified pool, a long compute-bound prefill blocks decode iterations for all active users. Disaggregation isolates decode GPUs from prefill spikes."
+        - id: "increase-max-batch-size-to-512"
+          label: "Increase max_batch_size from 32 to 512 on the same unified GPU so more decode steps run together."
+          is_correct: false
+          explanation: "Increasing max_batch_size does not prevent a 32k prefill from monopolizing tensor cores and stalling active decode steps."
+        - id: "switch-fp16-to-fp32"
+          label: "Promote model weights from FP16 to FP32 to stabilize floating-point scheduling."
+          is_correct: false
+          explanation: "FP32 doubles memory bandwidth and compute cost, worsening both TTFT and TPOT."
+        - id: "remove-paged-attention"
+          label: "Replace PagedAttention with contiguous pre-allocation so KV blocks are never fragmented."
+          is_correct: false
+          explanation: "Contiguous allocation reduces concurrency and does not isolate prefill compute from decode iterations."
+    - id: "q4-paged-attention-and-kv-quant"
+      prompt: "Which two mechanisms directly increase the maximum concurrent batch size on a memory-constrained GPU without dropping model weight precision?"
+      multi_select: true
+      options:
+        - id: "paged-attention-blocks"
+          label: "Enabling PagedAttention to allocate KV cache in small fixed-size blocks (e.g., 16 tokens) on demand instead of reserving max_seq_len contiguously."
+          is_correct: true
+          explanation: "Eliminating 60-80% internal KV fragmentation frees VRAM for several times more concurrent sequences."
+        - id: "fp8-kv-cache-quant"
+          label: "Quantizing the KV cache from FP16 to FP8 (cutting KV bytes per token by 50%) on supported Hopper/Ada GPUs."
+          is_correct: true
+          explanation: "FP8 KV cache halves per-token KV memory, doubling the number of tokens/sequences that fit in remaining KV VRAM."
+        - id: "static-batch-padding"
+          label: "Enabling static batching so short requests wait for long requests in the same batch."
+          is_correct: false
+          explanation: "Holding finished short requests in the batch keeps their KV cache occupied longer, reducing concurrency."
+        - id: "disabling-gqa"
+          label: "Replacing Grouped-Query Attention (GQA) with full Multi-Head Attention (MHA) at inference time."
+          is_correct: false
+          explanation: "MHA stores one KV head per query head, multiplying KV cache size by 4x-8x compared to GQA."

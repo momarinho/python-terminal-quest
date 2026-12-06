@@ -1,0 +1,15 @@
+id: "13-05"
+moduleId: "module-13"
+moduleTitle: "Module 13: Real-Time Voice AI Capstone"
+title: "Voice Prompt, Telephony Controls & Automated Caller Evals"
+objective: "Implement pronunciation dictionaries, ASR keyterm boosting, structured date/digit confirmation, language switching, AMD/DTMF/warm-transfer routing, Decimal cost-per-minute accounting, and a simulated-caller eval runner."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "Voice AI"
+  - "Pronunciation"
+  - "DTMF & AMD"
+  - "Warm Transfer"
+  - "Voice Evals"
+entryFile: "telephony_evals.py"

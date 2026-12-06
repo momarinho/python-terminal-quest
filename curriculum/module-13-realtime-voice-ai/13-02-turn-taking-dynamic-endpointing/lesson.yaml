@@ -1,0 +1,15 @@
+id: "13-02"
+moduleId: "module-13"
+moduleTitle: "Module 13: Real-Time Voice AI Capstone"
+title: "Turn-Taking & Dynamic Endpointing State Machine"
+objective: "Build a deterministic TurnTakingEngine that combines VAD silence timers, semantic end-of-turn probabilities, thinking-pause and incomplete-entity extensions, and backchannel filtering."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "Voice AI"
+  - "Turn-Taking"
+  - "VAD"
+  - "Endpointing"
+  - "State Machine"
+entryFile: "turn_taking.py"

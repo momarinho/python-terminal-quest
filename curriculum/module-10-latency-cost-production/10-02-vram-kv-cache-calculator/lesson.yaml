@@ -1,0 +1,14 @@
+id: "10-02"
+moduleId: "module-10"
+moduleTitle: "Module 10: Latency, Cost & Production Inference"
+title: "GPU VRAM & KV Cache Capacity Calculator"
+objective: "Build a deterministic VRAM and KV-cache capacity calculator covering weight quantization (FP16, INT8, INT4-GGUF), GQA per-token KV growth, max concurrent batch size, and PagedAttention vs. contiguous fragmentation."
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 100
+tags:
+  - "VRAM"
+  - "KV Cache"
+  - "PagedAttention"
+  - "Quantization"
+entryFile: "vram_calculator.py"

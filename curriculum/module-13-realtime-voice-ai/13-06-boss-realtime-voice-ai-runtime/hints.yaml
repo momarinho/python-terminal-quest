@@ -1,0 +1,4 @@
+hints:
+  - "Implement audio_duplex.py first: reuse clean backchannel normalization, incomplete phone/email/filler detection, dynamic timeout selection in process_user_audio(), and start_ms < played_ms truncation in handle_barge_in()."
+  - "In voice_agent.py, process CallerEvent items sequentially: handle AMD_RESULT and DTMF_DIGIT directly, and for USER_AUDIO check barge-in first if assistant playback is active, then feed process_user_audio()."
+  - "When a user turn commits in voice_agent.py, detect language switches and warm-transfer requests ('transfer'/'human'/'agent') before invoking llm_responder; apply pronunciation_dict and SentenceChunker(12) to LLM tokens, compute TTFA with speculative hit and filler rules, and track total_cost_usd with Decimal('0.0001') ROUND_HALF_UP."

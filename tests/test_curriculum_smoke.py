@@ -14,10 +14,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CURRICULUM_DIR = REPO_ROOT / "curriculum"
 
 
-def test_curriculum_loads_all_11_modules_70_stages_and_3_gates() -> None:
+def test_curriculum_loads_all_14_modules_88_stages_and_3_gates() -> None:
     loaded = CurriculumLoader(CURRICULUM_DIR).load()
-    assert len(loaded.modules) == 11
-    assert len(loaded.lessons) == 70
+    assert len(loaded.modules) == 14
+    assert len(loaded.lessons) == 88
     assert [m.id for m in loaded.modules] == [
         "module-00",
         "module-01",
@@ -29,7 +29,10 @@ def test_curriculum_loads_all_11_modules_70_stages_and_3_gates() -> None:
         "module-07",
         "module-08",
         "module-09",
+        "module-10",
+        "module-11",
         "module-12",
+        "module-13",
     ]
     assert loaded.modules[0].id == "module-00"
     assert loaded.modules[0].optional is True
@@ -48,7 +51,10 @@ def test_curriculum_loads_all_11_modules_70_stages_and_3_gates() -> None:
         ("07-05", "07-06"),
         ("08-05", "08-06"),
         ("09-05", "09-06"),
+        ("10-05", "10-06"),
+        ("11-05", "11-06"),
         ("12-05", "12-06"),
+        ("13-05", "13-06"),
     ):
         assert ids.index(stage_id) + 1 == ids.index(boss_id)
 
@@ -64,7 +70,10 @@ def test_curriculum_loads_all_11_modules_70_stages_and_3_gates() -> None:
         "07-06",
         "08-06",
         "09-06",
+        "10-06",
+        "11-06",
         "12-06",
+        "13-06",
     ]
 
     assert len(loaded.projects) == 3
@@ -148,9 +157,14 @@ def test_all_assessment_stages_anti_spoiler_and_grading(tmp_path: Path) -> None:
         "08-01",
         "08-05",
         "09-01",
+        "10-01",
+        "10-05",
+        "11-01",
+        "11-05",
         "12-01",
         "12-04",
         "12-05",
+        "13-01",
     ]
 
     client = TestClient(

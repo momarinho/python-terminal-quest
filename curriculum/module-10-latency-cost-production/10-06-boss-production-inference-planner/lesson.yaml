@@ -1,0 +1,14 @@
+id: "10-06"
+moduleId: "module-10"
+moduleTitle: "Module 10: Latency, Cost & Production Inference"
+title: "Boss: Production Inference Capacity Planner & Continuous Batching Simulator"
+objective: "Synthesize VRAM & GQA KV-cache sizing, continuous batching simulation, prefix caching, speculative decoding, and fleet-level SLA/cost optimization into a production capacity planner."
+mode: AI_SYSTEMS
+kind: BOSS
+xp: 250
+tags:
+  - "Boss"
+  - "Capacity Planning"
+  - "Continuous Batching"
+  - "Production Inference"
+entryFile: "production_planner.py"

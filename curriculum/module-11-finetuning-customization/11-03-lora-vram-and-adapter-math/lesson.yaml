@@ -1,0 +1,14 @@
+id: "11-03"
+moduleId: "module-11"
+moduleTitle: "Module 11: Fine-Tuning & Model Customization"
+title: "LoRA Adapter Math, Trainable Ratio & QLoRA VRAM Sizing"
+objective: "Implement pure-Python LoRA weight merging (W' = W + (alpha/r) * B @ A), exact trainable-parameter ratio calculations, and QLoRA 4-bit GPU VRAM fit checks."
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 130
+tags:
+  - "LoRA"
+  - "QLoRA"
+  - "VRAM Sizing"
+  - "Linear Algebra"
+entryFile: lora_math.py

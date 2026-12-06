@@ -1,0 +1,4 @@
+hints:
+  - "Start with normalize_text and estimate_tokens: collapse whitespace with ' '.join(text.lower().split()) and compute ceiling division as (len(stripped) + 3) // 4 when non-empty."
+  - "In both validators, check conditions in the exact documented priority order so a malformed row is counted as 'invalid_schema' before any normalization or token math runs."
+  - "Use a set of normalized tuples to deduplicate in O(1) average time per row, and increment the matching stats counter whenever a row is appended to rejected."

@@ -1,0 +1,4 @@
+hints:
+  - "In `evaluate_profile`, compute `effective_prompt_tokens` by applying `shared_prefix_ratio * prefix_cache_hit_rate` only when `profile.supports_prefix_cache` is `True`."
+  - "For speculative decoding, compute `speedup = (1.0 + profile.speculative_gamma * workload.speculative_acceptance_rate) / (1.0 + profile.draft_overhead_ratio)` and clamp it with `max(1.0, speedup)` before dividing `profile.base_decode_tpot_ms`."
+  - "In `select_optimal_profile`, evaluate every profile, keep only those where `plan.within_budget` is `True` (raising `ValueError` if none), and return `min(valid, key=lambda p: (p.cost_per_1m_tokens_usd, p.ttft_ms + p.tpot_ms, p.profile_id))`."

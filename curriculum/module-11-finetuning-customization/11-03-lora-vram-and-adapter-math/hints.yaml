@@ -1,0 +1,4 @@
+hints:
+  - "Validate rectangular matrix shapes in a small helper before multiplying: every row must have the same non-zero length, and inner dimensions len(a[0]) == len(b) must match."
+  - "In merge_lora_weights, compute delta = matmul(lora_b, lora_a), scale each entry by alpha / rank where rank = len(lora_a), and add it to base_w[i][j] into a fresh 2D list."
+  - "In estimate_qlora_vram_gb, convert bytes to GiB by dividing by 1024 ** 3, and remember that trainable_bytes includes 2 bytes for weights + 2 bytes for gradients + optimizer_bytes_per_trainable_param."

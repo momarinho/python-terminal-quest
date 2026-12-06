@@ -1,0 +1,4 @@
+hints:
+  - "In evaluate_forgetting_gate, validate non-empty matching keys first, then compute drop = baseline - candidate for each benchmark; check per_benchmark_regression before avg_regression."
+  - "In evaluate_distillation, index teacher_results and student_results by 'id' so mismatched or missing sample IDs raise ValueError cleanly regardless of input ordering."
+  - "Check both quality_retention < min_quality_retention and cost_savings_ratio < min_cost_savings_ratio independently so rejection_reasons reports every failing criterion."

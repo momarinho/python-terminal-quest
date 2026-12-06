@@ -1,0 +1,4 @@
+hints:
+  - "In truncate_to_spoken_offset(), return '' when played_ms <= 0; otherwise filter alignments to [w.word for w in alignments if w.start_ms < played_ms] and join with a single space."
+  - "In BargeInEngine.handle_interruption(), check low confidence (< min_confidence) and backchannel words first (returning IGNORE_NOISE), then check speech_duration_ms < min_speech_ms (transitioning to PAUSED_SUSPECT / DUCK_AND_WAIT)."
+  - "On a confirmed barge-in (speech_duration_ms >= min_speech_ms), set playback_state = PlaybackState.STOPPED, truncate the latest assistant ConversationTurn in self.memory using truncate_to_spoken_offset(), and set truncated=True and spoken_ms=event.played_ms."
