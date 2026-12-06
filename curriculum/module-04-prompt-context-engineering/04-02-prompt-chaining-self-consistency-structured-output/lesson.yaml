@@ -1,0 +1,15 @@
+id: "04-02"
+moduleId: "module-04"
+moduleTitle: "Module 4: Prompt & Context Engineering"
+title: "Prompt Chaining, Self-Consistency & Bounded Structured Output"
+objective: "Implement Pydantic v2 structured output extraction with a bounded validation repair loop, k-sample Self-Consistency majority voting, and a 3-stage Prompt Chain."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "AI Systems"
+  - "Prompt Chaining"
+  - "Self-Consistency"
+  - "Pydantic v2"
+  - "Structured Output"
+entryFile: "prompt_chain.py"

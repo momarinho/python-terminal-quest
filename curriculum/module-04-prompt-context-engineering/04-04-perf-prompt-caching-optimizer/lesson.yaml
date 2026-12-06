@@ -1,0 +1,14 @@
+id: "04-04"
+moduleId: "module-04"
+moduleTitle: "Module 4: Prompt & Context Engineering"
+title: "Perf Budget: Prompt Caching Prefix Optimizer"
+objective: "Restructure an unstable prompt builder with dynamic timestamps and uncanonicalized tools into a cache-stable prefix layout achieving >=80% prefix cache hit rate and reduced input token cost."
+mode: PERF_BUDGET
+kind: STANDARD
+xp: 150
+tags:
+  - "Perf Budget"
+  - "Prompt Caching"
+  - "KV Cache"
+  - "Cost Optimization"
+entryFile: "prompt_cache_optimizer.py"

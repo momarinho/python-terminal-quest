@@ -1,0 +1,15 @@
+id: "07-03"
+moduleId: "module-07"
+moduleTitle: "Module 7: Agentic Harness, Loop & Graph Engineering"
+title: "Loop Engineering: Bounded Budgets, Cycle Detection & Graceful Termination"
+objective: "Implement a bounded agent execution loop with shared step/token/Decimal USD budgets, consecutive and ping-pong cycle detection, and structured graceful termination."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 125
+tags:
+  - "AI Systems"
+  - "Loop Engineering"
+  - "Budgets"
+  - "Cycle Detection"
+  - "Reliability"
+entryFile: "bounded_loop.py"

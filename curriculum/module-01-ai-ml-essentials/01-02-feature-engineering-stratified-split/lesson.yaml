@@ -1,0 +1,14 @@
+id: "01-02"
+moduleId: "module-01"
+moduleTitle: "Module 1: AI & ML Essentials for FDEs"
+title: "Feature Engineering, One-Hot Encoding & Leak-Free Stratified Split"
+objective: "Implement a deterministic stratified train/val/test splitter and a fit/transform TabularEncoder that computes numeric z-scores, mean imputation, and one-hot categories strictly on training data."
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 100
+tags:
+  - "Feature Engineering"
+  - "One-Hot Encoding"
+  - "Stratified Split"
+  - "Data Leakage"
+entryFile: "features.py"

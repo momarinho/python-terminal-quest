@@ -1,0 +1,15 @@
+id: "02-04"
+moduleId: "module-02"
+moduleTitle: "Module 2: How LLMs Work Under the Hood"
+title: "LLM Decoding Engine: Greedy, Beam Search, Temperature, Top-K, Top-P & Logprobs"
+objective: "Implement log-probability normalization, temperature scaling, top-k and nucleus (top-p) filtering, deterministic sampling, stop-token halting, confidence telemetry, and beam search."
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 120
+tags:
+  - "Pytest TDD"
+  - "Decoding"
+  - "Beam Search"
+  - "Top-P"
+  - "Logprobs"
+entryFile: decoder.py

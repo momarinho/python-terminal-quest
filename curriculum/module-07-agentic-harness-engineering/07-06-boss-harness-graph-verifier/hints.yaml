@@ -1,0 +1,4 @@
+hints:
+  - "Canonicalize tool aliases in resolve_tool_name() BEFORE running PreToolUse hooks, policies, or CycleDetector so aliases cannot bypass security or cycle checks."
+  - "Inside run_graph(), give act_fn a tool_executor closure that checks budget.can_afford() and cycle_detector.record_and_check() before charging budget and calling execute_tool()."
+  - "Pass copy.deepcopy(state) into every graph node (especially verify_fn) and into every GraphSnapshot so failed verifications or retries never corrupt historical or shared state."

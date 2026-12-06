@@ -1,0 +1,97 @@
+id: "07-01"
+moduleId: "module-07"
+moduleTitle: "Module 7: Agentic Harness, Loop & Graph Engineering"
+title: "Briefing: Harness, Loop & Graph Engineering Under the Hood"
+objective: "Establish production mental models for Harness Engineering, Loop Engineering, Graph Engineering, and how LangChain, LangGraph, Claude Code, and Cursor enforce permissions, hooks, budgets, and verification loops."
+mode: BRIEFING
+kind: STANDARD
+xp: 75
+tags:
+  - "Harness Engineering"
+  - "Loop Engineering"
+  - "Graph Engineering"
+  - "LangGraph"
+  - "Claude Code"
+assessment:
+  scenario: "Your platform team is building an autonomous coding and operations agent runtime inspired by Claude Code, Cursor, and LangGraph. Before writing the runtime, you must align on the architectural boundaries between the harness, the execution loop, and the state graph."
+  questions:
+    - id: "q-harness-vs-loop-vs-graph"
+      prompt: "How do Harness Engineering, Loop Engineering, and Graph Engineering divide responsibilities in a production agentic runtime?"
+      multi_select: false
+      options:
+        - id: "layered-separation"
+          label: "The harness owns environment boundaries (permissions, Pre/PostToolUse hooks, progressive skill loading), the loop owns bounded step/token/USD budgets and cycle termination, and the graph owns explicit state transitions, snapshots, and verification routing."
+          is_correct: true
+          explanation: "Separating environment governance (harness), runtime termination/economics (loop), and control-flow/state transitions (graph) keeps security policies deterministic and prevents prompt-driven spaghetti."
+        - id: "prompt-only-governance"
+          label: "All three are handled inside the system prompt so the LLM decides its own permissions, retry limits, and graph transitions."
+          is_correct: false
+          explanation: "System prompts are probabilistic suggestions, not security or budget boundaries; deterministic code must enforce permissions, budgets, and state transitions."
+        - id: "graph-replaces-harness"
+          label: "Using a state graph eliminates the need for PreToolUse hooks and path/command permission policies."
+          is_correct: false
+          explanation: "A state graph routes nodes, but individual tool calls inside an ACT node still require deterministic permission checks and hooks."
+        - id: "loop-owns-git-sandboxing"
+          label: "Loop Engineering is responsible for OS-level file permissions while Harness Engineering only counts USD spend."
+          is_correct: false
+          explanation: "That reverses the layers: Harness Engineering governs tool/path/command boundaries and hooks, while Loop Engineering governs step/token/USD budgets and cycle termination."
+    - id: "q-hooks-and-alias-bypass"
+      prompt: "In a Claude Code or Cursor-style harness, why must tool alias resolution happen BEFORE PreToolUse hooks and permission checks?"
+      multi_select: false
+      options:
+        - id: "canonicalize-first"
+          label: "If an alias (e.g., 'sh' -> 'bash') is resolved after policy checks, callers can invoke the alias to bypass rules registered for the canonical tool name."
+          is_correct: true
+          explanation: "Security and hook policies must always evaluate the canonicalized tool name and resolved file paths; checking raw aliases creates a trivial policy bypass."
+        - id: "faster-json-parsing"
+          label: "Alias resolution speeds up JSON deserialization of tool arguments."
+          is_correct: false
+          explanation: "Alias resolution is a string/table lookup for canonicalization, not a JSON parsing optimization."
+        - id: "hooks-run-after-execution"
+          label: "PreToolUse hooks only inspect tool outputs after execution, so alias order does not matter."
+          is_correct: false
+          explanation: "PreToolUse hooks run before tool execution specifically to allow, deny, or rewrite dangerous calls before side effects occur."
+        - id: "progressive-disclosure-requirement"
+          label: "Progressive skill disclosure requires every tool to have at least three aliases."
+          is_correct: false
+          explanation: "Progressive skill disclosure loads SKILL.md metadata first and instructions on demand; it does not require tool aliases."
+    - id: "q-bounded-loop-termination"
+      prompt: "Your coding agent alternates between `read_file('app.py')` and `run_tests()` six times in a row without editing anything, while still under its dollar cap. What should Loop Engineering do?"
+      multi_select: false
+      options:
+        - id: "detect-cycle-graceful-stop"
+          label: "Detect the repeating/ping-pong tool-call cycle via canonicalized call signatures and terminate cleanly with a structured reason (e.g., CYCLE_DETECTED) and partial trace."
+          is_correct: true
+          explanation: "A dollar cap alone will not stop fast, cheap non-converging loops; cycle/repeat-tool detection plus graceful structured termination prevents wasted steps and runaway latency."
+        - id: "raise-temperature"
+          label: "Automatically raise LLM temperature to 1.5 until it picks a different tool."
+          is_correct: false
+          explanation: "Raising temperature degrades tool-argument accuracy and does not guarantee convergence."
+        - id: "ignore-until-usd-zero"
+          label: "Let the loop run until the USD budget hits zero, then raise an unhandled RuntimeError."
+          is_correct: false
+          explanation: "Letting non-converging loops burn the entire budget and crash with an unhandled exception loses partial progress and degrades UX."
+        - id: "clear-history-and-restart"
+          label: "Wipe the entire conversation history and restart from step 0 with a fresh budget."
+          is_correct: false
+          explanation: "Resetting the budget and wiping history causes an infinite outer loop."
+    - id: "q-state-graph-verifier"
+      prompt: "In a LangGraph-style `PLAN -> ACT -> VERIFY -> RETRY/DONE` state graph, why should the VERIFY node operate on an isolated state snapshot rather than mutating live shared state?"
+      multi_select: true
+      options:
+        - id: "prevent-partial-corruption"
+          label: "If verification fails or rolls back, mutating live shared state would leave corrupted or phantom fields for the next RETRY step."
+          is_correct: true
+          explanation: "Passing an isolated copy/snapshot to the verifier guarantees failed checks cannot silently taint the state seen by subsequent retries."
+        - id: "deterministic-replay"
+          label: "Recording immutable state snapshots at each transition enables deterministic debugging, auditing, and replay."
+          is_correct: true
+          explanation: "Explicit state snapshots per node transition make agent execution inspectable and reproducible."
+        - id: "independent-verification"
+          label: "An independent verifier node separates execution from validation, catching self-grading blind spots before transitioning to DONE."
+          is_correct: true
+          explanation: "Self-reported success from the ACT node is unreliable; an independent VERIFY node with explicit edge guards enforces objective completion criteria."
+        - id: "skip-budget-on-retry"
+          label: "Using a state graph means RETRY edges do not need to count against the shared step or USD budget."
+          is_correct: false
+          explanation: "Every RETRY transition consumes real steps, tokens, and money; retry edges must remain bounded by both retry limits and the shared budget."

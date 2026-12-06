@@ -1,0 +1,4 @@
+hints:
+  - "Stratify by grouping shallow-copied records by record[label_key], shuffling each sorted label bucket with random.Random(seed), and fitting numeric (mean, std) + sorted categorical vocabularies exclusively on the train split."
+  - "In the logistic regression loop, use overflow-safe sigmoid(dot(w, x) + b), clip p to [1e-12, 1 - 1e-12] for binary cross-entropy loss, and update weights/bias with (1/N) * sum((p - y) * x_j) and (1/N) * sum(p - y)."
+  - "Tune chosen_threshold strictly on val probabilities (filtering by min_precision/min_recall), evaluate train/val/test metrics at chosen_threshold, and call diagnose_fit(train_metrics.f1, val_metrics.f1)."

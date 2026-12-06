@@ -1,0 +1,14 @@
+id: "03-05"
+moduleId: "module-03"
+moduleTitle: "Module 3: Model Selection, Routing & Multimodal"
+title: "Perf Budget: Cutting Router Cost >=60% & Meeting p95 SLA"
+objective: "Optimize a naive 'always-LRM' router into a tier-aware router that cuts total USD cost by at least 60% and meets the p95 latency SLA without losing accuracy on hard reasoning queries."
+mode: PERF_BUDGET
+kind: STANDARD
+xp: 150
+tags:
+  - "Perf Budget"
+  - "Cost Optimization"
+  - "Latency SLA"
+  - "Model Routing"
+entryFile: "optimized_router.py"

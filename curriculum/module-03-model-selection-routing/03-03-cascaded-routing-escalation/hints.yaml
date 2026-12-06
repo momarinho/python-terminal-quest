@@ -1,0 +1,4 @@
+hints:
+  - "Before calling `client.invoke(self.slm_spec.model_id, prompt)`, check `self.remaining_budget_usd <= 0.0 or self.remaining_budget_usd < self.slm_spec.estimated_call_cost_usd` and raise `BudgetExhaustedError`."
+  - "After the SLM call, compute `slm_cost` and `slm_confidence = logprob_to_confidence(slm_resp.avg_logprob)`. Update `spent_usd` and `total_requests` immediately so accounting stays accurate even if escalation is skipped."
+  - "When `slm_confidence < self.confidence_threshold`, verify both `slm_cost + self.lrm_spec.estimated_call_cost_usd <= self.max_request_budget_usd` and `self.lrm_spec.estimated_call_cost_usd <= self.remaining_budget_usd`; otherwise return `CascadeResult(..., escalated=False, escalation_reason='budget_capped', attempts=1)`."

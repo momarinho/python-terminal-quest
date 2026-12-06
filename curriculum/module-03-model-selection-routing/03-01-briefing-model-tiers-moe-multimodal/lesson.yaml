@@ -1,0 +1,97 @@
+id: "03-01"
+moduleId: "module-03"
+moduleTitle: "Module 3: Model Selection, Routing & Multimodal"
+title: "Briefing: SLMs, Frontier Models, LRMs, MoE & Multimodal VLMs"
+objective: "Understand the trade-offs across SLMs, Frontier LLMs, Large Reasoning Models (LRMs), Mixture of Experts (MoE) architectures, and Vision-Language Models (VLMs) under latency, cost, and data-residency constraints."
+mode: BRIEFING
+kind: STANDARD
+xp: 50
+tags:
+  - "Briefing"
+  - "Model Selection"
+  - "MoE"
+  - "Multimodal"
+  - "Data Residency"
+assessment:
+  scenario: "You are advising an enterprise platform team that currently routes 100% of production traffic—from simple support ticket tagging to scanned invoice extraction and multi-step financial audits—to a single cloud Large Reasoning Model (LRM). Token spend has tripled and p95 latency violates SLAs."
+  questions:
+    - id: "q1-slm-vs-frontier-vs-lrm"
+      prompt: "When does a Small Language Model (SLM, e.g., 3B–8B parameters) outperform a Large Reasoning Model (LRM) in production?"
+      multi_select: false
+      options:
+        - id: "slm-high-volume-bounded"
+          label: "For high-volume, well-bounded tasks like classification, PII redaction, and schema extraction where low TTFT, predictable latency, and 10x–30x lower token cost matter more than deep test-time search."
+          is_correct: true
+          explanation: "SLMs excel on narrow, well-defined tasks because they avoid reasoning-token overhead, deliver sub-100ms TTFT, and can even be fine-tuned or hosted on-prem for strict cost and latency SLAs."
+        - id: "slm-open-ended-proofs"
+          label: "For multi-step formal verification and novel codebase debugging where extra test-time reasoning tokens degrade accuracy."
+          is_correct: false
+          explanation: "Multi-step verification and complex debugging benefit from LRMs allocating test-time compute to explore and self-correct."
+        - id: "slm-zero-hallucination"
+          label: "Whenever zero hallucinations are required, because smaller parameter counts eliminate stochastic sampling."
+          is_correct: false
+          explanation: "Parameter count does not eliminate hallucinations; grounding, constrained decoding, and verification do."
+        - id: "slm-always-higher-mmlu"
+          label: "Across all general-purpose benchmarks, because SLMs have higher raw reasoning capacity than frontier models."
+          is_correct: false
+          explanation: "Frontier and reasoning models retain higher general reasoning capacity; SLMs win on cost, latency, and narrow-task efficiency."
+    - id: "q2-moe-memory-vs-compute"
+      prompt: "Which two operational realities apply when self-hosting a Mixture of Experts (MoE) model (e.g., 8x22B total parameters, ~39B active per token)?"
+      multi_select: true
+      options:
+        - id: "moe-vram-all-experts"
+          label: "GPU VRAM must still hold all expert weights (total parameters), even though only a subset of experts is active per token."
+          is_correct: true
+          explanation: "Because routing is dynamic per token, all expert weights must remain resident in memory (VRAM), sizing memory capacity by total parameters."
+        - id: "moe-compute-active-params"
+          label: "Per-token FLOPs and decode latency scale primarily with active parameters rather than total parameters."
+          is_correct: true
+          explanation: "Sparse MoE layers only execute the top-k selected experts per token, giving frontier-class capacity at dense-mid-size compute cost."
+        - id: "moe-vram-active-only"
+          label: "You only need enough GPU VRAM for the active parameters because inactive experts are streamed from S3 on each token."
+          is_correct: false
+          explanation: "Streaming experts from remote object storage per token would destroy latency; all experts must stay in fast memory."
+        - id: "moe-eliminates-kv-cache"
+          label: "MoE routing eliminates KV-cache memory growth during long-context generation."
+          is_correct: false
+          explanation: "KV-cache memory depends on sequence length, layers, and attention heads (GQA/MQA), not MoE FFN sparsity."
+    - id: "q3-multimodal-vlm-vs-ocr"
+      prompt: "When processing scanned receipts, architectural diagrams, and tables with layout-dependent meaning, why is a Vision-Language Model (VLM) often chosen over a plain OCR + text-LLM pipeline?"
+      multi_select: false
+      options:
+        - id: "vlm-preserves-spatial-layout"
+          label: "A VLM encodes visual patches directly alongside text, preserving spatial layout, charts, stamps, and visual cues that plain OCR flattens or drops."
+          is_correct: true
+          explanation: "OCR strips spatial relationships, checkboxes, and chart geometry; VLMs reason over visual structure directly."
+        - id: "vlm-zero-token-cost"
+          label: "Images in a VLM consume zero input tokens, making high-resolution images free to process."
+          is_correct: false
+          explanation: "High-resolution images are tiled into visual patch tokens, which can consume hundreds or thousands of input tokens and increase TTFT."
+        - id: "vlm-bypasses-residency"
+          label: "VLM image tensors cannot contain PII, so they bypass GDPR and HIPAA data-residency rules."
+          is_correct: false
+          explanation: "Images of documents, faces, or medical scans frequently contain PII/PHI and are subject to the exact same residency policies."
+        - id: "vlm-always-faster-than-slm"
+          label: "VLMs are always faster than text-only SLMs because vision encoders skip attention layers."
+          is_correct: false
+          explanation: "Vision encoding plus visual patch tokens add prefill compute and latency compared to short text-only SLM prompts."
+    - id: "q4-routing-and-residency"
+      prompt: "An EU banking client requires that requests containing PII never leave EU regions, while non-PII complex queries may use a US-hosted LRM within a 2,500ms p95 latency SLA. What must a production router enforce?"
+      multi_select: false
+      options:
+        - id: "hard-policy-filter-first"
+          label: "Apply hard policy filters (residency, PII, modality, latency SLA, budget) before ranking eligible models by task complexity and cost."
+          is_correct: true
+          explanation: "Compliance, residency, modality, and SLA constraints are hard invariants; cost and quality optimization only happen among compliant candidates."
+        - id: "soft-penalty-pii"
+          label: "Add a small USD penalty for US-hosted models on PII requests so the router still uses them when EU models are busy."
+          is_correct: false
+          explanation: "Data residency and PII rules are non-negotiable compliance boundaries, never soft cost penalties."
+        - id: "always-lrm-then-redact"
+          label: "Send all requests to the US LRM first and redact PII in the response before returning to the user."
+          is_correct: false
+          explanation: "Sending raw PII to an out-of-region model already violates data-residency compliance."
+        - id: "random-ab-split"
+          label: "Use a 50/50 random A/B split between EU SLMs and US LRMs to balance load."
+          is_correct: false
+          explanation: "Random routing would send PII requests to US models and simple requests to expensive LRMs."

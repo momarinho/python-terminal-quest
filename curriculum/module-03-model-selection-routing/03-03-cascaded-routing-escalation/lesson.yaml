@@ -1,0 +1,14 @@
+id: "03-03"
+moduleId: "module-03"
+moduleTitle: "Module 3: Model Selection, Routing & Multimodal"
+title: "Cascaded Routing & Confidence Escalation"
+objective: "Implement a cascaded SLM-to-LRM router that converts average token log-probabilities into confidence scores, escalates uncertain queries, and enforces per-request and session USD budget caps."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 120
+tags:
+  - "AI Systems"
+  - "Cascaded Routing"
+  - "Logprobs"
+  - "Budget Accounting"
+entryFile: "cascade.py"

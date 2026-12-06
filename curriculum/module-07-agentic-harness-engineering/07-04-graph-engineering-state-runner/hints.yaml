@@ -1,0 +1,4 @@
+hints:
+  - "Pass copy.deepcopy(state) into every node function and store copy.deepcopy(state) inside each StateSnapshot so later mutations never alter historical snapshots."
+  - "Do not assign verify_fn's input dict back into live state; only read the returned VerificationVerdict and write state['verification'] cleanly."
+  - "Check edge_guards.get((src, dst)) before each transition and enforce both retries_used < max_retries and transitions < max_transitions."

@@ -1,0 +1,4 @@
+hints:
+  - "Check `query.has_image` first so multimodal inputs always route to `'vlm-vision'` before checking text-only tiers."
+  - "For text queries, route `query.requires_multi_step_reasoning` to `'lrm-70b'` to preserve 100% hard-query accuracy, and route `query.task_type in ('classify', 'extract', 'faq')` to `'slm-8b'`."
+  - "Send remaining moderate text tasks (like `'summarize'`) to `'frontier-32b'`, then implement `route_batch` by calling `executor.execute(self.select_model(q), q)` for each query."

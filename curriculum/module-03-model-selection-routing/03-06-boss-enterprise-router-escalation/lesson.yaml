@@ -1,0 +1,15 @@
+id: "03-06"
+moduleId: "module-03"
+moduleTitle: "Module 3: Model Selection, Routing & Multimodal"
+title: "Boss: Multi-Constraint Enterprise Model Router & Escalation Engine"
+objective: "Synthesize policy-driven multimodal/residency filtering, complexity-based tier ranking, SLM-to-LRM logprob escalation, and per-tenant budget & p95 latency telemetry into a single enterprise router."
+mode: AI_SYSTEMS
+kind: BOSS
+xp: 250
+tags:
+  - "Boss"
+  - "Enterprise Router"
+  - "Cascaded Escalation"
+  - "Multimodal"
+  - "Data Residency"
+entryFile: "enterprise_router.py"

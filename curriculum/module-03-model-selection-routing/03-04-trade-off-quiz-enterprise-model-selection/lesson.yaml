@@ -1,0 +1,96 @@
+id: "03-04"
+moduleId: "module-03"
+moduleTitle: "Module 3: Model Selection, Routing & Multimodal"
+title: "Trade-Off Quiz: Enterprise Model Selection & Residency"
+objective: "Evaluate real-world enterprise model selection trade-offs across SLMs vs. LRMs, MoE memory vs. active-parameter speed, and air-gapped data residency."
+mode: TRADE_OFF_QUIZ
+kind: STANDARD
+xp: 100
+tags:
+  - "Trade-Off Quiz"
+  - "Enterprise AI"
+  - "MoE"
+  - "Data Residency"
+assessment:
+  scenario: "You are advising three enterprise accounts: (1) a high-throughput e-commerce support classifier, (2) an infrastructure team sizing GPUs for a self-hosted MoE model, and (3) a defense contractor operating an air-gapped facility."
+  questions:
+    - id: "q1-slm-beats-lrm-realtime"
+      prompt: "An e-commerce support team needs 95% accuracy on a 12-label intent classifier with a strict 150ms p95 latency SLA and 50M requests/day. Why does a fine-tuned 8B SLM beat a frontier LRM here?"
+      multi_select: false
+      options:
+        - id: "slm-latency-and-cost-fit"
+          label: "A fine-tuned 8B SLM hits sub-100ms latency and orders-of-magnitude lower cost per request, whereas an LRM spends seconds on unnecessary reasoning tokens."
+          is_correct: true
+          explanation: "Bounded classification tasks do not benefit from test-time reasoning chains; a fine-tuned SLM meets the 150ms SLA at a fraction of the compute."
+        - id: "lrm-cannot-output-json"
+          label: "LRMs are incapable of producing structured JSON labels without external regex post-processing."
+          is_correct: false
+          explanation: "LRMs support structured outputs; the issue is latency and token cost, not JSON capability."
+        - id: "slm-requires-no-evals"
+          label: "Fine-tuned SLMs never drift on new product categories, eliminating the need for production monitoring."
+          is_correct: false
+          explanation: "All production models require drift monitoring and periodic evaluation."
+        - id: "lrm-always-cheaper-at-scale"
+          label: "LRMs become cheaper per token than 8B SLMs once daily volume exceeds 10M requests."
+          is_correct: false
+          explanation: "LRM reasoning-token overhead scales linearly with volume, keeping per-request cost far higher than an 8B SLM."
+    - id: "q2-moe-gpu-sizing"
+      prompt: "Your infra team plans to self-host an 8x22B MoE model (141B total unique parameters, 39B active per token) at FP16 (~2 bytes/param). Which hardware sizing decision is correct?"
+      multi_select: false
+      options:
+        - id: "size-vram-for-total-params"
+          label: "Provision enough GPU VRAM for all ~141B parameters (~282 GB weights + KV cache), while expecting decode throughput closer to a 39B dense model."
+          is_correct: true
+          explanation: "All expert weights must reside in VRAM because any token can route to any expert, while per-token compute only touches the 39B active parameters."
+        - id: "size-vram-for-active-only"
+          label: "Provision only ~80 GB VRAM for the 39B active parameters and swap inactive experts from NVMe per token."
+          is_correct: false
+          explanation: "Per-token weight swapping over PCIe/NVMe would stall decode throughput by orders of magnitude."
+        - id: "expect-141b-dense-latency"
+          label: "Expect per-token decode FLOPs identical to a 141B dense model because all 8 experts execute on every token."
+          is_correct: false
+          explanation: "Only the top-k routed experts execute per token, which is why MoE achieves faster decode than a 141B dense model."
+        - id: "quantize-to-zero-kv-cache"
+          label: "Use MoE routing so the model needs no KV cache for multi-turn conversations."
+          is_correct: false
+          explanation: "MoE affects FFN layers, not attention KV-cache requirements."
+    - id: "q3-air-gapped-residency"
+      prompt: "A defense contractor requires an AI coding and document assistant inside an air-gapped facility with zero outbound internet access. Which deployment strategy is viable?"
+      multi_select: false
+      options:
+        - id: "on-prem-self-hosted-weights"
+          label: "Self-host quantized open-weights SLM/MoE models inside the air-gapped cluster with local vector storage and an internal policy gateway."
+          is_correct: true
+          explanation: "Air-gapped environments prohibit external API calls; self-hosted open-weights models keep weights, prompts, and telemetry 100% inside the security perimeter."
+        - id: "cloud-lrm-with-vpc-peering"
+          label: "Call a public cloud LRM API over HTTPS with Zero Data Retention (ZDR) headers enabled."
+          is_correct: false
+          explanation: "Air-gapped networks have no outbound internet path to public cloud endpoints regardless of ZDR contracts."
+        - id: "cache-cloud-responses"
+          label: "Route novel queries to a cloud frontier model only when the local cache misses."
+          is_correct: false
+          explanation: "Any outbound call to a cloud endpoint violates the air-gapped boundary."
+        - id: "client-side-browser-api"
+          label: "Embed a third-party SaaS model key in the internal web frontend so requests bypass the backend."
+          is_correct: false
+          explanation: "Browser-side external calls still cannot leave an air-gapped network and expose credentials."
+    - id: "q4-vlm-cost-control"
+      prompt: "A logistics client sends 80% plain-text shipment emails and 20% scanned bill-of-lading images. How should you architect routing to control VLM spend?"
+      multi_select: false
+      options:
+        - id: "modality-gate-slm-and-vlm"
+          label: "Route plain-text emails to a text SLM and send only image-bearing requests to the VLM, capping image resolution where layout fidelity permits."
+          is_correct: true
+          explanation: "Modality gating avoids paying VLM vision-encoder and patch-token overhead on the 80% text-only traffic."
+        - id: "convert-text-to-png"
+          label: "Render all plain-text emails as PNGs so a single VLM handles 100% of traffic uniformly."
+          is_correct: false
+          explanation: "Rendering text as images multiplies token count and latency unnecessarily."
+        - id: "strip-images-before-routing"
+          label: "Drop all images before routing so the cheaper text SLM can process every request."
+          is_correct: false
+          explanation: "Dropping scanned bills of lading destroys the required document data."
+        - id: "always-lrm-then-vlm"
+          label: "Send every request to an LRM first and then to a VLM for verification."
+          is_correct: false
+          explanation: "Calling both an LRM and a VLM on every request maximizes cost and latency."

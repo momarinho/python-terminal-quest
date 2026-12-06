@@ -1,0 +1,4 @@
+hints:
+  - "In logits_to_logprobs, computing log_sum_exp = max_scaled + math.log(sum(math.exp(v - max_scaled))) avoids overflow and lets you subtract log_sum_exp from every scaled logit."
+  - "In filter_top_k_top_p, remember to check the cumulative >= top_p stopping condition AFTER appending the current token so the nucleus always includes the token that reaches or crosses top_p."
+  - "In beam_search, keep finished beams in the candidate pool across subsequent steps so a high-scoring finished sequence is not dropped while remaining active beams keep expanding."

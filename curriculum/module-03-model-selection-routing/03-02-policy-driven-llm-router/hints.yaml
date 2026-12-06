@@ -1,0 +1,4 @@
+hints:
+  - "Compute `estimated_cost = round((req.estimated_input_tokens / 1000.0) * model.cost_per_1k_input_usd + (req.estimated_output_tokens / 1000.0) * model.cost_per_1k_output_usd, 6)` for each model before checking the budget constraint."
+  - "Collect all applicable failure codes (`unsupported_modality`, `region_mismatch`, `pii_not_allowed`, `latency_sla_exceeded`, `budget_exceeded`) per `model_id` in `rejected_reasons`; only add a model to `eligible` if its failure list is empty."
+  - "If `eligible` is empty, raise `PolicyViolationError`. Otherwise, sort `eligible` using a deterministic key function parameterized by `request.complexity` and return `RouteDecision`."

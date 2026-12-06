@@ -1,0 +1,3 @@
+2026-12-06T02:14:09Z WARN  harness.hook   PreToolUse hook did not block dangerous command: requested_tool="sh" args={"cmd": "rm -rf /tmp/workspace"} (hook only checks canonical tool=="bash")
+2026-12-06T02:14:12Z ERROR loop.budget  run_workflow exceeded max_retries=2 and max_usd=0.05 (observed 47 ACT iterations, usd_spent=0.47, loop still retrying)
+2026-12-06T02:14:13Z ERROR graph.verify state["artifacts"] unexpectedly contains "tmp_verify_marker" and state["status"]=="corrupted" after failed verification; verifier mutated live shared state dict

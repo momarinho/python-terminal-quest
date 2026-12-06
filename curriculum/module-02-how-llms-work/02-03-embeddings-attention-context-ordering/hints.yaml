@@ -1,0 +1,4 @@
+hints:
+  - "In cosine_similarity, compute the dot product and both squared norms first; checking norm_a == 0.0 or norm_b == 0.0 avoids ZeroDivisionError cleanly."
+  - "In scaled_dot_product_attention, how does subtracting max(unmasked_logits) before math.exp prevent overflow while leaving softmax probabilities mathematically unchanged?"
+  - "In order_context_lost_in_middle, maintaining a front list and a back list (reversed when concatenated at the end) lets you place even-indexed sorted docs at the start and odd-indexed docs at the end in O(N log N)."

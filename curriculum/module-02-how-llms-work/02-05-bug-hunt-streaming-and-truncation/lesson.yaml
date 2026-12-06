@@ -1,0 +1,15 @@
+id: "02-05"
+moduleId: "module-02"
+moduleTitle: "Module 2: How LLMs Work Under the Hood"
+title: "Bug Hunt: Token Streaming, Temperature=0 Crash & Edge-Preserving Truncation"
+objective: "Investigate incident.log and fix three production LLM runtime bugs: temperature=0.0 ZeroDivisionError, broken stop-sequence partial-match buffering/EOF flush, and prompt truncation that drops edge instructions."
+mode: BUG_HUNT
+kind: STANDARD
+xp: 150
+tags:
+  - "Bug Hunt"
+  - "Streaming"
+  - "Stop Sequences"
+  - "Truncation"
+  - "Decoding"
+entryFile: streamer.py

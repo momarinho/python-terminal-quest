@@ -1,0 +1,4 @@
+hints:
+  - "In stratified_split, validate ratios and non-empty records first, group shallow-copied records by record[label_key], and use a local random.Random(seed) instance (never global random.seed)."
+  - "In TabularEncoder.fit, compute population mean and std only over non-None values of train_records, fall back to std=1.0 when std == 0.0, and store sorted(set(...)) string categories per categorical key."
+  - "In TabularEncoder.transform, guard with RuntimeError if not fitted, map missing numeric values to 0.0 (mean imputation), and emit 1.0/0.0 indicators for known training categories so unseen categories become all-0.0."

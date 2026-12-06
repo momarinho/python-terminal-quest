@@ -1,0 +1,77 @@
+id: "01-01"
+moduleId: "module-01"
+moduleTitle: "Module 1: AI & ML Essentials for FDEs"
+title: "Briefing: ML Essentials for Forward-Deployed Engineers"
+objective: "Build a practical mental model of supervised vs. unsupervised learning, feature engineering, the bias-variance tradeoff, training loops (epochs, batches, iterations), neural networks and activation functions, and reinforcement learning."
+mode: BRIEFING
+kind: STANDARD
+xp: 50
+tags:
+  - "Briefing"
+  - "ML Essentials"
+  - "Bias-Variance"
+  - "Neural Networks"
+  - "FDE"
+assessment:
+  scenario: "You are an FDE scoping a predictive modeling engagement with a client's data science and product teams. Before writing pipeline code, you need to align on ML fundamentals, training terminology, and model selection."
+  questions:
+    - id: "q1-learning-paradigms"
+      prompt: "A retail client has 2 million customer clickstream sessions with no churn labels and wants to discover natural shopper segments, while also predicting next-month spend for accounts with historical invoice totals. Which pairing of ML paradigms fits best?"
+      multi_select: false
+      options:
+        - id: "unsupervised-then-supervised"
+          label: "Use unsupervised learning (e.g., clustering) to discover unlabeled shopper segments, and supervised regression to predict continuous next-month spend from labeled invoices."
+          is_correct: true
+          explanation: "Unsupervised learning finds structure in unlabeled data (like customer segments), whereas supervised regression learns a mapping from features to continuous labeled targets (next-month spend)."
+        - id: "supervised-for-both"
+          label: "Use supervised classification for both tasks by treating raw session IDs as class labels for segmentation."
+          is_correct: false
+          explanation: "Session IDs are unique identifiers, not meaningful target labels; without ground-truth segment labels, segmentation is an unsupervised task."
+        - id: "rl-for-spend"
+          label: "Use reinforcement learning for next-month spend prediction because spend changes over time."
+          is_correct: false
+          explanation: "Reinforcement learning optimizes sequential actions via environment rewards, not static supervised prediction from historical labeled invoices."
+        - id: "unsupervised-for-spend"
+          label: "Use unsupervised k-means clustering to output exact dollar spend forecasts without ever using historical invoice totals."
+          is_correct: false
+          explanation: "Without labeled historical spend targets, unsupervised clustering cannot calibrate a continuous dollar prediction."
+    - id: "q2-bias-variance"
+      prompt: "Your baseline churn model achieves 99.2% accuracy on the training set but only 64.0% accuracy on the held-out validation set. What is happening and what is the right first diagnosis?"
+      multi_select: false
+      options:
+        - id: "high-variance-overfitting"
+          label: "High variance (overfitting): the model memorized training noise and fails to generalize; inspect for data leakage, reduce model complexity, or add regularization/more data."
+          is_correct: true
+          explanation: "A large gap between near-perfect training performance and poor validation performance is the classic signature of high variance / overfitting."
+        - id: "high-bias-underfitting"
+          label: "High bias (underfitting): the model is too simple to capture training patterns, so you should immediately increase tree depth or neural network width."
+          is_correct: false
+          explanation: "High bias shows up as poor performance on BOTH training and validation sets. Adding capacity to an already-overfitting model worsens generalization."
+        - id: "increase-epochs"
+          label: "The model has not trained long enough; tripling the number of training epochs on the same dataset will close the validation gap."
+          is_correct: false
+          explanation: "Training longer on the same dataset typically drives training loss lower while validation error continues to degrade."
+        - id: "drop-validation-set"
+          label: "Merge the validation set into the training set so the final metric reflects 99% accuracy."
+          is_correct: false
+          explanation: "Evaluating on training data destroys your ability to measure generalization on unseen customer records."
+    - id: "q3-epochs-batches-activations"
+      prompt: "Which two statements accurately describe neural network training loops and activation functions?"
+      multi_select: true
+      options:
+        - id: "epoch-batch-iteration"
+          label: "With 1,000 training examples and a batch size of 100, 1 epoch equals 10 gradient-update iterations across the dataset."
+          is_correct: true
+          explanation: "One epoch is one full pass over the training set; each mini-batch of 100 examples triggers one parameter-update iteration (1000 / 100 = 10 iterations per epoch)."
+        - id: "nonlinear-activations"
+          label: "Non-linear activations (ReLU, sigmoid, tanh) enable multi-layer networks to learn non-linear decision boundaries instead of collapsing into a single linear transform."
+          is_correct: true
+          explanation: "A stack of purely linear layers without non-linearities is mathematically equivalent to one linear matrix multiply; activations introduce the non-linearity needed for complex functions."
+        - id: "relu-always-outputs-probabilities"
+          label: "Applying ReLU to raw output logits guarantees a valid probability distribution that sums to 1.0 across classes."
+          is_correct: false
+          explanation: "ReLU clamps negatives to 0 and leaves positives unbounded; softmax is used to normalize multi-class logits into probabilities summing to 1.0."
+        - id: "rl-needs-labeled-datasets"
+          label: "Reinforcement learning requires a pre-labeled static dataset of optimal actions for every possible state before training can begin."
+          is_correct: false
+          explanation: "RL agents learn through trial-and-error interaction with an environment using scalar reward signals rather than static supervised action labels."

@@ -1,0 +1,15 @@
+id: "01-04"
+moduleId: "module-01"
+moduleTitle: "Module 1: AI & ML Essentials for FDEs"
+title: "Logits, Numerically Stable Softmax, Activations & Gradient Descent"
+objective: "Implement overflow-safe sigmoid, tanh, ReLU, max-shifted softmax, log-sum-exp log_softmax, and a 1D linear MSE gradient descent step."
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 100
+tags:
+  - "Logits"
+  - "Softmax"
+  - "Activations"
+  - "Gradient Descent"
+  - "Numerical Stability"
+entryFile: "nn_math.py"

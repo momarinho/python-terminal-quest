@@ -1,0 +1,97 @@
+id: "04-01"
+moduleId: "module-04"
+moduleTitle: "Module 4: Prompt & Context Engineering"
+title: "Briefing: Prompt & Context Engineering, Compaction & Caching"
+objective: "Establish production mental models for system prompts, in-context learning, Chain-of-Thought (CoT), Self-Consistency, Prompt Chaining, Tree of Thoughts (ToT), Context Engineering, Compaction, and Prompt Caching."
+mode: BRIEFING
+kind: STANDARD
+xp: 75
+tags:
+  - "Prompt Engineering"
+  - "Context Engineering"
+  - "CoT & Self-Consistency"
+  - "Prompt Chaining & ToT"
+  - "Prompt Caching"
+assessment:
+  scenario: "Your FDE team is designing a high-throughput enterprise support & triage pipeline that extracts structured JSON tickets, reasons over multi-turn customer sessions, and keeps p95 latency and LLM token spend under strict SLA."
+  questions:
+    - id: "q-cot-vs-self-consistency"
+      prompt: "When should you upgrade a single Chain-of-Thought (CoT) prompt to Self-Consistency, and what trade-off does it introduce?"
+      multi_select: false
+      options:
+        - id: "sample-and-majority-vote"
+          label: "Use Self-Consistency when high-stakes reasoning tasks suffer from single-path variance: sample k diverse reasoning paths and take a majority vote on the final answer, trading k-times inference cost/token spend for higher accuracy."
+          is_correct: true
+          explanation: "Self-Consistency samples multiple reasoning trajectories (temperature > 0) and aggregates the final extracted answer by majority vote, reducing single-path errors at the cost of k-times token/compute budget."
+        - id: "cheaper-than-zero-shot"
+          label: "Use Self-Consistency on every trivial classification call because majority voting reduces total input and output tokens."
+          is_correct: false
+          explanation: "Self-Consistency multiplies inference calls by k (e.g., 3x-5x), increasing token spend and latency; reserve it for high-value, error-prone reasoning steps."
+        - id: "eliminates-schema-validation"
+          label: "Self-Consistency guarantees every sampled output is valid JSON without needing Pydantic validation."
+          is_correct: false
+          explanation: "Voting across samples does not enforce schema syntax; each candidate still needs deterministic schema validation before aggregation."
+        - id: "system-prompt-replaces-examples"
+          label: "Replacing few-shot in-context examples with a longer system prompt always outperforms Self-Consistency with zero extra latency."
+          is_correct: false
+          explanation: "Longer system prompts do not eliminate stochastic reasoning errors on hard multi-step problems the way multi-path majority voting does."
+    - id: "q-chaining-vs-tot"
+      prompt: "How do Prompt Chaining and Tree of Thoughts (ToT) differ when orchestrating complex multi-step reasoning?"
+      multi_select: false
+      options:
+        - id: "linear-stages-vs-branching-search"
+          label: "Prompt Chaining decomposes a task into a deterministic sequence of focused sub-prompts with programmatic gates between steps, whereas Tree of Thoughts explores and scores multiple candidate reasoning branches with backtracking/pruning."
+          is_correct: true
+          explanation: "Prompt Chaining excels when subtasks follow a known pipeline (extract -> validate -> summarize), while ToT suits open-ended search/planning where intermediate branches must be evaluated and pruned."
+        - id: "tot-always-single-call"
+          label: "Tree of Thoughts runs in a single zero-shot completion without intermediate scoring or branching."
+          is_correct: false
+          explanation: "ToT explicitly generates multiple thought candidates at each depth, scores/evaluates states, and prunes or backtracks."
+        - id: "chaining-forbids-validation"
+          label: "Prompt Chaining passes raw unvalidated text from step N to step N+1 without programmatic checks."
+          is_correct: false
+          explanation: "A core advantage of Prompt Chaining is inserting deterministic programmatic validation or branching gates between chain stages."
+        - id: "icl-is-tot"
+          label: "In-Context Learning (few-shot examples) is identical to Tree of Thoughts because both use more than one example."
+          is_correct: false
+          explanation: "Few-shot ICL provides static input/output demonstrations in a single prompt, whereas ToT is a multi-step search algorithm over intermediate thought states."
+    - id: "q-context-engineering-compaction"
+      prompt: "In a long-running multi-turn assistant, what is the primary goal of Context Engineering and Context Compaction?"
+      multi_select: false
+      options:
+        - id: "signal-under-budget"
+          label: "Curate the smallest high-signal token window for each step: preserve the immutable system prompt, pinned facts/constraints, and recent turns verbatim while summarizing stale history under a strict token cap."
+          is_correct: true
+          explanation: "Context Engineering treats the context window as a scarce working-memory budget; compaction prevents context rot and token overflow without losing critical instructions or pinned state."
+        - id: "keep-everything-verbatim"
+          label: "Append every raw tool payload and turn verbatim until the model hits its maximum context limit, because more tokens always improve recall."
+          is_correct: false
+          explanation: "Unbounded history causes attention dilution ('lost in the middle'), higher latency, and unnecessary input token cost."
+        - id: "drop-system-prompt-first"
+          label: "Evict the system prompt and pinned user constraints first whenever the token budget is exceeded so recent chat messages fit."
+          is_correct: false
+          explanation: "Evicting the system prompt or pinned invariants breaks persona, safety rules, and core task constraints."
+        - id: "random-line-sampling"
+          label: "Randomly drop 50% of turns from the middle of the conversation without summarizing them."
+          is_correct: false
+          explanation: "Randomly deleting turns destroys causal continuity; deterministic compaction summarizes stale turns into a compact state block."
+    - id: "q-prompt-caching"
+      prompt: "Which prompt layout practices maximize provider Prompt Caching (prefix KV-cache) hit rates and minimize input token costs?"
+      multi_select: true
+      options:
+        - id: "static-prefix-first"
+          label: "Place static system instructions, canonical tool schemas (sorted deterministically), and shared few-shot examples at the very start of the prompt prefix."
+          is_correct: true
+          explanation: "Prefix caching hashes exact token prefixes; keeping static instructions, sorted tool definitions, and shared examples first maximizes shared prefix length across requests."
+        - id: "volatile-data-last"
+          label: "Move volatile per-request metadata (timestamps, request IDs, user queries, and retrieved chunks) to the end of the prompt after the static prefix."
+          is_correct: true
+          explanation: "Any single differing token early in the prefix invalidates the rest of the KV cache; placing dynamic values at the tail preserves the cached prefix."
+        - id: "timestamp-at-line-1"
+          label: "Inject the current ISO timestamp and a random request UUID on line 1 of the system prompt for observability."
+          is_correct: false
+          explanation: "Putting a changing timestamp or UUID at the start of the system prompt busts the prefix cache on every single request (0% cache hit rate)."
+        - id: "shuffle-tools-per-request"
+          label: "Randomly shuffle the JSON tool definitions on each request to prevent position bias."
+          is_correct: false
+          explanation: "Reordering tool schemas changes the prefix tokens and invalidates the prefix cache; canonicalize and sort tool definitions deterministically."

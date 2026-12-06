@@ -1,0 +1,77 @@
+id: "01-05"
+moduleId: "module-01"
+moduleTitle: "Module 1: AI & ML Essentials for FDEs"
+title: "Trade-Off Quiz: Talking to Customer Data Teams"
+objective: "Navigate real-world ML stakeholder conversations: aligning precision vs. recall to business cost, spotting subtle data leakage in feature pipelines, and diagnosing overfitting vs. underfitting."
+mode: TRADE_OFF_QUIZ
+kind: STANDARD
+xp: 75
+tags:
+  - "Trade-Offs"
+  - "Precision vs Recall"
+  - "Data Leakage"
+  - "Model Diagnostics"
+  - "FDE"
+assessment:
+  scenario: "You are in a technical design review with a healthcare-fintech client's data science lead and operations VP. They present three live modeling dilemmas and ask for your FDE recommendation."
+  questions:
+    - id: "q1-precision-recall-asymmetry"
+      prompt: "Dilemma A (Medical Triage & High-Value Fraud): A missed critical sepsis alert risks patient safety, while a false alarm triggers a 2-minute nurse chart check. Which metric and threshold posture should you recommend?"
+      multi_select: false
+      options:
+        - id: "prioritize-recall-floor"
+          label: "Prioritize high recall (low false-negative rate) with a lower decision threshold, while monitoring precision as a secondary guardrail against nurse alert fatigue."
+          is_correct: true
+          explanation: "When false negatives carry severe safety or financial loss and false positives have a low verification cost, optimizing for a high recall floor first is the right asymmetry."
+        - id: "maximize-accuracy"
+          label: "Optimize overall accuracy at a fixed 0.50 threshold because accuracy treats all classification errors equally."
+          is_correct: false
+          explanation: "Equal-weight accuracy ignores asymmetric error costs and looks artificially high when positive cases are rare."
+        - id: "prioritize-precision-only"
+          label: "Raise the threshold to 0.95 to maximize precision so nurses never review a false positive, even if recall drops to 25%."
+          is_correct: false
+          explanation: "Maximizing precision at the expense of recall leaves 75% of critical cases undetected, defeating the purpose of clinical triage."
+        - id: "remove-threshold"
+          label: "Predict positive for every patient so recall is 100% and ignore operational capacity."
+          is_correct: false
+          explanation: "100% alert volume causes complete alarm fatigue; you need a recall floor paired with a precision/capacity guardrail."
+    - id: "q2-spotting-data-leakage"
+      prompt: "Dilemma B (Suspicious 99.4% Validation AUC): Their churn notebook normalizes `monthly_spend` across the entire CSV before `train_test_split`, and includes a feature `account_closed_reason_code` populated when support closes an account. What is wrong?"
+      multi_select: true
+      options:
+        - id: "target-leakage-post-event"
+          label: "`account_closed_reason_code` is target leakage: it is only recorded after churn occurs and will not exist at prediction time."
+          is_correct: true
+          explanation: "Features populated at or after the target event encode the outcome itself and are unavailable when scoring active customers."
+        - id: "preprocessing-leakage-before-split"
+          label: "Normalizing across the full dataset before splitting leaks validation/test distribution statistics into the training features."
+          is_correct: true
+          explanation: "Scalers and encoders must be fitted strictly on the training split and applied via transform() to validation and test splits."
+        - id: "auc-not-supported"
+          label: "AUC cannot be computed on churn datasets when spend is normalized; switching to raw dollars fixes the 99.4% score."
+          is_correct: false
+          explanation: "AUC is rank-based and invariant to monotonic scaling; the inflated score comes from target and preprocessing leakage."
+        - id: "seed-cause"
+          label: "Using a fixed random seed in `train_test_split` always inflates validation AUC by memorizing row order."
+          is_correct: false
+          explanation: "A fixed seed only makes the split reproducible; it does not leak target information."
+    - id: "q3-overfitting-vs-underfitting"
+      prompt: "Dilemma C (Learning Curve Triage): Model X gets 61% train F1 and 59% val F1. Model Y gets 98% train F1 and 68% val F1. Which diagnosis and next step applies to each?"
+      multi_select: false
+      options:
+        - id: "x-underfit-y-overfit"
+          label: "Model X is underfitting (high bias): add richer domain features or model capacity. Model Y is overfitting (high variance): regularize, simplify, or gather more training data."
+          is_correct: true
+          explanation: "Low train + low val indicates high bias (underfitting); high train + much lower val indicates high variance (overfitting)."
+        - id: "x-overfit-y-underfit"
+          label: "Model X is overfitting because train and val are close; Model Y is underfitting because validation F1 is below 70%."
+          is_correct: false
+          explanation: "A small train-val gap at poor performance (61% vs 59%) is underfitting, whereas a 30-point train-val gap (98% vs 68%) is overfitting."
+        - id: "train-longer-for-both"
+          label: "Both models simply need 10x more training epochs with a smaller batch size to converge to 95% val F1."
+          is_correct: false
+          explanation: "More epochs cannot fix missing feature signal in an underfitting model and typically worsen overfitting in a high-variance model."
+        - id: "swap-test-for-val"
+          label: "Evaluate Model Y on the test set repeatedly until you find a split where val F1 exceeds 90%."
+          is_correct: false
+          explanation: "Repeatedly tuning or selecting against the test set turns the test set into leaked validation data."

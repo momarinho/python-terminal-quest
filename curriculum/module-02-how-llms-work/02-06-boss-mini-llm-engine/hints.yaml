@@ -1,0 +1,4 @@
+hints:
+  - "In OfflineMiniLLMEngine.build_prompt, sort chunks by (-chunk.relevance, chunk.chunk_id) first, then distribute even indices to a front list and odd indices to a back list (reversed on concatenation)."
+  - "In OfflineMiniLLMEngine.generate, check the context budget right after encoding the built prompt so oversized requests fail fast with ContextWindowExceededError before calling logits_fn."
+  - "When handling stop_sequences, check exact token membership first (halting before recording the stop token) and also check substring matches on the joined output so multi-token stop phrases never leak."

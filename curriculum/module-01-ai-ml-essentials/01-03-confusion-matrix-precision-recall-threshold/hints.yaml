@@ -1,0 +1,4 @@
+hints:
+  - "In compute_confusion_matrix, validate non-empty equal-length sequences and reject booleans or values outside {0, 1} with ValueError."
+  - "In compute_metrics, guard denominators (tp + fp, tp + fn, precision + recall) against zero by returning 0.0 instead of raising ZeroDivisionError."
+  - "In tune_threshold, evaluate each threshold with predict_at_threshold + compute_metrics, filter by min_precision/min_recall, and select max by key=(m.f1, m.recall, t)."

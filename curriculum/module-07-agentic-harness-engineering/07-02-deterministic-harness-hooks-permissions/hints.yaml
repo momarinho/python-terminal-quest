@@ -1,0 +1,4 @@
+hints:
+  - "Canonicalize tool aliases inside resolve_tool_name() at the very start of execute() so PreToolUse hooks and PathPolicy/CommandPolicy always see the canonical tool name."
+  - "In PathPolicy.validate(), call Path(raw_path).resolve() and check is_relative_to(root.resolve()) before checking denied_patterns against the path name and parts."
+  - "In SkillRegistry.list_catalog(), return only Level 1 metadata (name, description, triggers); defer instructions to load_skill() and script contents to load_script()."

@@ -1,0 +1,4 @@
+hints:
+  - "In sigmoid(x), branch on x >= 0 (1 / (1 + exp(-x))) vs x < 0 (exp(x) / (1 + exp(x))) so math.exp never receives a large positive argument."
+  - "In softmax and log_softmax, validate non-empty logits and shift every element by m = max(logits) before calling math.exp."
+  - "In linear_gd_step, compute error = (params.weight * x + params.bias) - y for each pair, average the MSE and 2/N gradient terms, and subtract lr * grad from weight and bias."

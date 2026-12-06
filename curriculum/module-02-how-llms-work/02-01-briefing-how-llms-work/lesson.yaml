@@ -1,0 +1,77 @@
+id: "02-01"
+moduleId: "module-02"
+moduleTitle: "Module 2: How LLMs Work Under the Hood"
+title: "Briefing: How LLMs Work (Autoregression, Transformers, Context Windows & Hallucinations)"
+objective: "Understand generative AI, autoregressive next-token prediction, pretraining, Transformer self-attention, architecture evolution, context window limits, Lost in the Middle, and token-level hallucination."
+mode: BRIEFING
+kind: STANDARD
+xp: 50
+tags:
+  - "Briefing"
+  - "Transformers"
+  - "Self-Attention"
+  - "Context Window"
+  - "Hallucination"
+assessment:
+  scenario: "You are an AI systems engineer diagnosing why a long-context enterprise assistant hallucinates policy exceptions buried in the middle of a 64k-token prompt and why latency spikes on long inputs."
+  questions:
+    - id: "q-autoregressive-hallucination"
+      prompt: "Why does an autoregressive language model produce confident, grammatically fluent hallucinations even when it lacks factual grounding?"
+      multi_select: false
+      options:
+        - id: "next-token-likelihood"
+          label: "Pretraining optimizes next-token likelihood over text distributions rather than a truth database, so the model samples plausible continuations whenever context is ambiguous or under-constrained."
+          is_correct: true
+          explanation: "Autoregressive models predict P(x_t | x_<t) token by token; without a built-in truth oracle, high-probability linguistic continuations can fabricate citations, APIs, or policy clauses fluently."
+        - id: "tokenizer-corrupts-facts"
+          label: "BPE tokenizers randomly drop rare nouns during inference, forcing the decoder to guess missing words from surrounding punctuation."
+          is_correct: false
+          explanation: "BPE tokenization is deterministic and lossless for valid UTF-8 text; hallucinations arise from probabilistic next-token modeling, not random token drops."
+        - id: "greedy-always-hallucinates"
+          label: "Hallucinations only happen when temperature is above 0; setting temperature=0 guarantees factual accuracy on any prompt."
+          is_correct: false
+          explanation: "Greedy decoding (temperature=0) is deterministic, not truthful: if the highest-probability continuation is an ungrounded fabrication, greedy decoding repeats that fabrication every time."
+        - id: "attention-ignores-system-prompt"
+          label: "Decoder-only Transformers cannot attend to tokens earlier than the last 512 positions during generation."
+          is_correct: false
+          explanation: "Causal self-attention can attend across the entire active context window, though attention weights can dilute over long spans."
+    - id: "q-transformer-evolution"
+      prompt: "Which statements accurately describe Transformer self-attention and how LLM architectures evolved to scale long-context inference?"
+      multi_select: true
+      options:
+        - id: "parallel-prefill-kv-cache"
+          label: "Self-attention replaces sequential RNN recurrence so prompt prefill parallelizes across tokens, while KV caching avoids recomputing past Keys and Values during autoregressive decode."
+          is_correct: true
+          explanation: "Unlike RNNs that process tokens strictly one by one during training/prefill, Transformers compute QK^T across all prompt tokens in parallel and cache K/V tensors for O(1)-per-step key/value reuse at decode time."
+        - id: "gqa-rope-moe"
+          label: "Modern decoder-only LLMs adopt RoPE for relative position awareness, Grouped-Query Attention (GQA) to shrink KV-cache memory, and Mixture-of-Experts (MoE) to scale capacity without activating every parameter per token."
+          is_correct: true
+          explanation: "RoPE, GQA, and sparse MoE routing are key architectural evolutions that reduce KV-cache bandwidth and FLOPs per generated token while preserving model capacity."
+        - id: "causal-mask-bidirectional"
+          label: "Decoder-only LLMs use bidirectional self-attention during generation so each token attends to future tokens before they are sampled."
+          is_correct: false
+          explanation: "Autoregressive decoders apply a causal mask so position i can only attend to positions <= i; future tokens do not exist yet during generation."
+        - id: "linear-prefill-memory"
+          label: "Standard dense self-attention scales linearly O(N) in compute with prompt length N, so doubling context length never increases prefill cost noticeably."
+          is_correct: false
+          explanation: "Standard self-attention computes pairwise QK^T interactions across N tokens, scaling quadratically O(N^2) in prefill compute."
+    - id: "q-context-lost-in-middle"
+      prompt: "Which practices accurately address context window limits and the 'Lost in the Middle' phenomenon in production LLM systems?"
+      multi_select: true
+      options:
+        - id: "u-shaped-recall"
+          label: "Models exhibit U-shaped recall—attending strongly to the start (primacy) and end (recency) of the prompt while missing facts placed in the middle—so high-priority evidence belongs at the edges."
+          is_correct: true
+          explanation: "Empirical 'Lost in the Middle' evaluations show accuracy drops sharply when key evidence is buried mid-context; placing critical instructions at the start and top evidence near the end improves recall."
+        - id: "effective-vs-advertised"
+          label: "A model's advertised maximum context window is a hard token ceiling (prompt + completion), not a guarantee of uniform reasoning accuracy across every token position."
+          is_correct: true
+          explanation: "Effective reasoning degrades well before the nominal context limit, and overflowing input + output tokens beyond the window causes truncation or API errors."
+        - id: "stuff-everything-helps"
+          label: "Adding 50 loosely related documents to fill an idle 128k context window improves answer precision because attention automatically filters out irrelevant text."
+          is_correct: false
+          explanation: "Distractor documents dilute attention weights, increase prefill latency and cost, and worsen Lost in the Middle failures."
+        - id: "characters-equal-tokens"
+          label: "Context window limits are measured in UTF-8 characters, so 100,000 characters always fit inside a 32k-token window."
+          is_correct: false
+          explanation: "Context limits are measured in subword tokens (typically ~3.5-4 English characters per token, and even fewer for code or non-ASCII text)."

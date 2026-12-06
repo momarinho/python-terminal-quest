@@ -1,0 +1,15 @@
+id: "07-05"
+moduleId: "module-07"
+moduleTitle: "Module 7: Agentic Harness, Loop & Graph Engineering"
+title: "Bug Hunt: Runaway Coding-Agent Harness"
+objective: "Diagnose incident.log and fix three production bugs in agent_harness.py: PreToolUse hook bypass via tool aliases, an infinite retry loop ignoring budget, and a verifier mutating shared state."
+mode: BUG_HUNT
+kind: STANDARD
+xp: 150
+tags:
+  - "Bug Hunt"
+  - "Harness Engineering"
+  - "Hooks"
+  - "Budgets"
+  - "State Isolation"
+entryFile: "agent_harness.py"

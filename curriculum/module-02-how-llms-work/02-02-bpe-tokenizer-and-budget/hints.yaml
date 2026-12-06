@@ -1,0 +1,4 @@
+hints:
+  - "In BPETokenizer.train, how can you represent word frequencies as a Counter[tuple[str, ...]] so pair counting sums word counts rather than re-scanning duplicate words?"
+  - "When breaking ties among equally frequent adjacent pairs (a, b), what key function lets min() pick the highest count and lexicographically smallest pair in one pass?"
+  - "In BPETokenizer.encode, why must merges be applied sequentially in the exact order they were learned in self.merges rather than greedily merging the longest token first?"

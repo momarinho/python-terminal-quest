@@ -1,0 +1,14 @@
+id: "02-02"
+moduleId: "module-02"
+moduleTitle: "Module 2: How LLMs Work Under the Hood"
+title: "Byte Pair Encoding (BPE) Tokenizer & Token-Budget Estimator"
+objective: "Implement a deterministic BPE subword tokenizer (train, encode, decode) with end-of-word markers and a context-window token-budget estimator."
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 100
+tags:
+  - "Pytest TDD"
+  - "Tokenization"
+  - "BPE"
+  - "Context Budget"
+entryFile: tokenizer.py

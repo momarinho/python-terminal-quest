@@ -1,0 +1,80 @@
+id: "04-05"
+moduleId: "module-04"
+moduleTitle: "Module 4: Prompt & Context Engineering"
+title: "PR Review: Cache-Busting Timestamps, Unbounded Repairs & PII in System Prompt"
+objective: "Audit a brittle production prompt pipeline diff to catch cache-busting dynamic prefixes, unbounded Pydantic repair loops, and customer PII leaking into shared system prompts."
+mode: PR_REVIEW
+kind: STANDARD
+xp: 75
+tags:
+  - "PR Review"
+  - "Prompt Caching"
+  - "Structured Output"
+  - "PII Hygiene"
+  - "Reliability"
+assessment:
+  scenario: "PR #405 introduces a customer-ticket extraction pipeline. Review the diff and identify the blocking reliability, cost, and privacy defects before merge."
+  diffFilename: "prompt_pipeline_pr.py"
+  codeDiff: |
+    @@ -12,6 +12,30 @@
+    +def build_system_prompt(customer: CustomerProfile, tools: list[dict]) -> str:
+    +    now_iso = datetime.now(UTC).isoformat()
+    +    random.shuffle(tools)  # avoid position bias
+    +    return (
+    +        f"Current time: {now_iso}\n"
+    +        f"Customer Email: {customer.email} | SSN: {customer.ssn}\n"
+    +        f"Tools: {json.dumps(tools)}\n"
+    +        "You are a support triage assistant. Return valid TicketExtraction JSON."
+    +    )
+    +
+    +def extract_ticket(llm: LLMClient, customer: CustomerProfile, text: str) -> TicketExtraction:
+    +    system = build_system_prompt(customer, TOOL_DEFS)
+    +    messages = [{"role": "system", "content": system}, {"role": "user", "content": text}]
+    +    while True:
+    +        raw = llm.complete(messages)
+    +        try:
+    +            return TicketExtraction.model_validate_json(raw)
+    +        except ValidationError as exc:
+    +            messages.append({"role": "assistant", "content": raw})
+    +            messages.append({"role": "user", "content": f"Fix JSON error: {exc}"})
+  questions:
+    - id: "q-pr-blocking-defects"
+      prompt: "Which blocking defects in PR #405 must prevent merge?"
+      multi_select: true
+      options:
+        - id: "cache-busting-prefix"
+          label: "build_system_prompt injects datetime.now(UTC).isoformat() on line 1 and shuffles tools on every call, destroying prefix prompt caching (0% cache hit rate)."
+          is_correct: true
+          explanation: "Any volatile token or reordered tool schema at the start of the prompt invalidates the entire KV prefix cache on every request."
+        - id: "unbounded-repair-loop"
+          label: "extract_ticket uses an unbounded `while True:` repair loop on ValidationError, risking infinite retries, runaway token spend, and request timeouts."
+          is_correct: true
+          explanation: "Validation repair loops must have an explicit max_repairs cap (e.g., 2-3 attempts) and raise/fail cleanly when exhausted."
+        - id: "pii-in-system-prompt"
+          label: "build_system_prompt interpolates customer.email and customer.ssn directly into the shared system prompt, leaking sensitive PII into prompt logs and breaking cross-user prefix sharing."
+          is_correct: true
+          explanation: "Raw PII does not belong in the static system prompt; redact/tokenize PII or isolate user-specific context at the tail of user messages."
+        - id: "model-validate-json-bug"
+          label: "TicketExtraction.model_validate_json(raw) cannot parse JSON strings in Pydantic v2 and must be replaced with eval()."
+          is_correct: false
+          explanation: "model_validate_json is the standard, safe Pydantic v2 JSON validation method; eval() would introduce critical remote code execution."
+    - id: "q-pr-remediation"
+      prompt: "What is the cleanest fix for PR #405?"
+      multi_select: false
+      options:
+        - id: "static-prefix-redacted-tail-bounded-retry"
+          label: "Keep the system prompt static with deterministically sorted tool schemas, move non-PII/redacted request context (and date if needed) to the user message tail, and bound the repair loop with max_repairs."
+          is_correct: true
+          explanation: "A static, sorted prefix maximizes KV-cache reuse, keeping PII out of the system prompt protects privacy, and a bounded repair loop guarantees finite cost and latency."
+        - id: "increase-temperature-keep-while-true"
+          label: "Keep the while True loop and dynamic timestamp, but raise temperature to 1.0 so the model escapes validation errors faster."
+          is_correct: false
+          explanation: "Higher temperature increases schema violations, and an unbounded loop with a cache-busting prefix remains a cost and reliability hazard."
+        - id: "base64-encode-pii-in-system"
+          label: "Base64-encode customer.ssn inside line 2 of the system prompt so it looks opaque while staying at the top."
+          is_correct: false
+          explanation: "Base64 is trivial encoding, not redaction, and per-user values at the top of the system prompt still bust the shared prefix cache."
+        - id: "disable-pydantic-validation"
+          label: "Remove TicketExtraction.model_validate_json completely and return the raw string from llm.complete."
+          is_correct: false
+          explanation: "Removing schema validation pushes malformed LLM outputs downstream into production databases and APIs."

@@ -1,0 +1,4 @@
+hints:
+  - "In extract_with_repair, validate max_repairs >= 0 first, then loop for attempt in range(max_repairs + 1) calling schema.model_validate_json(raw) and catching ValidationError to build the next repair prompt."
+  - "In self_consistency_vote, track vote_counts in insertion order; Python dicts preserve first-seen key order, so max(vote_counts, key=lambda k: vote_counts[k]) naturally selects the first-seen candidate on a tie."
+  - "In run_triage_chain, pass the validated TicketExtraction fields into Stage 2's routing prompt and pass consensus.winner into Stage 3's final action prompt before returning ChainReport."

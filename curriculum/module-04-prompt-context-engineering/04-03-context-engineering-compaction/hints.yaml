@@ -1,0 +1,4 @@
+hints:
+  - "Start by validating max_tokens >= 1 and recent_turns_to_keep >= 0, then build the mandatory base_messages (system_prompt and optional PINNED_FACTS block) and raise ContextBudgetError if base tokens > max_tokens."
+  - "Partition non-pinned turns into stale = non_pinned[:-recent_turns_to_keep] and recent = non_pinned[-recent_turns_to_keep:] (handling recent_turns_to_keep == 0 cleanly so recent is empty)."
+  - "Loop while total tokens exceed max_tokens: pop from the front of recent into stale and rebuild the [COMPACTED_HISTORY] summary; once recent is empty, trim words from the summary until total_tokens <= max_tokens."

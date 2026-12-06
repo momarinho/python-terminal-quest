@@ -1,0 +1,4 @@
+hints:
+  - "Filter the catalog using the 5 hard policy checks first and store all failure codes in `rejected_reasons`; raise `PolicyViolationError` if `eligible` is empty, then rank `eligible` by `request.complexity`."
+  - "Check tenant remaining budget against `initial_model.estimated_call_cost_usd` before invoking the client; after invoking `initial_model`, compute actual cost from `input_tokens` and `output_tokens` and update tenant spend and latency."
+  - "Only escalate when `initial_model.tier == 'slm'` and `logprob_to_confidence(resp.avg_logprob) < self._confidence_threshold`; check for a compliant `('lrm', 'frontier')` target, then verify request and tenant budgets before invoking it."

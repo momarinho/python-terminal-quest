@@ -1,0 +1,15 @@
+id: "07-02"
+moduleId: "module-07"
+moduleTitle: "Module 7: Agentic Harness, Loop & Graph Engineering"
+title: "Deterministic Harness: Hooks, Permissions & Progressive Skill Disclosure"
+objective: "Build a deterministic HarnessEngine with tool alias canonicalization, PreToolUse/PostToolUse hooks, PathPolicy/CommandPolicy enforcement, and 3-level progressive skill disclosure."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "AI Systems"
+  - "Harness Engineering"
+  - "Hooks"
+  - "Permissions"
+  - "Agent Skills"
+entryFile: "harness_engine.py"

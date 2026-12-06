@@ -1,0 +1,15 @@
+id: "07-04"
+moduleId: "module-07"
+moduleTitle: "Module 7: Agentic Harness, Loop & Graph Engineering"
+title: "Graph Engineering: Explicit State Machine, Snapshots & Independent Verifier"
+objective: "Build a deterministic PLAN -> ACT -> VERIFY -> RETRY/DONE state-graph runner with edge guards, deep-copied state snapshots, and an isolated independent verifier node."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 125
+tags:
+  - "AI Systems"
+  - "Graph Engineering"
+  - "LangGraph"
+  - "State Machine"
+  - "Verification"
+entryFile: "state_graph.py"

@@ -1,0 +1,4 @@
+hints:
+  - "In LoopBudget.can_afford(), check steps_used + steps > max_steps first (returning MAX_STEPS_EXCEEDED), then check tokens and Decimal usd_spent (returning BUDGET_EXHAUSTED)."
+  - "In RepeatDetector.record_and_check(), canonicalize args with json.dumps(args, sort_keys=True, separators=(',', ':')) and check both trailing identical signatures and a 4-element [A, B, A, B] alternating suffix."
+  - "In BoundedAgentLoop.run(), validate budget.can_afford() before charging and before running the turn's tool or final_answer so an over-budget turn never mutates spend or executes side effects."

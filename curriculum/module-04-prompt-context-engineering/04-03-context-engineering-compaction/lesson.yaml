@@ -1,0 +1,14 @@
+id: "04-03"
+moduleId: "module-04"
+moduleTitle: "Module 4: Prompt & Context Engineering"
+title: "Context Engineering & Deterministic Context Compaction"
+objective: "Implement a deterministic ContextCompactor that preserves the system prompt, pinned facts, and recent turns while summarizing stale history under a strict token budget."
+mode: AI_SYSTEMS
+kind: STANDARD
+xp: 100
+tags:
+  - "AI Systems"
+  - "Context Engineering"
+  - "Context Compaction"
+  - "Token Budget"
+entryFile: "context_compactor.py"

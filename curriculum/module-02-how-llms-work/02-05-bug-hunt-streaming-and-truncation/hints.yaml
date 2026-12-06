@@ -1,0 +1,4 @@
+hints:
+  - "In select_token, check temperature == 0.0 before scaling logits by 1 / temperature so greedy requests never hit ZeroDivisionError."
+  - "In stream_tokens, find the earliest stop sequence index across all non-empty stop_sequences (remembering to yield buffer[:earliest_idx] before returning), and yield any leftover buffer after the for-loop finishes."
+  - "In truncate_context_preserving_edges, reserve system_prompt and user_query tokens first, then alternate left/right indices into context_blocks to drop middle blocks before edge blocks."

@@ -36,6 +36,144 @@ modules:
       - "Why does `os.replace` require the temporary file to live in `target.parent` rather than `/tmp` (`00-03`)?"
       - "Why must a `SIGTERM` worker stop claiming new jobs, drain in-flight work up to a deadline, and requeue unfinished jobs (`00-09`)?"
 
+  - moduleId: "module-01"
+    order: 1
+    phase: 1
+    track: "FDE Foundations: ML, LLMs & Context"
+    optional: false
+    badge: "ML Essentials"
+    cardTags:
+      - "Stratified Split"
+      - "Precision/Recall"
+      - "Softmax"
+      - "Gradient Descent"
+    title: "Module 1: AI & ML Essentials for FDEs"
+    subtitle: "Leak-free stratified splits, training-only feature encoding, confusion matrix & threshold tuning, numerically stable softmax & gradient descent"
+    shareMode: "linkedin"
+    linkedinAngle:
+      shareMode: "linkedin"
+      hook: "Computing feature z-scores or imputation means before `train/val/test` splitting silently leaks future distribution into training—inflating offline metrics while failing in production."
+      pythonInsight: "Covers deterministic stratified splitting, `fit`/`transform` `TabularEncoder` isolation, zero-safe precision/recall/F1 threshold tuning on imbalanced data, max-shifted `softmax`/`log_softmax`, and 1D linear gradient descent."
+      codeComparison: |
+        # Fit scaling/imputation strictly on train_rows, then transform val/test:
+        encoder = TabularEncoder().fit(train_rows)
+        X_train = encoder.transform(train_rows)
+        X_val = encoder.transform(val_rows)
+    bossLinkedinAngle:
+      shareMode: "linkedin"
+      hook: "Built an end-to-end Customer Churn Evaluation & Baseline ML Diagnostics Pipeline (`01-06`) with leak-free stratified splits, logistic regression GD, validation threshold tuning, and bias-variance diagnosis."
+      pythonInsight: "Unites training-only feature encoding (`01-02`), precision/recall threshold optimization (`01-03`), and overflow-safe activations/GD (`01-04`) into a reproducible diagnostic baseline."
+      codeComparison: |
+        shifted = [x - max(logits) for x in logits]
+        exps = [math.exp(x) for x in shifted]
+        probs = [e / sum(exps) for e in exps]
+    reflectionPrompts:
+      - "Why must `TabularEncoder.fit()` compute means, standard deviations, and one-hot vocabularies exclusively on `train_rows` (`01-02`, `01-05`)?"
+      - "When evaluating an imbalanced fraud or churn model, why is accuracy misleading compared to precision/recall at a tuned threshold (`01-03`, `01-05`)?"
+
+  - moduleId: "module-02"
+    order: 2
+    phase: 1
+    track: "FDE Foundations: ML, LLMs & Context"
+    optional: false
+    badge: "LLM Internals"
+    cardTags:
+      - "BPE Tokenizer"
+      - "Self-Attention"
+      - "Lost in Middle"
+      - "Top-p & Beam"
+    title: "Module 2: How LLMs Work Under the Hood"
+    subtitle: "BPE subword tokenization, token-budget estimation, scaled dot-product attention, Lost-in-the-Middle ordering, decoding & streaming bug hunt"
+    shareMode: "linkedin"
+    linkedinAngle:
+      shareMode: "linkedin"
+      hook: "LLMs degrade when key evidence sits in the middle of a long prompt—and a streaming decoder that flushes partial stop-token matches early leaks stop sequences to users."
+      pythonInsight: "Implements deterministic Byte Pair Encoding (BPE), context-window token budgeting, cosine similarity + scaled dot-product attention, Lost-in-the-Middle edge placement, and greedy/beam/top-k/top-p decoding."
+      codeComparison: |
+        # Place highest-priority chunks at the start and end of the context window:
+        ordered = order_context_lost_in_middle(chunks)
+        # Buffer partial stop-token prefixes instead of flushing prematurely:
+        if any(stop.startswith(pending) for stop in stop_sequences):
+            continue
+    bossLinkedinAngle:
+      shareMode: "linkedin"
+      hook: "Engineered an Offline Mini-LLM Decoding, Tokenization & Logprob Telemetry Engine (`02-06`) combining BPE subword encoding, Lost-in-the-Middle context ordering, nucleus sampling, and stop-sequence buffering."
+      pythonInsight: "Turns Transformer internals—token budgets (`02-02`), attention/context placement (`02-03`), and decoding/streaming edge cases (`02-04`, `02-05`)—into deterministic Python."
+      codeComparison: |
+        # Top-k + top-p (nucleus) filtering before temperature sampling:
+        filtered = filter_top_k_top_p(logits, top_k=cfg.top_k, top_p=cfg.top_p)
+        logprobs = logits_to_logprobs(filtered)
+    reflectionPrompts:
+      - "Why does placing high-relevance retrieval chunks at the edges of a context window mitigate the Lost-in-the-Middle effect (`02-03`, `02-05`)?"
+      - "Why must a token streamer buffer partial stop-sequence prefixes and handle `temperature=0` as deterministic greedy selection (`02-04`, `02-05`)?"
+
+  - moduleId: "module-03"
+    order: 3
+    phase: 1
+    track: "FDE Foundations: ML, LLMs & Context"
+    optional: false
+    badge: "Model Routing"
+    cardTags:
+      - "SLM vs LRM"
+      - "MoE & VLM"
+      - "Cascade"
+      - "Residency SLA"
+    title: "Module 3: Model Selection, Routing & Multimodal"
+    subtitle: "Policy-driven SLM/Frontier/LRM/VLM routing, confidence-based cascaded escalation, data residency & latency/cost optimization"
+    shareMode: "linkedin"
+    linkedinAngle:
+      shareMode: "linkedin"
+      hook: "Sending every enterprise request to your largest reasoning model burns 3-5x budget and blows p95 latency SLAs. Cascading from a fast SLM to an LRM only on low logprob confidence cuts cost without sacrificing hard-query accuracy."
+      pythonInsight: "Covers policy-driven routing across SLMs, Frontier models, LRMs, MoE, and VLMs, enforcing PII/region data-residency constraints, latency SLAs, and confidence-triggered cascaded escalation."
+      codeComparison: |
+        # Route easy/residency-bound tasks to local SLM; escalate only on low confidence:
+        decision = router.select(request)
+        if response.confidence < policy.min_confidence and budget.allows_escalation():
+            response = escalate_to_lrm(request)
+    bossLinkedinAngle:
+      shareMode: "linkedin"
+      hook: "Built a Multi-Constraint Enterprise Model Router & Escalation Engine (`03-06`) enforcing modality, PII data residency, p95 latency SLAs, and SLM->LRM cascade escalation with exact USD budget tracking."
+      pythonInsight: "Combines policy filtering (`03-02`), confidence-based cascading (`03-03`), and cost/latency optimization (`03-05`) to cut spend by >=60% while preserving accuracy on hard queries."
+      codeComparison: |
+        eligible = [m for m in catalog if m.supports(req.modality) and m.region in req.allowed_regions]
+        chosen = min(eligible, key=lambda m: (m.estimated_cost(req), m.p95_latency_ms))
+    reflectionPrompts:
+      - "When does an air-gapped or PII-sensitive enterprise workload require a local SLM or MoE deployment over a Frontier cloud API (`03-01`, `03-04`)?"
+      - "How does confidence-based cascaded routing balance p95 latency, USD cost, and accuracy on mixed easy/hard traffic (`03-03`, `03-05`)?"
+
+  - moduleId: "module-04"
+    order: 4
+    phase: 1
+    track: "FDE Foundations: ML, LLMs & Context"
+    optional: false
+    badge: "Context & Caching"
+    cardTags:
+      - "Prompt Cache"
+      - "Compaction"
+      - "CoT & Voting"
+      - "Pydantic Repair"
+    title: "Module 4: Prompt & Context Engineering"
+    subtitle: "Prompt chaining, self-consistency voting, bounded Pydantic repair loops, deterministic context compaction & prefix-cache optimization"
+    shareMode: "linkedin"
+    linkedinAngle:
+      shareMode: "linkedin"
+      hook: "Injecting a dynamic timestamp or shuffled tool list into your system prompt invalidates the LLM provider's KV prefix cache on every turn—wiping out 80%+ input-token savings."
+      pythonInsight: "Implements prompt chaining, self-consistency majority voting, bounded Pydantic v2 validation repair loops, deterministic context compaction, and canonicalized static-prefix prompt caching."
+      codeComparison: |
+        # Keep system prompt + sorted tool schemas static at the prefix; put volatile timestamps last:
+        prefix = canonicalize_static_prefix(system_prompt, sorted(tools, key=lambda t: t.name))
+        messages = [prefix, *compacted_history, dynamic_turn_context]
+    bossLinkedinAngle:
+      shareMode: "linkedin"
+      hook: "Built a Cache-Aware Context Engineering & Structured Extraction Engine (`04-06`) uniting static-prefix canonicalization, PII redaction, deterministic context compaction, and bounded Pydantic v2 repair loops."
+      pythonInsight: "Eliminates production prompt-pipeline bugs caught in `04-05` PR review: cache-busting timestamps, unbounded repair retries, and PII leaking into shared system prompts."
+      codeComparison: |
+        compacted = compact_context(system_prompt, pinned_facts, history, max_tokens=budget)
+        extracted = extract_with_bounded_repair(compacted, schema=TargetModel, max_retries=2)
+    reflectionPrompts:
+      - "Why does placing dynamic timestamps or unsorted tool definitions at the start of a prompt destroy prefix cache hit rates (`04-04`, `04-05`)?"
+      - "What information must deterministic context compaction pin and preserve when summarizing older turns under a strict token cap (`04-03`)?"
+
   - moduleId: "module-05"
     order: 5
     phase: 1
@@ -102,6 +240,41 @@ modules:
     reflectionPrompts:
       - "Why should a Supervisor pass minimal typed DTOs to SubAgents rather than dumping the entire conversation history (`06-04`, `06-05`)?"
       - "How does server-bound `CallerContext` prevent Confused Deputy privilege escalation in MCP `tools/call` (`06-03`, `06-05`)?"
+
+  - moduleId: "module-07"
+    order: 7
+    phase: 1
+    track: "FDE Core: RAG & Agentic Systems"
+    optional: false
+    badge: "Agent Harness"
+    cardTags:
+      - "PreToolUse"
+      - "Loop Budget"
+      - "State Graph"
+      - "Verifier"
+    title: "Module 7: Agentic Harness, Loop & Graph Engineering"
+    subtitle: "Pre/PostToolUse hooks, path/command permission policies, bounded cycle-detecting loops, state-graph runners & independent verifiers"
+    shareMode: "linkedin"
+    linkedinAngle:
+      shareMode: "linkedin"
+      hook: "If your `PreToolUse` hook only checks the raw tool name, an aliased tool call bypasses your guardrails. Canonicalizing aliases before hook/policy evaluation and isolating the verifier from shared state keeps agent harnesses safe."
+      pythonInsight: "Implements `HarnessEngine` with tool-alias canonicalization, `PreToolUse`/`PostToolUse` hooks, `PathPolicy`/`CommandPolicy`, progressive skill disclosure, bounded step/token/`Decimal` USD loops, cycle detection, and `PLAN -> ACT -> VERIFY -> RETRY/DONE` state graphs."
+      codeComparison: |
+        # Canonicalize tool aliases BEFORE PreToolUse hooks and permission policies:
+        canonical = alias_map.get(tool_name, tool_name)
+        harness.run_pre_tool_hooks(canonical, args)
+        policy.authorize(canonical, args)
+    bossLinkedinAngle:
+      shareMode: "linkedin"
+      hook: "Built a Deterministic Agent Harness, Graph Runtime & Verifier Engine (`07-06`) uniting alias-safe `PreToolUse`/`PostToolUse` hooks, `Decimal` loop budgets, ping-pong cycle detection, and isolated state-graph snapshots."
+      pythonInsight: "Fixes the runaway coding-agent failure modes hunted in `07-05`: aliased hook bypasses, retry loops ignoring shared budgets, and verifiers mutating shared agent state."
+      codeComparison: |
+        # Independent verifier receives a deep-copied snapshot, never mutable live state:
+        snapshot = copy.deepcopy(graph_state)
+        verdict = verifier.verify(snapshot)
+    reflectionPrompts:
+      - "Why must tool-alias canonicalization happen before `PreToolUse` hooks and `PathPolicy`/`CommandPolicy` checks (`07-02`, `07-05`)?"
+      - "Why should an independent verifier node in a `PLAN -> ACT -> VERIFY` graph operate on a deep-copied state snapshot (`07-04`, `07-05`)?"
 
   - moduleId: "module-08"
     order: 8

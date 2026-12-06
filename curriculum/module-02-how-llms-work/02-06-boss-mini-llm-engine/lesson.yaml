@@ -1,0 +1,15 @@
+id: "02-06"
+moduleId: "module-02"
+moduleTitle: "Module 2: How LLMs Work Under the Hood"
+title: "Boss Fight: Offline Mini-LLM Decoding, Tokenization & Logprob Telemetry Engine"
+objective: "Assemble an end-to-end offline mini-LLM engine combining tokenization, context-window budget enforcement, Lost-in-the-Middle chunk ordering, temperature/top-k/top-p decoding, stop-sequence halting, and logprob confidence telemetry."
+mode: AI_SYSTEMS
+kind: BOSS
+xp: 250
+tags:
+  - "Boss Fight"
+  - "Tokenization"
+  - "Decoding"
+  - "Logprobs"
+  - "Lost in the Middle"
+entryFile: engine.py

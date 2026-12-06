@@ -1,0 +1,11 @@
+[2026-12-06T09:12:03Z] ERROR llm-gateway request_id=req-8812 stage=decode
+  ZeroDivisionError: float division by zero in select_token(temperature=0.0)
+  impact: deterministic classification calls failing with HTTP 500
+
+[2026-12-06T09:14:41Z] WARN  llm-gateway request_id=req-8849 stage=sse_stream
+  stop_sequence="<|end|>" split across chunks ["Hello", " <", "|end", "|>", " ignored"]
+  observed_output="Hello <" (missing flush on non-stop EOF: input ["Hello", " <world"] emitted "Hello" and dropped " <world"!)
+
+[2026-12-06T09:19:17Z] ERROR llm-gateway request_id=req-8901 stage=prompt_builder
+  max_tokens=18 exceeded by context_blocks; naive slice dropped user_query at the end of prompt!
+  expected: preserve system_prompt + user_query edges and drop middle context blocks first.

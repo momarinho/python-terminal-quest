@@ -1,0 +1,4 @@
+hints:
+  - "In canonicalize_tools, sort the tools list by str(tool.get('name', '')) and serialize with json.dumps(sorted_tools, sort_keys=True, separators=(',', ':'))."
+  - "In build_prompt_messages, remove timestamp_iso, request_id, and user_tier from the system message so the entire system message depends only on system_instructions, canonicalized tools, and few_shot_examples."
+  - "Place timestamp_iso, request_id, user_tier, and user_query together in the trailing user message so all shared prefix tokens remain identical across requests."

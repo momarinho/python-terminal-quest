@@ -1,0 +1,15 @@
+id: "01-03"
+moduleId: "module-01"
+moduleTitle: "Module 1: AI & ML Essentials for FDEs"
+title: "Confusion Matrix, Precision/Recall/F1 & Threshold Tuning"
+objective: "Implement binary confusion matrices, zero-safe precision/recall/F1 metrics, and constrained decision-threshold tuning for imbalanced customer datasets."
+mode: PYTEST_TDD
+kind: STANDARD
+xp: 100
+tags:
+  - "Metrics"
+  - "Confusion Matrix"
+  - "Precision & Recall"
+  - "Threshold Tuning"
+  - "Imbalanced Data"
+entryFile: "metrics.py"

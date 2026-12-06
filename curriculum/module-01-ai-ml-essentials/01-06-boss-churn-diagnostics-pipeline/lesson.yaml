@@ -1,0 +1,16 @@
+id: "01-06"
+moduleId: "module-01"
+moduleTitle: "Module 1: AI & ML Essentials for FDEs"
+title: "Boss Fight: Customer Churn Evaluation & Baseline ML Diagnostics Pipeline"
+objective: "Assemble an end-to-end leak-free churn diagnostics pipeline uniting stratified splitting, training-only feature encoding, logistic regression gradient descent, validation threshold tuning, test evaluation, and bias-variance fit diagnosis."
+mode: AI_SYSTEMS
+kind: BOSS
+xp: 250
+tags:
+  - "Boss Fight"
+  - "Churn Pipeline"
+  - "Stratified Split"
+  - "Logistic Regression"
+  - "Threshold Tuning"
+  - "Diagnostics"
+entryFile: "pipeline.py"

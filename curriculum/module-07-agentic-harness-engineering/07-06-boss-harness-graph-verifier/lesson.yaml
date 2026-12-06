@@ -1,0 +1,16 @@
+id: "07-06"
+moduleId: "module-07"
+moduleTitle: "Module 7: Agentic Harness, Loop & Graph Engineering"
+title: "Boss Fight: Deterministic Agent Harness, Graph Runtime & Verifier Engine"
+objective: "Unite Harness Engineering (aliases, Pre/PostToolUse hooks, Path/Command policies, progressive skills), Loop Engineering (shared Decimal budgets, cycle detection), and Graph Engineering (PLAN -> ACT -> VERIFY -> RETRY/DONE with isolated verifier and snapshots) into one production runtime."
+mode: AI_SYSTEMS
+kind: BOSS
+xp: 250
+tags:
+  - "Boss Fight"
+  - "Harness Engineering"
+  - "Loop Engineering"
+  - "Graph Engineering"
+  - "Verification"
+  - "AI Systems"
+entryFile: "harness_runtime.py"

@@ -1,0 +1,4 @@
+hints:
+  - "Build the static system prefix once in __init__ (sorting tools by name and json.dumps(..., sort_keys=True, separators=(',', ':'))) so every request and repair call shares the exact same leading tokens."
+  - "In process(), redact PII on pinned_facts, history turns, and user_query first; then reserve token budget for both mandatory base_messages AND the trailing volatile user_query message before fitting recent turns and [COMPACTED_HISTORY]."
+  - "Record every llm.complete(messages, temperature=0.0) call in PrefixCacheTracker (including repair retries, which append to the tail and therefore hit the cached prefix!) before returning EngineResult."

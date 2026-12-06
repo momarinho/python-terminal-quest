@@ -1,0 +1,16 @@
+id: "04-06"
+moduleId: "module-04"
+moduleTitle: "Module 4: Prompt & Context Engineering"
+title: "Boss Fight: Cache-Aware Context Engineering & Structured Extraction Engine"
+objective: "Build an end-to-end Cache-Aware Context Engineering & Structured Extraction Engine combining canonicalized static prefixes, PII redaction, deterministic context compaction, bounded Pydantic v2 repair loops, and prefix cache cost tracking."
+mode: AI_SYSTEMS
+kind: BOSS
+xp: 250
+tags:
+  - "Boss Fight"
+  - "Context Engineering"
+  - "Prompt Caching"
+  - "Compaction"
+  - "Structured Output"
+  - "PII Redaction"
+entryFile: "context_engine.py"

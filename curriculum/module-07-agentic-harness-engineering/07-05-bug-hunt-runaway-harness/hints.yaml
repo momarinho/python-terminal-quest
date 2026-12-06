@@ -1,0 +1,4 @@
+hints:
+  - "In AgentHarness.call_tool(), resolve aliases to the canonical tool name BEFORE iterating over self.pre_hooks so hooks always receive the canonical name."
+  - "In AgentHarness.run_workflow(), check budget.can_afford(steps=1, usd=step_usd) and charge it before each ACT step, and enforce retries_used < max_retries before looping back to ACT."
+  - "Pass copy.deepcopy(state) into verify_fn(...) instead of the live state dict so verifier side effects cannot mutate shared state."
