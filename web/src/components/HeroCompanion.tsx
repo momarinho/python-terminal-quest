@@ -192,31 +192,31 @@ export const HERO_TIER_CATALOG: HeroTierMeta[] = [
   },
   {
     tier: 2,
-    requiredModules: 2,
+    requiredModules: 3,
     title: 'Explorer',
     gearLabel: 'Hooded Cloak & Cyan Rune',
-    lore: 'Earned after Track 1: Surviving Legacy & Runtime Systems (Protocol Fakes & async leaks).',
+    lore: 'Earned across FDE Foundations: ML diagnostics, Transformer internals, and SLM->LRM routing.',
   },
   {
     tier: 3,
-    requiredModules: 4,
+    requiredModules: 6,
     title: 'Async Knight',
     gearLabel: 'Visor Helm & Concurrency Sparks',
-    lore: 'Forged in zero-downtime PostgreSQL/SQLAlchemy 2.0 ops and FastAPI SSE delivery.',
+    lore: 'Forged in context engineering, pre-retrieval ACL RAG, and governed JSON-RPC 2.0 MCP agents.',
   },
   {
     tier: 4,
-    requiredModules: 6,
+    requiredModules: 10,
     title: 'Backend Architect',
     gearLabel: 'Gilded Mantle & Rune Tome',
-    lore: 'Earned after Track 2: resilient distributed workers, SIGTERM drain, and OWASP pre-go-live audits.',
+    lore: 'Earned after deterministic harnesses, CI eval & drift gates, OWASP AI security, and inference economics.',
   },
   {
     tier: 5,
-    requiredModules: 10,
-    title: 'AI & Agentic Grandmaster',
+    requiredModules: 13,
+    title: 'Principal Forward-Deployed AI Engineer',
     gearLabel: 'Emerald-Gold Crown & Aura',
-    lore: 'FDE Quest Lead: shipping structured LLM gateways, pre-ACL RAG, hardened MCP harnesses, and governed evals.',
+    lore: 'FDE Quest Principal: shipping LoRA/DPO gates, lock-safe Decimal LLM gateways, and sub-800 ms Voice AI.',
   },
 ];
 
@@ -1307,7 +1307,7 @@ export const HeroCompanionFloating: React.FC<HeroCompanionFloatingProps> = ({
                 {atTierCap
                   ? tier < 5
                     ? `Cap Lv.${tierMaxLevel} (Clear modules for Tier ${tier + 1})`
-                    : `Max Lv.${tierMaxLevel} · Grandmaster`
+                    : `Max Lv.${tierMaxLevel} · Principal FDE`
                   : `Tier ${tier}/5 · W${afkState.wave} · ${afkState.bugsSlain} slain`}
               </div>
             </div>
@@ -1716,7 +1716,7 @@ export const HeroArmoryModal: React.FC<HeroArmoryModalProps> = ({
                 Hero Companion Evolution &amp; Armory
               </h2>
               <p className="text-xs text-slate-400">
-                Clear all stages in a realm to unlock higher tiers ({hero.completedModules}/10
+                Clear all stages in a realm to unlock higher tiers ({hero.completedModules}/13
                 core modules cleared).
               </p>
             </div>

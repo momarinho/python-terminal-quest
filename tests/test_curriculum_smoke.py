@@ -37,7 +37,7 @@ def test_curriculum_loads_all_14_modules_88_stages_and_3_gates() -> None:
     assert loaded.modules[0].id == "module-00"
     assert loaded.modules[0].optional is True
     assert loaded.modules[0].track == "Optional Appendix"
-    assert loaded.modules[0].badge == "Appendix"
+    assert loaded.modules[0].badge == "Python Spine"
 
     ids = [lesson.id for lesson in loaded.lessons]
     for stage_id, boss_id in (
@@ -78,11 +78,11 @@ def test_curriculum_loads_all_14_modules_88_stages_and_3_gates() -> None:
 
     assert len(loaded.projects) == 3
     assert [p.id for p in loaded.projects] == [
-        "proj-01-grounded-rag-mcp-copilot",
-        "proj-02-evaluated-hardened-ai-gateway",
-        "proj-03-governed-agentic-ai-platform",
+        "proj-01-multi-tenant-rag-context-pilot",
+        "proj-02-hardened-mcp-harness-eval-suite",
+        "proj-03-production-ai-gateway-voice-deployment",
     ]
-    assert [p.required_modules_completed for p in loaded.projects] == [2, 4, 5]
+    assert [p.required_modules_completed for p in loaded.projects] == [5, 9, 13]
 
     for mod in loaded.modules:
         assert mod.insight is not None, f"{mod.id} missing insight metadata"
@@ -91,9 +91,9 @@ def test_curriculum_loads_all_14_modules_88_stages_and_3_gates() -> None:
         assert mod.insight.boss_linkedin_angle is not None, f"{mod.id} missing bossLinkedinAngle"
         assert len(mod.insight.reflection_prompts) >= 1, f"{mod.id} missing reflectionPrompts"
 
-    assert [threshold for _, threshold, _, _ in HERO_TIERS] == [0, 2, 4, 6, 10]
-    assert compute_hero_status(7, 50, 6000).title == "Backend Architect"
-    assert compute_hero_status(10, 70, 9000).title == "AI & Agentic Grandmaster"
+    assert [threshold for _, threshold, _, _ in HERO_TIERS] == [0, 3, 6, 10, 13]
+    assert compute_hero_status(10, 60, 6000).title == "Backend Architect"
+    assert compute_hero_status(13, 78, 9000).title == "Principal Forward-Deployed AI Engineer"
 
     for lesson in loaded.lessons:
         assert len(lesson.concept_markdown.strip()) >= 400, (

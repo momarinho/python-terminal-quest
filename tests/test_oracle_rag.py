@@ -83,7 +83,7 @@ def test_oracle_eval_benchmark_and_api_endpoint(tmp_path: Path) -> None:
     eval_resp = client.get("/api/oracle/eval")
     assert eval_resp.status_code == 200
     report = eval_resp.json()
-    assert report["totalQueries"] == 22
+    assert report["totalQueries"] == 30
     assert report["recallAtK"] >= 0.85
     assert report["mrrAtK"] >= 0.75
     assert report["zeroLeakVerified"] is True

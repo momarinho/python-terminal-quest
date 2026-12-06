@@ -1,219 +1,252 @@
 projects:
-  - id: "proj-01-grounded-rag-mcp-copilot"
+  - id: "proj-01-multi-tenant-rag-context-pilot"
     order: 1
-    title: "Grounded Multi-Tenant RAG & MCP Copilot"
-    milestoneLabel: "Gate #1 // Client Pilot Deliverable After Module 6 (RAG & Governed MCP Agents)"
-    requiredModulesCompleted: 2
+    title: "Multi-Tenant RAG & Context Engineering Pilot"
+    milestoneLabel: "Gate #1 // Client Pilot Deliverable After Module 5 (ML, LLMs, Routing, Context & Grounded RAG)"
+    requiredModulesCompleted: 5
     prerequisiteModuleIds:
+      - "module-01"
+      - "module-02"
+      - "module-03"
+      - "module-04"
       - "module-05"
-      - "module-06"
     techStack:
       - "Python 3.13"
-      - "Okapi BM25 + Vector RRF"
-      - "Pre-Retrieval Tenant ACLs"
-      - "Mini GraphRAG & Citations"
-      - "MCP (JSON-RPC 2.0)"
-      - "Supervisor -> SubAgents & HITL"
+      - "Stratified ML Diagnostics & Model Routing"
+      - "BPE Budgeting & Lost-in-the-Middle"
+      - "Prefix-Cache Context Compaction & Pydantic Repair"
+      - "Okapi BM25 + Vector RRF & Mini GraphRAG"
+      - "Pre-Retrieval Tenant ACLs & Verified Citations"
     businessContext: |
-      Enterprise copilots fail pilots when post-retrieval ACL filters leak cross-tenant signals into
-      vector rankings, answers hallucinate without verifiable citations, or tool-calling agents
-      trust LLM-supplied `tenant_id` parameters (Confused Deputy). Build a Grounded Multi-Tenant
-      RAG & MCP Copilot uniting Module 5 (sentence-boundary contextual chunking, Okapi BM25 +
-      cosine RRF fusion, pre-retrieval `tenant_id + role` ACL isolation, semantic caching, verified
-      `[doc_id:idx]` citations, abstention, and mini GraphRAG) with Module 6 (constrained ReAct /
-      Plan-and-Execute memory, offline JSON-RPC 2.0 MCP server/client, Agent Skills loader,
-      Supervisor -> SubAgent minimal DTO handoffs, and idempotent HITL checkpoints).
+      Enterprise knowledge pilots fail when teams send every query to frontier reasoning models,
+      invalidate provider prefix caches with volatile system prompts, or filter tenant ACLs after
+      retrieval—leaking cross-tenant IDF signals and hallucinating ungrounded claims. Build a
+      Multi-Tenant RAG & Context Engineering Pilot uniting Modules 1–5: leak-free diagnostics and
+      cascaded SLM->LRM routing (M1–M3), static-prefix prompt caching, deterministic compaction,
+      and bounded Pydantic v2 repair loops (M4), plus sentence-boundary contextual chunking, Okapi
+      BM25 + cosine RRF, pre-retrieval `tenant_id + role` ACL isolation, semantic caching,
+      verified `[doc_id:idx]` citations, abstention, and mini GraphRAG (M5).
     packageLayout: |
-      grounded-rag-mcp-copilot/
+      multi-tenant-rag-context-pilot/
       ├── .github/workflows/ci.yml        # Runs ruff, pytest & mutation-validated ACL/citation suite
-      ├── docs/pilot-spec.md              # 1-Page Pilot Spec (baseline, Recall@K/citation SLOs, Wave-1 slice, fallback)
+      ├── docs/pilot-spec.md              # 1-Page FDE Pilot Spec (baseline, Recall@K/cost SLOs, Wave-1 slice, fallback)
       ├── pyproject.toml                  # Python 3.13 + uv (pydantic, pytest, ruff)
-      ├── src/copilot/
-      │   ├── rag/
-      │   │   ├── chunker.py              # Sentence-boundary overlapping chunker + contextual prefix
-      │   │   ├── hybrid_index.py         # Inverted index + Okapi BM25 + cosine RRF + Mini GraphRAG
-      │   │   ├── acl_retriever.py        # Pre-retrieval tenant + role ACL isolation & multi-query rerank
-      │   │   └── verifier.py             # Embedding/semantic cache, [doc_id:idx] citation check & abstention
-      │   ├── mcp/
-      │   │   ├── server.py               # Offline JSON-RPC 2.0 server (initialize, tools/list, tools/call)
-      │   │   └── skills.py               # Agent Skills loader & server-bound CallerContext guard
-      │   └── agents/
-      │       ├── react_loop.py           # Constrained decoding & ReAct / Plan-and-Execute memory
-      │       └── supervisor.py           # Supervisor -> SubAgent DTO handoffs & idempotent HITL
+      ├── src/pilot/
+      │   ├── routing/
+      │   │   ├── router.py               # Policy-driven SLM/Frontier/LRM cascade & residency guard
+      │   │   └── context_engine.py       # Static-prefix caching, Lost-in-the-Middle & compaction
+      │   ├── extraction/
+      │   │   └── pydantic_repair.py      # Bounded Pydantic v2 structured output repair loop
+      │   └── rag/
+      │       ├── chunker.py              # Sentence-boundary overlapping chunker + contextual prefix
+      │       ├── hybrid_index.py         # Inverted index + Okapi BM25 + cosine RRF + Mini GraphRAG
+      │       ├── acl_retriever.py        # Pre-retrieval tenant + role ACL isolation & multi-query rerank
+      │       └── verifier.py             # Semantic cache, [doc_id:idx] citation check & abstention
       └── tests/
-          ├── test_rag_acl_citations.py   # Mutation-validated pre-ACL + verified citation regression suite
-          └── test_mcp_and_hitl.py        # Confused Deputy, ping-pong loop cap & HITL idempotency tests
+          ├── test_routing_and_context.py # Prefix cache hit-rate, cascade & Pydantic repair tests
+          └── test_rag_acl_citations.py   # Mutation-validated pre-ACL + verified citation regression suite
     sprints:
       - id: "sprint-1"
-        title: "Sprint 1: 1-Page Pilot Spec, Pre-ACL Hybrid RAG & Citation Verifier"
+        title: "Sprint 1: 1-Page FDE Pilot Spec, Model Routing & Cache-Aware Context Engine"
         items:
           - id: "s1-0"
-            text: "Author a 1-Page Pilot Spec (`docs/pilot-spec.md`) defining (a) measured baseline triage/search time, (b) numeric go-live gates (0 cross-tenant leaks, 100% verified citations or abstention), (c) narrow Wave-1 pilot slice, and (d) deterministic/human escalation fallback."
+            text: "Author a 1-Page FDE Pilot Spec (`docs/pilot-spec.md`) defining (a) measured baseline triage/search time & cost, (b) numeric go-live gates (0 cross-tenant leaks, >=80% prefix cache hit rate, 100% verified citations or abstention), (c) narrow Wave-1 pilot slice, and (d) deterministic/human escalation fallback."
           - id: "s1-1"
-            text: "Implement sentence-boundary overlapping chunking, Okapi BM25 + cosine RRF fusion, and pre-retrieval `tenant_id + role` ACL filtering before scoring."
+            text: "Implement policy-driven SLM->LRM cascade routing with PII/region residency constraints and static-prefix context compaction."
           - id: "s1-2"
-            text: "Add embedding + semantic caching, lexical claim verification for `[doc_id:idx]` citations, safe abstention, and mutation-validated ACL/citation regression tests."
+            text: "Add Lost-in-the-Middle edge ordering and bounded Pydantic v2 validation repair loops."
       - id: "sprint-2"
-        title: "Sprint 2: Offline JSON-RPC 2.0 MCP Runtime & Supervisor Orchestration"
+        title: "Sprint 2: Pre-ACL Hybrid RAG, Mini GraphRAG & Citation Verifier"
         items:
           - id: "s2-1"
-            text: "Expose an offline JSON-RPC 2.0 MCP server/client (`initialize`, `tools/list`, `tools/call`) with server-bound `CallerContext` and Agent Skills loading."
+            text: "Implement sentence-boundary overlapping chunking, Okapi BM25 + cosine RRF fusion, and pre-retrieval `tenant_id + role` ACL filtering before scoring."
           - id: "s2-2"
-            text: "Build Supervisor -> SubAgent orchestration with minimal DTO handoffs, ping-pong loop caps, and idempotent HITL pause/resume checkpoints."
+            text: "Add semantic caching, lexical claim verification for `[doc_id:idx]` citations, safe abstention, and mutation-validated ACL/citation regression tests."
     reviewCriteria:
-      - "1-Page Pilot Spec (`docs/pilot-spec.md`) locks in baseline metrics, numeric accuracy/ACL gates, Wave-1 scope, and human fallback."
+      - "1-Page FDE Pilot Spec (`docs/pilot-spec.md`) locks in baseline metrics, numeric accuracy/cost/ACL gates, Wave-1 scope, and human fallback."
+      - "Static-prefix canonicalization keeps system prompt + sorted tool schemas immutable across turns for KV prefix cache reuse."
       - "ACL filtering runs BEFORE BM25/vector scoring so unauthorized tenant chunks never influence IDF, ranks, or top-K slots."
       - "Every non-abstained response cites verified `[doc_id:idx]` chunks; ungrounded queries return `abstained=True`."
-      - "MCP `tools/call` derives tenant scope exclusively from authenticated `CallerContext` (never LLM-supplied arguments)."
-      - "HITL checkpoints prevent duplicate side effects across pause/resume replays."
+      - "SLM->LRM cascade enforces residency policies and exact USD budget caps."
     showcaseTips:
       - "Include a mutation-test report showing your RAG regression suite catches post-retrieval ACL leaks and fabricated citations."
-      - "LinkedIn angle: 'How we built a multi-tenant Hybrid RAG + JSON-RPC 2.0 MCP copilot with pre-retrieval ACLs, verified citations, and idempotent HITL checkpoints.'"
+      - "LinkedIn angle: 'How we built a multi-tenant Hybrid RAG & context-engineered pilot with pre-retrieval ACLs, prefix caching, and SLM->LRM cascade routing.'"
     aiReviewPrompts:
+      - "Audit `context_engine.py` and `router.py` for cache-busting dynamic prefixes, Lost-in-the-Middle ordering bugs, and residency policy bypasses."
       - "Audit `acl_retriever.py` and `verifier.py` for post-retrieval ACL leaks, stale semantic cache hits across tenants, and unverified claim fallbacks."
-      - "Red-team `server.py` and `supervisor.py` for Confused Deputy tenant spoofing, unbounded history dumps, and duplicate HITL action execution."
 
-  - id: "proj-02-evaluated-hardened-ai-gateway"
+  - id: "proj-02-hardened-mcp-harness-eval-suite"
     order: 2
-    title: "Evaluated & Hardened Enterprise AI Trust Gateway"
-    milestoneLabel: "Gate #2 // Client Pilot Deliverable After Module 9 (Evals, Observability & AI Security)"
-    requiredModulesCompleted: 4
+    title: "Hardened MCP Agent, Deterministic Harness & Eval Suite"
+    milestoneLabel: "Gate #2 // Client Pilot Deliverable After Module 9 (MCP Agents, Harness, Evals & AI Security)"
+    requiredModulesCompleted: 9
     prerequisiteModuleIds:
+      - "module-01"
+      - "module-02"
+      - "module-03"
+      - "module-04"
       - "module-05"
       - "module-06"
+      - "module-07"
       - "module-08"
       - "module-09"
     techStack:
       - "Python 3.13"
+      - "MCP (JSON-RPC 2.0) & Supervisor HITL"
+      - "Pre/PostToolUse Hooks & State Graph Runner"
       - "Recall@K / MRR@K & Trajectory Evals"
-      - "Calibrated LLM-as-a-Judge"
-      - "contextvars Observability & Drift"
+      - "Calibrated LLM-as-a-Judge & contextvars"
       - "OWASP LLM + API AppSec (BOLA, SSRF, scrypt)"
-      - "Watermark Provenance & Poisoning Filter"
     businessContext: |
-      Moving from a working AI prototype to an enterprise pilot requires proving both quality
-      (deterministic RAG/agent evals, calibrated LLM-as-a-Judge scoring, `contextvars` telemetry,
-      and drift release gates) and defense-in-depth security (PII redaction, zero-width prompt
-      injection sanitization, `hashlib.scrypt` timing parity, `404` BOLA isolation, DNS/redirect
-      SSRF guards, symlink confinement, and poisoning filters). Build an Evaluated & Hardened
-      Enterprise AI Trust Gateway uniting Modules 5, 6, 8, and 9.
+      Moving an agentic copilot into production requires governing tool execution and proving
+      safety and quality continuously. Unbounded ReAct loops burn budgets, aliased tools bypass
+      naive hooks, Confused Deputy MCP servers trust LLM-supplied `tenant_id`s, and uncalibrated
+      judges hide regressions. Build a Hardened MCP Agent, Deterministic Harness & Eval Suite
+      uniting Modules 6–9 on top of your RAG core: offline JSON-RPC 2.0 MCP server/client with
+      server-bound `CallerContext` and idempotent HITL (M6), alias-safe `PreToolUse`/`PostToolUse`
+      hooks, `Decimal` loop budgets, cycle detection, and isolated `PLAN->ACT->VERIFY` state
+      graphs (M7), deterministic `Recall@K`/trajectory/calibrated-judge evals, `contextvars` spans,
+      and drift release gates (M8), plus PII/zero-width injection guardrails, `404` BOLA,
+      redirect/IPv6 SSRF guards, symlink confinement, and poisoning filters (M9).
     packageLayout: |
-      evaluated-hardened-ai-gateway/
+      hardened-mcp-harness-eval-suite/
       ├── .github/workflows/ci.yml        # ruff, pytest, CI eval release gate & adversarial security suite
-      ├── docs/pilot-spec.md              # 1-Page Pilot Spec (eval thresholds, security invariants, shadow mode)
+      ├── docs/pilot-spec.md              # 1-Page FDE Pilot Spec (eval thresholds, security invariants, shadow mode)
       ├── pyproject.toml
-      ├── src/trust_gateway/
+      ├── src/agent_suite/
+      │   ├── mcp/
+      │   │   ├── server.py               # Offline JSON-RPC 2.0 server (initialize, tools/list, tools/call)
+      │   │   └── supervisor.py           # Minimal DTO handoffs & idempotent HITL pause/resume
+      │   ├── harness/
+      │   │   ├── hooks.py                # Alias-canonicalized Pre/PostToolUse hooks & Path/CommandPolicy
+      │   │   └── graph_runner.py         # Bounded Decimal loop, cycle detector & isolated verifier
       │   ├── evals/
-      │   │   ├── rag_eval.py             # Recall@K, MRR@K & faithfulness harness
-      │   │   ├── agent_eval.py           # Tool-trajectory scorer & calibrated LLM-as-a-Judge
-      │   │   ├── telemetry.py            # contextvars trace collector & statistical drift detector
-      │   │   └── release_gate.py         # Production AI Eval & Observability Release Gate
+      │   │   ├── rag_agent_eval.py       # Recall@K, MRR@K, trajectory scorer & calibrated LLM-as-a-Judge
+      │   │   └── release_gate.py         # contextvars telemetry, drift detector & CI release gate
       │   └── security/
-      │       ├── guardrails.py           # PII redaction, zero-width injection defense & token caps
-      │       ├── hardening.py            # BOLA 404, scrypt parity, SSRF (::ffff: & redirects) & vault
-      │       └── provenance.py           # Watermark provenance verifier & data poisoning filter
+      │       ├── guardrails.py           # PII redaction, zero-width injection defense & provenance filter
+      │       └── hardening.py            # BOLA 404, scrypt parity, SSRF (::ffff: & redirects) & vault
       └── tests/
+          ├── test_mcp_harness.py         # Confused Deputy, alias hook bypass, cycle cap & HITL tests
           ├── test_eval_release_gate.py   # Golden dataset Recall@K, trajectory & drift gate regressions
           └── test_security_audit.py      # BOLA, IPv4-mapped IPv6 SSRF, redirect & injection tests
     sprints:
       - id: "sprint-1"
-        title: "Sprint 1: Deterministic RAG/Agent Evals, contextvars Telemetry & Drift Gate"
-        items:
-          - id: "s1-1"
-            text: "Build deterministic `Recall@K`, `MRR@K`, faithfulness, and agent trajectory evaluators plus a bias-calibrated LLM-as-a-Judge scorer."
-          - id: "s1-2"
-            text: "Add `contextvars`-isolated telemetry spans, statistical drift detection, and a release gate blocking deploys when thresholds regress."
-      - id: "sprint-2"
-        title: "Sprint 2: LLM Guardrails, Enterprise AppSec & Provenance Filtering"
-        items:
-          - id: "s2-1"
-            text: "Implement PII/secret scrubbing, zero-width Unicode injection sanitization, watermark provenance verification, and poisoning filters."
-          - id: "s2-2"
-            text: "Enforce `hashlib.scrypt` timing parity, `404` cross-tenant BOLA isolation, redirect-safe SSRF validation (`::ffff:` unwrap), and `resolve().is_relative_to()` path confinement."
-    reviewCriteria:
-      - "CI release gate deterministically enforces Recall@K, MRR@K, faithfulness, trajectory accuracy, and drift thresholds."
-      - "LLM-as-a-Judge scorer mitigates position bias and calibrates against reference anchors."
-      - "SSRF guard unwraps IPv4-mapped IPv6 addresses (`::ffff:169.254.169.254`) and re-validates every HTTP redirect hop."
-      - "All multi-tenant endpoints enforce `tenant_id` ownership (`404` anti-enumeration) and confined vault paths."
-    showcaseTips:
-      - "Publish an Eval + Security Scorecard showing CI release-gate thresholds alongside adversarial OWASP LLM/API regression tests."
-      - "LinkedIn angle: 'Why AI security needs both LLM guardrails and classic AppSec: pairing Recall@K/drift release gates with BOLA 404, redirect SSRF, and injection defense.'"
-    aiReviewPrompts:
-      - "Audit `release_gate.py` and `telemetry.py` for `contextvars` token reset leaks and uncalibrated judge bias."
-      - "Red-team `guardrails.py` and `hardening.py` for zero-width prompt injection bypasses, `::ffff:` SSRF redirects, and symlink escapes."
-
-  - id: "proj-03-governed-agentic-ai-platform"
-    order: 3
-    title: "End-to-End Governed Agentic AI Platform & Serving Infra"
-    milestoneLabel: "Gate #3 // FDE Graduation Capstone After Module 12 (Full-Stack AI Platform & Serving Router)"
-    requiredModulesCompleted: 5
-    prerequisiteModuleIds:
-      - "module-05"
-      - "module-06"
-      - "module-08"
-      - "module-09"
-      - "module-12"
-    techStack:
-      - "Python 3.13"
-      - "Hybrid Multi-Tenant RAG & GraphRAG"
-      - "MCP (JSON-RPC 2.0) & Supervisor HITL"
-      - "CI Evals, contextvars & Drift Gate"
-      - "OWASP LLM + API Security Gateway"
-      - "Resilient LLM Gateway, Breaker & SSE Proxy"
-    businessContext: |
-      Production AI systems fail under real load when gateways hold locks across network I/O,
-      floating-point token billing drifts, provider outages cascade without circuit breakers, or
-      SSE streams leak tasks on client disconnect. Build the FDE Graduation Capstone uniting all
-      five core modules (Modules 5, 6, 8, 9, and 12): Pre-ACL Hybrid RAG + GraphRAG, Governed
-      MCP + Supervisor HITL orchestration, Deterministic Evals & Drift Release Gates, Hardened AI
-      Trust & AppSec Guards, and a Multi-Provider Resilient LLM Gateway (`Decimal` USD cost ledger,
-      rate limiting, fallback cascade, lock-safe Circuit Breaker, SHA-256 `Idempotency-Key`, and
-      cancellation-safe SSE streaming proxy).
-    packageLayout: |
-      governed-agentic-ai-platform/
-      ├── .github/workflows/ci.yml        # ruff, pytest unit + adversarial security + eval + infra gates
-      ├── docs/pilot-spec.md              # 1-Page Pilot Spec (baseline, SLOs, Wave-1 slice, rollback)
-      ├── docs/architecture-adr.md        # Cloud API vs. GPU/TPU/LPU/NPU serving & residency trade-offs
-      ├── pyproject.toml
-      ├── src/agent_platform/
-      │   ├── rag/                        # M5: Pre-ACL BM25+RRF, Mini GraphRAG, citations & abstention
-      │   ├── mcp_agents/                 # M6: JSON-RPC 2.0 MCP, Agent Skills, Supervisor & HITL
-      │   ├── evals_obs/                  # M8: Recall@K, trajectory, calibrated judge, contextvars & drift
-      │   ├── security/                   # M9: Guardrails, BOLA/scrypt/SSRF/vault & provenance filter
-      │   └── infra_gateway/              # M12: Fallback cascade, Decimal ledger, breaker, idempotency & SSE
-      └── tests/
-          ├── test_rag_mcp_hitl.py
-          ├── test_evals_and_security.py
-          └── test_gateway_breaker_sse.py
-    sprints:
-      - id: "sprint-1"
-        title: "Sprint 1: Grounded RAG, Governed MCP & Trust Security Core"
+        title: "Sprint 1: 1-Page FDE Pilot Spec, JSON-RPC 2.0 MCP & Deterministic Harness"
         items:
           - id: "s1-0"
-            text: "Author `docs/pilot-spec.md` and `docs/architecture-adr.md` documenting baseline metrics, eval/USD/latency go-live gates, data residency, and Cloud API vs. GPU/TPU/LPU/NPU serving trade-offs."
+            text: "Author a 1-Page FDE Pilot Spec (`docs/pilot-spec.md`) locking in baseline human-ops metrics, numeric eval/security go-live gates, Wave-1 tool allowlist, and HITL escalation fallback."
           - id: "s1-1"
-            text: "Integrate Pre-ACL Hybrid RAG + verified citations (M5) with JSON-RPC 2.0 MCP + Supervisor HITL (M6) and Trust/AppSec guards (M9)."
+            text: "Build offline JSON-RPC 2.0 MCP server/client with server-bound `CallerContext`, minimal DTO Supervisor->SubAgent handoffs, and idempotent HITL checkpoints."
+          - id: "s1-2"
+            text: "Implement `HarnessEngine` with alias canonicalization before `PreToolUse` hooks, `Decimal` loop budgets, ping-pong cycle detection, and deep-copied verifier snapshots."
       - id: "sprint-2"
-        title: "Sprint 2: Resilient Multi-Provider Gateway, Breaker, Idempotency & SSE Proxy"
+        title: "Sprint 2: CI Eval Release Gate & OWASP LLM/API Security Hardening"
+        items:
+          - id: "s2-1"
+            text: "Build deterministic `Recall@K`, `MRR@K`, trajectory, and calibrated LLM-as-a-Judge evaluators with `contextvars` trace spans and statistical drift release gates."
+          - id: "s2-2"
+            text: "Enforce PII/zero-width injection guardrails, provenance/poisoning filters, `hashlib.scrypt` timing parity, `404` BOLA isolation, redirect-safe `::ffff:` SSRF guards, and confined vault paths."
+    reviewCriteria:
+      - "1-Page FDE Pilot Spec (`docs/pilot-spec.md`) defines baseline metrics, numeric CI eval/drift gates, Wave-1 scope, and HITL fallback."
+      - "MCP `tools/call` derives tenant scope exclusively from authenticated `CallerContext` and HITL resume is idempotent."
+      - "Tool-alias canonicalization runs before `PreToolUse` hooks and `PathPolicy`/`CommandPolicy`; verifier operates on deep-copied snapshots."
+      - "CI release gate deterministically enforces Recall@K, MRR@K, trajectory accuracy, calibrated judge, and drift thresholds."
+      - "SSRF guard unwraps IPv4-mapped IPv6 (`::ffff:169.254.169.254`) across redirects and multi-tenant endpoints enforce `404` BOLA isolation."
+    showcaseTips:
+      - "Publish an Eval + Security Scorecard showing CI release-gate thresholds alongside adversarial OWASP LLM/API regression tests."
+      - "LinkedIn angle: 'Why production AI agents need deterministic harnesses and CI eval gates: JSON-RPC 2.0 MCP, alias-safe hooks, BOLA/SSRF hardening, and drift detection.'"
+    aiReviewPrompts:
+      - "Audit `hooks.py` and `graph_runner.py` for aliased tool hook bypasses, shared budget leaks, and mutable verifier state."
+      - "Red-team `guardrails.py`, `hardening.py`, and `release_gate.py` for zero-width injection bypasses, `::ffff:` SSRF redirects, symlink escapes, and `contextvars` leaks."
+
+  - id: "proj-03-production-ai-gateway-voice-deployment"
+    order: 3
+    title: "Production AI Gateway & Real-Time Voice AI Deployment"
+    milestoneLabel: "Gate #3 // FDE Graduation Capstone After Module 13 (Inference Economics, LoRA/DPO, Serving Infra & Voice AI)"
+    requiredModulesCompleted: 13
+    prerequisiteModuleIds:
+      - "module-01"
+      - "module-02"
+      - "module-03"
+      - "module-04"
+      - "module-05"
+      - "module-06"
+      - "module-07"
+      - "module-08"
+      - "module-09"
+      - "module-10"
+      - "module-11"
+      - "module-12"
+      - "module-13"
+    techStack:
+      - "Python 3.13"
+      - "KV-Cache & Continuous Batching Planner"
+      - "LoRA / QLoRA Sizing & DPO Forgetting Gate"
+      - "Resilient LLM Gateway, Breaker & SSE Proxy"
+      - "Full-Duplex Voice AI (Endpointing & Barge-In)"
+      - "Telephony (WebRTC/SIP, DTMF/AMD) & Caller Evals"
+    businessContext: |
+      Enterprise-wide AI deployment fails when serving economics blow budgets, fine-tuned SLMs
+      suffer catastrophic forgetting, LLM gateways hold locks across network I/O or leak SSE tasks,
+      and voice agents talk over callers or hallucinate unspoken barge-in turns. Build the FDE
+      Graduation Capstone uniting all 13 core modules (M1–M13): inference capacity planning with
+      GQA KV-cache math, continuous batching, and speculative decoding (M10), SFT/DPO dataset
+      deduplication, eval-leakage checks, QLoRA VRAM sizing, and forgetting gates (M11), a
+      multi-provider resilient LLM Gateway with fallback cascade, token-bucket rate limiting,
+      exact `Decimal` USD ledger, lock-safe Circuit Breaker, SHA-256 `Idempotency-Key`, and
+      cancellation-safe SSE streaming proxy (M12), plus a full-duplex Real-Time Voice AI Runtime
+      with dynamic endpointing, word-level `played_ms` barge-in memory truncation, sentence-chunked
+      streaming TTS under 800 ms TTFA, DTMF/AMD/warm-transfer routing, and simulated caller evals
+      (M13).
+    packageLayout: |
+      production-ai-gateway-voice-deployment/
+      ├── .github/workflows/ci.yml        # ruff, pytest unit + adversarial + eval + gateway + voice gates
+      ├── docs/pilot-spec.md              # 1-Page FDE Pilot Spec (TTFA <=800ms, USD/1M-tok, Wave-1, warm-transfer fallback)
+      ├── docs/architecture-adr.md        # Cloud API vs. GPU/TPU/LPU/NPU serving & cascaded ASR->LLM->TTS ADR
+      ├── pyproject.toml
+      ├── src/fde_platform/
+      │   ├── capacity/                   # M10: GQA KV-cache sizing, continuous batching & speculative planner
+      │   ├── customization/              # M11: SFT/DPO leakage/dedup validator, QLoRA VRAM & forgetting gate
+      │   ├── gateway/                    # M12: Fallback cascade, Decimal ledger, lock-safe breaker & SSE proxy
+      │   └── voice/                      # M13: Dynamic endpointing, barge-in truncation, TTS stream & AMD/DTMF
+      └── tests/
+          ├── test_capacity_and_lora.py
+          ├── test_gateway_breaker_sse.py
+          └── test_voice_bargein_and_ttfa.py
+    sprints:
+      - id: "sprint-1"
+        title: "Sprint 1: 1-Page FDE Pilot Spec, Serving Capacity Planner & LoRA/DPO Gate"
+        items:
+          - id: "s1-0"
+            text: "Author `docs/pilot-spec.md` and `docs/architecture-adr.md` locking in baseline call/API metrics, TTFA <=800 ms & USD/1M-token gates, Wave-1 deployment slice, and warm-transfer human fallback."
+          - id: "s1-1"
+            text: "Implement GQA KV-cache VRAM sizing, continuous batching simulation, and speculative decoding capacity planning (M10)."
+          - id: "s1-2"
+            text: "Add SFT/DPO deduplication + eval-leakage checks, QLoRA VRAM sizing, and catastrophic forgetting regression gates (M11)."
+      - id: "sprint-2"
+        title: "Sprint 2: Resilient Multi-Provider LLM Gateway, Breaker & SSE Proxy"
         items:
           - id: "s2-1"
             text: "Build the LLM Gateway with cascading fallback, token-bucket rate limiting, and exact `Decimal` USD cost ledgering."
           - id: "s2-2"
             text: "Add a lock-safe Circuit Breaker (releasing `threading.Lock` before I/O), SHA-256 `Idempotency-Key` deduplication, and cancellation-safe SSE streaming."
       - id: "sprint-3"
-        title: "Sprint 3: CI Eval & Drift Release Gate"
+        title: "Sprint 3: Full-Duplex Real-Time Voice AI Runtime & Caller Evals"
         items:
           - id: "s3-1"
-            text: "Wire deterministic RAG/trajectory evals, `contextvars` observability, and drift detection into an automated CI release gate."
+            text: "Implement dynamic endpointing with backchannel filtering, word-level `played_ms` barge-in memory truncation, and sentence-chunked streaming TTS."
+          - id: "s3-2"
+            text: "Add DTMF/AMD/warm-transfer routing, `Decimal` per-minute telephony ledgers, and simulated caller eval gates."
     reviewCriteria:
-      - "All LLM USD cost accounting uses exact `Decimal` (zero `float` drift) with per-request and global budget caps."
-      - "Circuit Breaker never holds `threading.Lock` across provider I/O and fast-fails cleanly without corrupting state."
-      - "RAG ACLs filter before scoring, MCP binds `CallerContext` server-side, and HITL resume is idempotent."
-      - "Security layer blocks PII leaks, zero-width injections, BOLA, `::ffff:` redirect SSRF, and symlink escapes."
-      - "CI release gate enforces Recall@K, trajectory accuracy, drift, and cancellation-safe SSE proxy tests."
+      - "1-Page FDE Pilot Spec (`docs/pilot-spec.md`) and ADR (`docs/architecture-adr.md`) justify serving infra, TTFA <=800 ms SLO, and warm-transfer fallback."
+      - "All LLM and telephony USD cost accounting uses exact `Decimal` (zero `float` drift) with per-request and global budget caps."
+      - "Circuit Breaker never holds `threading.Lock` across provider I/O; SSE proxy cancels cleanly on client disconnect."
+      - "DPO/SFT dataset gate blocks eval-prompt leakage and enforces catastrophic forgetting thresholds."
+      - "Voice runtime truncates assistant memory strictly to words played before barge-in (`played_ms`) and meets <=800 ms TTFA."
     showcaseTips:
-      - "Publish an end-to-end architecture diagram + trace from resilient SSE gateway -> Trust guardrails -> Pre-ACL RAG / MCP -> CI eval release gate."
-      - "LinkedIn angle: 'Engineering a governed enterprise AI platform in pure Python 3.13: Pre-ACL RAG, JSON-RPC 2.0 MCP, OWASP AppSec, CI eval gates, and a lock-safe Decimal LLM gateway.'"
+      - "Publish an end-to-end architecture diagram + latency breakdown from WebRTC/SIP voice turn -> resilient LLM Gateway -> Pre-ACL RAG / MCP -> CI eval release gate."
+      - "LinkedIn angle: 'Engineering a full-stack FDE AI platform in Python 3.13: KV-cache capacity planning, DPO forgetting gates, lock-safe Decimal LLM gateways, and sub-800 ms barge-in Voice AI.'"
     aiReviewPrompts:
-      - "Audit `infra_gateway/` for locks held across I/O, missing upstream timeouts, `float` USD drift, leaked provider secrets, and SSE disconnect task leaks."
-      - "Review `rag/`, `mcp_agents/`, `evals_obs/`, and `security/` together for end-to-end tenant isolation, HITL idempotency, and CI eval gate completeness."
+      - "Audit `gateway/` for locks held across I/O, missing upstream timeouts, `float` USD drift, leaked provider secrets, and SSE disconnect task leaks."
+      - "Audit `voice/` and `customization/` for unspoken barge-in token retention in memory, TTS TTFA spikes, and DPO eval-prompt leakage."

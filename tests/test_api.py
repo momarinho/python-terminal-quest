@@ -36,7 +36,7 @@ def test_health_and_curriculum_endpoints(tmp_path: Path) -> None:
     assert body["modules"][0]["id"] == "module-00"
     assert body["modules"][0]["optional"] is True
     assert body["modules"][0]["track"] == "Optional Appendix"
-    assert body["modules"][0]["badge"] == "Appendix"
+    assert body["modules"][0]["badge"] == "Python Spine"
     assert body["modules"][0]["insight"]["shareMode"] == "field_notes"
     assert body["modules"][1]["id"] == "module-01"
     assert body["modules"][1]["insight"]["shareMode"] == "linkedin"
@@ -126,12 +126,12 @@ def test_projects_endpoint(tmp_path: Path) -> None:
     data = resp.json()
     assert data["totalProjects"] == 3
     assert [p["id"] for p in data["projects"]] == [
-        "proj-01-grounded-rag-mcp-copilot",
-        "proj-02-evaluated-hardened-ai-gateway",
-        "proj-03-governed-agentic-ai-platform",
+        "proj-01-multi-tenant-rag-context-pilot",
+        "proj-02-hardened-mcp-harness-eval-suite",
+        "proj-03-production-ai-gateway-voice-deployment",
     ]
-    assert [p["requiredModulesCompleted"] for p in data["projects"]] == [2, 4, 5]
-    assert [len(p["prerequisiteModuleIds"]) for p in data["projects"]] == [2, 4, 5]
+    assert [p["requiredModulesCompleted"] for p in data["projects"]] == [5, 9, 13]
+    assert [len(p["prerequisiteModuleIds"]) for p in data["projects"]] == [5, 9, 13]
     assert all(not p["milestoneUnlocked"] for p in data["projects"])
 
 

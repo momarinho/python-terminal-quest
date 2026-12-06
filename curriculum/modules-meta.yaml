@@ -4,7 +4,7 @@ modules:
     phase: 0
     track: "Optional Appendix"
     optional: true
-    badge: "Appendix"
+    badge: "Python Spine"
     cardTags:
       - "Python 3.13"
       - "Asyncio"
@@ -176,7 +176,7 @@ modules:
 
   - moduleId: "module-05"
     order: 5
-    phase: 1
+    phase: 2
     track: "FDE Core: RAG & Agentic Systems"
     optional: false
     badge: "RAG & Grounding"
@@ -209,7 +209,7 @@ modules:
 
   - moduleId: "module-06"
     order: 6
-    phase: 1
+    phase: 2
     track: "FDE Core: RAG & Agentic Systems"
     optional: false
     badge: "Agents & MCP"
@@ -243,7 +243,7 @@ modules:
 
   - moduleId: "module-07"
     order: 7
-    phase: 1
+    phase: 2
     track: "FDE Core: RAG & Agentic Systems"
     optional: false
     badge: "Agent Harness"
@@ -278,7 +278,7 @@ modules:
 
   - moduleId: "module-08"
     order: 8
-    phase: 2
+    phase: 3
     track: "FDE Production: Evals, Security & Infra"
     optional: false
     badge: "Evals & Drift"
@@ -313,7 +313,7 @@ modules:
 
   - moduleId: "module-09"
     order: 9
-    phase: 2
+    phase: 3
     track: "FDE Production: Evals, Security & Infra"
     optional: false
     badge: "AI Safety & AppSec"
@@ -350,7 +350,7 @@ modules:
 
   - moduleId: "module-10"
     order: 10
-    phase: 2
+    phase: 3
     track: "FDE Production: Evals, Security & Infra"
     optional: false
     badge: "Inference & Cost"
@@ -384,7 +384,7 @@ modules:
 
   - moduleId: "module-11"
     order: 11
-    phase: 2
+    phase: 3
     track: "FDE Production: Evals, Security & Infra"
     optional: false
     badge: "Fine-Tuning & DPO"
@@ -420,7 +420,7 @@ modules:
 
   - moduleId: "module-12"
     order: 12
-    phase: 2
+    phase: 3
     track: "FDE Production: Evals, Security & Infra"
     optional: false
     badge: "AI Infra & Gateway"
@@ -456,7 +456,7 @@ modules:
 
   - moduleId: "module-13"
     order: 13
-    phase: 2
+    phase: 3
     track: "FDE Production: Evals, Security & Infra"
     optional: false
     badge: "Voice & Telephony"

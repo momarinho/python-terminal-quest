@@ -36,29 +36,29 @@ interface PhaseSpec {
 }
 
 const GATE_AFTER_MODULE_ID: Record<string, string> = {
-  'module-04': 'proj-01-production-data-streaming-api',
-  'module-06': 'proj-02-hardened-event-gateway',
-  'module-10': 'proj-03-governed-agentic-ai-platform',
+  'module-05': 'proj-01-multi-tenant-rag-context-pilot',
+  'module-09': 'proj-02-hardened-mcp-harness-eval-suite',
+  'module-13': 'proj-03-production-ai-gateway-voice-deployment',
 };
 
 const PHASES: PhaseSpec[] = [
   {
     number: 1,
-    title: 'Track 1: Surviving Legacy & Runtime Systems',
-    subtitle: 'Modules 1–2 · Decoupling God-functions, Protocol Fakes & hunting async pool/timeout leaks',
-    moduleRange: [1, 2],
+    title: 'Track 1: FDE Foundations — ML, LLMs & Context',
+    subtitle: 'Modules 1–4 · ML diagnostics, Transformer internals, model routing & cache-aware context engineering',
+    moduleRange: [1, 4],
   },
   {
     number: 2,
-    title: 'Track 2: Production Data, APIs, Resilience & AppSec',
-    subtitle: 'Modules 3–6 · Zero-downtime Expand-Contract migrations, FastAPI SSE, SIGTERM drain & OWASP pre-go-live audits',
-    moduleRange: [3, 6],
+    title: 'Track 2: FDE Core — RAG & Agentic Systems',
+    subtitle: 'Modules 5–7 · Pre-ACL hybrid RAG + GraphRAG, JSON-RPC 2.0 MCP orchestration & deterministic harnesses',
+    moduleRange: [5, 7],
   },
   {
     number: 3,
-    title: 'Track 3: Applied AI, MCP & Agentic Delivery',
-    subtitle: 'Modules 7–10 · Structured LLM gateways, pre-retrieval ACL RAG, MCP + deterministic harnesses, HITL & CI evals',
-    moduleRange: [7, 10],
+    title: 'Track 3: FDE Production — Evals, Security & Infra',
+    subtitle: 'Modules 8–13 · CI evals & drift, OWASP AI security, inference economics, LoRA/DPO, LLM gateways & Voice AI',
+    moduleRange: [8, 13],
   },
 ];
 
